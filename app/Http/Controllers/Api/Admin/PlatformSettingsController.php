@@ -238,29 +238,6 @@ class PlatformSettingsController extends Controller
         return response()->json(['message' => 'Test email sent to '.$to.'. Check the inbox (and spam folder).']);
     }
 
-    // --- Finance PIN ----------------------------------------------------------
-
-    /** Set or change the 6-digit Finance PIN (the current PIN is needed to change it). */
-    public function financePin(Request $request): JsonResponse
-    {
-        abort_unless($request->user()->isSuperAdmin(), 403, 'Only a super admin can change the Finance PIN.');
-        $current = (string) Setting::get('finance_pin', '');
-
-        $data = $request->validate([
-            'current_pin' => [$current !== '' ? 'required' : 'nullable', 'string'],
-            'pin' => ['required', 'string', 'regex:/^\d{6}$/', 'confirmed'],
-        ], ['pin.regex' => 'The PIN must be exactly 6 digits.']);
-
-        if ($current !== '' && ! hash_equals($current, (string) $data['current_pin'])) {
-            ActivityLog::log('finance_pin_change_failed', 'Setting');
-            throw ValidationException::withMessages(['current_pin' => 'The current PIN is wrong.']);
-        }
-
-        Setting::set('finance_pin', $data['pin'], 'string', 'finance');
-        ActivityLog::log('finance_pin_changed', 'Setting');
-
-        return response()->json(['message' => 'Finance PIN saved.']);
-    }
 
     // --- Helpers --------------------------------------------------------------
 

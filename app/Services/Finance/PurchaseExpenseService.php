@@ -84,7 +84,8 @@ class PurchaseExpenseService
             return $this->record($kind, $item, [
                 'amount' => $amount,
                 'spent_at' => $date,
-                'money_account_id' => app(MoneyAccountService::class)->lastUsedId(),
+                // No money account chosen: the new Finance module lists it under unorganised records to be assigned.
+                'money_account_id' => null,
             ], auth()->id());
         } catch (FinanceException $e) {
             return null;
@@ -136,7 +137,7 @@ class PurchaseExpenseService
 
     public function recordRules(): array
     {
-        return MoneyAccountService::fieldRules() + FinanceExpense::typeRules() + [
+        return FinanceExpense::typeRules() + [
             'amount' => ['required', 'numeric', 'min:0.01', 'max:9999999999'],
             'spent_at' => array_merge(['required', 'date', 'before_or_equal:'.\App\Support\FinanceDates::today()], \App\Support\FinanceStart::rule()),
         ];

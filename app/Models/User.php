@@ -20,6 +20,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens, HasFactory, Notifiable;
     use \App\Hr\Concerns\HasHrAccess;
     use \App\Digital\Concerns\HasDigitalAccess;
+    use \App\Finance\Concerns\HasFinanceAccess;
 
     protected $fillable = [
         'name',

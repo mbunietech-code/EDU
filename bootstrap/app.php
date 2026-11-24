@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
-use App\Http\Middleware\EnsureFinanceUnlocked;
 use App\Http\Middleware\TwoFactorMiddleware;
 use App\Http\Middleware\UpdateLastSeen;
 use Illuminate\Foundation\Application;
@@ -20,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             '2fa' => TwoFactorMiddleware::class,
-            'finance.unlocked' => EnsureFinanceUnlocked::class,
+            'fin.auth' => \App\Finance\Http\Middleware\EnsureFinanceAccess::class,
+            'fin.can' => \App\Finance\Http\Middleware\RequireFinancePermission::class,
+            'fin.unlocked' => \App\Finance\Http\Middleware\EnsureFinanceUnlocked::class,
             'hr.auth' => \App\Hr\Http\Middleware\EnsureHrAccess::class,
             'hr.can' => \App\Hr\Http\Middleware\RequireHrPermission::class,
             'hr.unlocked' => \App\Hr\Http\Middleware\EnsureHrUnlocked::class,
@@ -50,6 +51,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // HR business-rule failures show as a message on the page the user came from.
         $exceptions->render(function (\App\Hr\Support\HrException $e, \Illuminate\Http\Request $request) {
             return $request->expectsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withInput()->with('error', $e->getMessage());
+        });
+
+        $exceptions->render(function (\App\Finance\Support\FinanceException $e, \Illuminate\Http\Request $request) {
+            return $request->expectsJson() || $request->is('api/*') ? response()->json(['message' => $e->getMessage()], 422) : back()->withInput()->with('error', $e->getMessage());
         });
 
         $exceptions->render(function (\App\Digital\Support\DigitalException $e, \Illuminate\Http\Request $request) {

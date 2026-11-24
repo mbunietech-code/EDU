@@ -86,7 +86,6 @@ return [
         'System' => [
             'settings.manage'  => 'Change site settings',
             'chatbot.manage'   => 'Website chatbot: API keys, provider, model and visitor chats',
-            'finance.access'   => 'Open the Finance area (PIN still required)',
         ],
 
         // Must be ticked explicitly, even for older "unrestricted" admins (see AuthServiceProvider).
@@ -94,6 +93,9 @@ return [
             'vault.view'   => 'Open the Password vault and see / copy passwords (PIN still required)',
             'vault.manage' => 'Add / edit / delete logins in the Password vault',
         ],
+
+        // Finance module (finance.*). Explicit-only; admins only.
+        'Finance' => (require __DIR__.'/finance.php')['permissions'],
 
         // HR module (hr.*). Kept explicit-only: never implied by an "all permissions" admin (see App\Hr\Concerns\HasHrAccess).
         'HR' => (require __DIR__.'/hr.php')['permissions'],

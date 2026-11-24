@@ -17,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         require_once app_path('Hr/Support/helpers.php');
+        require_once app_path('Finance/Support/helpers.php');
+        $this->app->singleton(\App\Finance\Services\LedgerService::class);
+        $this->app->singleton(\App\Finance\Services\ApprovalService::class);
         require_once app_path('Digital/Support/helpers.php');
         $this->app->singleton(\App\Digital\Services\Navigator::class);
         $this->app->singleton(\App\Hr\Services\Navigator::class);
@@ -27,6 +30,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Finance navbar: approvals waiting and alerts.
+        \Illuminate\Support\Facades\View::composer('components.fin.layout', function ($view) {
+            $user = auth()->user();
+            if (! $user) {
+                return;
+            }
+            $view->with('finPendingCount', \App\Finance\Models\Approval::where('status', 'pending')->count());
+            $view->with('finAlerts', \Illuminate\Support\Facades\Cache::remember('fin.alerts.'.$user->id, 30, fn () => app(\App\Finance\Services\InsightService::class)->alerts($user)));
+        });
+
         // Digital Marketing navbar counters: approvals waiting, my tasks, open inbox, unread notifications.
         \Illuminate\Support\Facades\View::composer('components.dm.layout', function ($view) {
             if ($user = auth()->user()) {

@@ -1,132 +1,102 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| MbunieHub Finance module
+|--------------------------------------------------------------------------
+|
+| Permission keys are stored in users.permissions (JSON), the same column
+| the main site uses. On integration this group is added to the main site's
+| config/permissions.php. A super_admin has every key implicitly.
+|
+*/
+
 return [
 
-    /*
-    | Banks offered in the staff form's "Bank name" dropdown (Tanzania).
-    | Anything not listed can still be typed via the "Other" option.
-    */
-    'banks' => [
-        'Absa Bank Tanzania',
-        'Access Bank Tanzania',
-        'Akiba Commercial Bank',
-        'Amana Bank',
-        'Azania Bank',
-        'Bank of Africa Tanzania',
-        'Bank of Baroda Tanzania',
-        'Bank of India Tanzania',
-        'Canara Bank Tanzania',
-        'China Dasheng Bank',
-        'Citibank Tanzania',
-        'CRDB Bank',
-        'DCB Commercial Bank',
-        'Diamond Trust Bank (DTB)',
-        'Ecobank Tanzania',
-        'Equity Bank Tanzania',
-        'Exim Bank Tanzania',
-        'Guaranty Trust Bank Tanzania',
-        'Habib African Bank',
-        'I&M Bank Tanzania',
-        'International Commercial Bank (ICB)',
-        'KCB Bank Tanzania',
-        'Kilimanjaro Co-operative Bank',
-        'Letshego Faidika Bank',
-        'Maendeleo Bank',
-        'Mkombozi Commercial Bank',
-        'Mwanga Hakika Bank',
-        'NCBA Bank Tanzania',
-        'NMB Bank',
-        'National Bank of Commerce (NBC)',
-        "People's Bank of Zanzibar (PBZ)",
-        'Selcom Microfinance Bank',
-        'Stanbic Bank Tanzania',
-        'Standard Chartered Bank Tanzania',
-        'Tanzania Commercial Bank (TCB)',
-        'TIB Development Bank',
-        'Uchumi Commercial Bank',
-        'United Bank for Africa Tanzania',
+    'base_currency' => 'TZS',
+
+    'permissions' => [
+        'finance.access' => 'Open the Finance area',
+        'finance.view' => 'View finance records (accounts, sales, payables, expenses)',
+        'finance.prepare' => 'Prepare transactions: invoices, bills, expenses, journals, imports',
+        'finance.approve' => 'Approve / reject / return documents (never their own)',
+        'finance.post' => 'Post and reverse journal entries',
+        'finance.reconcile' => 'Bank reconciliation: import, match, close',
+        'finance.payroll.view' => 'See payroll detail (salaries per person)',
+        'finance.payroll.manage' => 'Review payroll from HR and authorise payout',
+        'finance.reports.view' => 'View financial reports and dashboard summaries',
+        'finance.reports.export' => 'Export reports to PDF / CSV',
+        'finance.tax.manage' => 'Prepare and file tax & statutory obligations',
+        'finance.settings.manage' => 'Roles, approval matrix, limits, currencies, integrations',
+        'finance.period.close' => 'Close and reopen fiscal periods',
     ],
 
-    /*
-    | Tanzania (mainland) statutory payroll defaults. Rates are percentages.
-    | Every rate below can be overridden from Finance → Payroll → Statutory
-    | settings (stored in the settings table), so a change in the law does
-    | not need a code change. Verify against current TRA / NSSF / WCF rules.
-    */
-    'statutory' => [
-        // Monthly PAYE bands for residents: [band starts above, base tax, rate %].
-        'paye_bands' => [
-            [0, 0, 0],
-            [270000, 0, 8],
-            [520000, 20000, 20],
-            [760000, 68000, 25],
-            [1000000, 128000, 30],
+    // Blueprint page 03: roles are bundles of the keys above.
+    'roles' => [
+        'head_of_finance' => [
+            'label' => 'Head of Finance',
+            'description' => 'Full finance visibility; review and approve; close periods; oversee controls.',
+            'permissions' => ['finance.access', 'finance.view', 'finance.prepare', 'finance.approve', 'finance.post',
+                'finance.reconcile', 'finance.payroll.view', 'finance.payroll.manage', 'finance.reports.view',
+                'finance.reports.export', 'finance.tax.manage', 'finance.settings.manage', 'finance.period.close'],
         ],
-
-        'rates' => [
-            'nssf_employee' => 10,     // NSSF: 20% of gross, split 10% staff / 10% employer
-            'nssf_employer' => 10,
-            'sdl' => 3.5,              // Skills Development Levy, employer, on gross emoluments
-            'sdl_min_staff' => 10,     // SDL applies only when the employer has this many staff
-            'wcf' => 0.5,              // Workers Compensation Fund, employer, on gross
-            'leave_provision' => 7.67, // 28 days annual leave a year = 28/365 of basic
-            'severance_provision' => 1.92, // 7 days per completed year = 7/365 of basic
-            'gratuity_provision' => 0, // Contract gratuity, if contracts promise one (e.g. 25)
+        'accountant' => [
+            'label' => 'Accountant',
+            'description' => 'Prepare transactions, reconcile, generate reports; cannot approve own payments.',
+            'permissions' => ['finance.access', 'finance.view', 'finance.prepare', 'finance.post', 'finance.reconcile',
+                'finance.reports.view', 'finance.reports.export', 'finance.tax.manage', 'finance.payroll.view'],
         ],
-
-        // When each monthly remittance is due, counted from the payroll month.
-        'returns' => [
-            'paye' => ['label' => 'PAYE', 'authority' => 'TRA', 'due' => '7th of next month'],
-            'sdl' => ['label' => 'SDL', 'authority' => 'TRA', 'due' => '7th of next month'],
-            'nssf' => ['label' => 'NSSF', 'authority' => 'NSSF', 'due' => 'End of next month'],
-            'wcf' => ['label' => 'WCF', 'authority' => 'WCF', 'due' => 'End of next month'],
+        'executive_viewer' => [
+            'label' => 'Executive viewer',
+            'description' => 'Read-only management summaries; no payroll detail.',
+            'permissions' => ['finance.access', 'finance.reports.view'],
         ],
     ],
 
-    /*
-    | Expense types (Mwongozo wa Fedha §5). Picking one fills the category and
-    | a standard label, so the same cost always lands on the same line.
-    | `product` = the expense belongs to a product (link it on the form).
-    */
-    'expense_types' => [
-        'electricity' => ['label' => 'Electricity (LUKU)', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Office - Electricity'],
-        'internet' => ['label' => 'Internet / bundles', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Office - Internet'],
-        'rent' => ['label' => 'Office rent', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Office - Rent'],
-        'hosting' => ['label' => 'Hosting, domain, server', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Tech - Hosting'],
-        'product_accounts' => ['label' => 'Buying / renewing product accounts', 'category' => 'Cost of Goods Sold (COGS)', 'default_label' => null, 'product' => true],
-        'marketing' => ['label' => 'Marketing / ads', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Marketing - Ads'],
-        'petty_cash' => ['label' => 'Petty cash (transport, tea, vouchers)', 'category' => 'Miscellaneous', 'default_label' => 'Office - Petty cash'],
-        'transaction_fees' => ['label' => 'Bank, mobile money and gateway fees', 'category' => 'Financial Expenses', 'default_label' => 'Finance - Transaction fees'],
-        'loan_interest' => ['label' => 'Loan interest', 'category' => 'Financial Expenses', 'default_label' => 'Finance - Loan interest'],
-        'salaries' => ['label' => 'Salaries (net pay)', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Salaries'],
-        'allowances' => ['label' => 'Allowances (posho)', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Allowances'],
-        'payroll_taxes' => ['label' => 'PAYE, SDL, NSSF, WCF', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Payroll taxes'],
-        'tax_licence' => ['label' => 'TRA tax, licences, BRELA', 'category' => 'Operating Expenses (OPEX)', 'default_label' => 'Tax - TRA / Licences'],
-        'equipment' => ['label' => 'Equipment (laptop, phone, router)', 'category' => 'Depreciation & Amortization', 'default_label' => 'Equipment'],
-        'other' => ['label' => 'Other', 'category' => 'Miscellaneous', 'default_label' => null],
+    // Documents that go through maker-checker approval.
+    'documents' => [
+        'capital' => 'Capital transaction',
+        'transfer' => 'Internal transfer',
+        'purchase_request' => 'Purchase request',
+        'purchase_order' => 'Purchase order',
+        'bill' => 'Supplier bill',
+        'payment_batch' => 'Payment batch',
+        'supplier_bank_change' => 'Supplier bank details change',
+        'expense' => 'Expense / staff claim',
+        'credit_note' => 'Credit note',
+        'journal' => 'Manual journal',
+        'payroll' => 'Payroll run',
+        'budget' => 'Budget',
+        'budget_revision' => 'Budget revision',
+        'budget_request' => 'Budget request from another system',
+        'tax_filing' => 'Tax filing record',
     ],
 
-    /*
-    | Monthly budget (Mwongozo wa Fedha §7): each month's income is split by
-    | these percentages before it is spent. Percentages are defaults; admins
-    | change them on Finance → Budget (stored in settings). An expense counts
-    | against the bucket of its type; an expense without a type falls back to
-    | its category. `repayments` = loan repayments count here too.
-    */
-    'budget_buckets' => [
-        'cogs' => ['label' => 'Product costs (COGS)', 'percent' => 35, 'note' => 'Buying and renewing accounts, VPN servers',
-            'types' => ['product_accounts'], 'categories' => ['Cost of Goods Sold (COGS)']],
-        'people' => ['label' => 'Salaries and allowances', 'percent' => 20, 'note' => 'Net pay, posho, PAYE / NSSF / SDL / WCF',
-            'types' => ['salaries', 'allowances', 'payroll_taxes'], 'categories' => []],
-        'operations' => ['label' => 'Running costs', 'percent' => 15, 'note' => 'Electricity, internet, rent, hosting, petty cash, equipment',
-            'types' => ['electricity', 'internet', 'rent', 'hosting', 'petty_cash', 'equipment', 'other'],
-            'categories' => ['Operating Expenses (OPEX)', 'Miscellaneous', 'Depreciation & Amortization']],
-        'tax' => ['label' => 'Tax reserve', 'percent' => 10, 'note' => 'TRA tax, licences, BRELA',
-            'types' => ['tax_licence'], 'categories' => []],
-        'growth' => ['label' => 'Loan repayments and growth', 'percent' => 10, 'note' => 'Loan repayments, interest, fees, marketing',
-            'types' => ['marketing', 'loan_interest', 'transaction_fees'], 'categories' => ['Financial Expenses'], 'repayments' => true],
-        'reserve' => ['label' => 'Emergency reserve', 'percent' => 10, 'note' => 'Kept aside; not spent without the owners agreeing',
-            'types' => [], 'categories' => []],
+    // Pending approvals older than this are flagged and escalated.
+    'escalation_days' => 3,
+
+    // Sidebar, blueprint page 02 (numbering kept).
+    'modules' => [
+        ['no' => '01', 'key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'fin.dashboard', 'icon' => 'squares', 'perm' => 'finance.reports.view'],
+        ['no' => '02', 'key' => 'capital', 'label' => 'Capital', 'route' => 'fin.capital.index', 'icon' => 'banknotes', 'perm' => 'finance.view'],
+        ['no' => '03', 'key' => 'money', 'label' => 'Money Accounts', 'route' => 'fin.money.index', 'icon' => 'wallet', 'perm' => 'finance.view'],
+        ['no' => '04', 'key' => 'payables', 'label' => 'Creditors / Accounts Payable', 'route' => 'fin.payables.index', 'icon' => 'truck', 'perm' => 'finance.view'],
+        ['no' => '05', 'key' => 'purchases', 'label' => 'Payments & Purchases', 'route' => 'fin.purchases.index', 'icon' => 'cart', 'perm' => 'finance.view'],
+        ['no' => '06', 'key' => 'sales', 'label' => 'Sales & Invoicing', 'route' => 'fin.sales.index', 'icon' => 'document', 'perm' => 'finance.view'],
+        ['no' => '07', 'key' => 'receivables', 'label' => 'Debtors / Accounts Receivable', 'route' => 'fin.receivables.index', 'icon' => 'users', 'perm' => 'finance.view'],
+        ['no' => '08', 'key' => 'expenses', 'label' => 'Expenses', 'route' => 'fin.expenses.index', 'icon' => 'receipt', 'perm' => 'finance.view'],
+        ['no' => '09', 'key' => 'pnl', 'label' => 'Profit & Loss', 'route' => 'fin.pnl.index', 'icon' => 'chart', 'perm' => 'finance.reports.view'],
+        ['no' => '10', 'key' => 'payroll', 'label' => 'Payroll', 'route' => 'fin.payroll.index', 'icon' => 'payroll', 'perm' => 'finance.payroll.view'],
+        ['no' => '11', 'key' => 'budgets', 'label' => 'Budgets & Forecasts', 'route' => 'fin.budgets.index', 'icon' => 'pie', 'perm' => 'finance.view'],
+        ['no' => '12', 'key' => 'ledger', 'label' => 'Chart of Accounts & General Ledger', 'route' => 'fin.ledger.index', 'icon' => 'book', 'perm' => 'finance.view'],
+        ['no' => '13', 'key' => 'reconciliation', 'label' => 'Bank Reconciliation', 'route' => 'fin.reconciliation.index', 'icon' => 'scale', 'perm' => 'finance.reconcile'],
+        ['no' => '14', 'key' => 'tax', 'label' => 'Tax & Compliance', 'route' => 'fin.tax.index', 'icon' => 'shield', 'perm' => 'finance.view'],
+        ['no' => '15', 'key' => 'reports', 'label' => 'Financial Reports', 'route' => 'fin.reports.index', 'icon' => 'report', 'perm' => 'finance.reports.view'],
+        ['no' => '16', 'key' => 'approvals', 'label' => 'Approvals & Internal Controls', 'route' => 'fin.approvals.index', 'icon' => 'check', 'perm' => 'finance.view'],
+        ['no' => '17', 'key' => 'settings', 'label' => 'Audit Trail & Settings', 'route' => 'fin.settings.index', 'icon' => 'cog', 'perm' => 'finance.view'],
     ],
+
+    // Department switcher
+    'apps' => ['Admin panel' => '/admin', 'HR' => '/hr', 'Digital Marketing' => '/digital'],
 
 ];

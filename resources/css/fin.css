@@ -1,0 +1,40 @@
+@config '../../tailwind.fin.config.js';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    [x-cloak] { display: none !important; }
+    body { @apply bg-gray-50; }
+    input[type='number'] { -moz-appearance: textfield; }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+/* Same names as the main site (resources/css/app.css in prod) so views move over unchanged. */
+@layer components {
+    .mbui-card { @apply bg-white rounded-xl border border-gray-200; }
+    .mbui-input { @apply block w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm; }
+    .mbui-label { @apply block text-sm font-medium text-gray-700; }
+    .mbui-anchor { @apply font-medium text-indigo-600 hover:text-indigo-800; }
+
+    .fin-table { @apply min-w-full divide-y divide-gray-200 text-sm; }
+    .fin-table thead th { @apply whitespace-nowrap bg-gray-50 px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500; }
+    .fin-table tbody td { @apply whitespace-nowrap px-3 py-2.5 text-gray-700; }
+    .fin-table th:first-child, .fin-table td:first-child { @apply pl-5; }
+    .fin-table th:last-child, .fin-table td:last-child { @apply pr-5; }
+    .fin-table tbody tr { @apply hover:bg-gray-50; }
+    .fin-table .num { @apply text-right tabular-nums; }
+    .fin-table tfoot td { @apply bg-gray-50 px-3 py-2.5 font-semibold text-gray-900; }
+    .fin-scroll { @apply overflow-x-auto; }
+    .fin-link { @apply font-medium text-indigo-600 hover:text-indigo-800; }
+    .fin-dl { @apply grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2; }
+    .fin-dl dt { @apply text-xs font-medium uppercase tracking-wider text-gray-500; }
+    .fin-dl dd { @apply mt-0.5 text-gray-900; }
+    .fin-filter { @apply mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end; }
+}
+
+@media print {
+    aside, header, .no-print { display: none !important; }
+    .lg\:pl-72 { padding-left: 0 !important; }
+}

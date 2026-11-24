@@ -378,7 +378,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/settings/mail', 'mail');
             Route::put('/settings/mail', 'updateMail');
             Route::post('/settings/mail/test', 'testMail')->middleware('throttle:5,1');
-            Route::post('/settings/finance-pin', 'financePin')->middleware('throttle:10,1');
         });
 
         // Learning management (learning.view / learning.manage / learning.trash)
@@ -501,60 +500,11 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
         // Finance (permission + per-session PIN unlock)
-        Route::controller(\App\Http\Controllers\Api\Admin\FinanceController::class)->prefix('finance')->group(function () {
-            Route::get('/status', 'status');
-            Route::post('/unlock', 'unlock');
-            Route::get('/targets', 'targets');
-            Route::get('/overview', 'overview');
-            Route::get('/expenses', 'expenses');
-            Route::post('/expenses', 'storeExpense');
-            Route::get('/expenses/{expense}', 'expenseShow');
-            Route::put('/expenses/{expense}', 'expenseUpdate');
-            Route::delete('/expenses/{expense}', 'expenseDestroy');
-            Route::get('/expenses/{expense}/receipt', 'receipt');
-            Route::get('/capital', 'capital');
-            Route::post('/capital', 'storeCapital');
-            Route::get('/capital/{capitalEntry}', 'capitalShow');
-            Route::put('/capital/{capitalEntry}', 'capitalUpdate');
-            Route::delete('/capital/{capitalEntry}', 'capitalDestroy');
-        });
 
         // Finance money accounts ("mifuko"): where the money is.
         // Finance: audit, one line's records, start date, unorganised data, transfer edit
-        Route::controller(\App\Http\Controllers\Api\Admin\FinanceExtrasController::class)->prefix('finance')->group(function () {
-            Route::get('/audit', 'audit');
-            Route::get('/line', 'line');
-            Route::get('/start', 'start');
-            Route::put('/start', 'saveStart');
-            Route::delete('/start', 'clearStart');
-            Route::get('/unorganised', 'unorganised');
-            Route::get('/money/transfers/{transfer}', 'transfer')->whereNumber('transfer');
-            Route::put('/money/transfers/{transfer}', 'updateTransfer')->whereNumber('transfer');
-            Route::delete('/money/transfers/{transfer}', 'destroyTransfer')->whereNumber('transfer');
-        });
 
-        Route::controller(\App\Http\Controllers\Api\Admin\FinanceMoneyController::class)->prefix('finance/money')->group(function () {
-            Route::get('/', 'index');
-            Route::post('/', 'store');
-            Route::post('/transfers', 'transfer');
-            Route::post('/assign', 'assign');
-            Route::get('/ledger', 'ledger');
-            Route::get('/budget', 'budget');
-            Route::put('/budget', 'updateBudget');
-            Route::get('/purchases', 'purchases');
-            Route::get('/report', 'report');
-            Route::post('/purchases/{kind}/{id}/{action}', 'purchase')->whereIn('kind', ['account', 'asset'])->whereNumber('id')->whereIn('action', ['record', 'link']);
-            Route::get('/{id}', 'show')->whereNumber('id');
-            Route::put('/{id}', 'update')->whereNumber('id');
-        });
 
-        // Loan repayments (Finance). Staff, contracts and payroll moved to the HR module.
-        Route::controller(\App\Http\Controllers\Api\Admin\FinanceLoanController::class)->prefix('finance')->group(function () {
-            Route::get('/loans', 'loans');
-            Route::get('/loans/{capitalEntry}', 'loan');
-            Route::post('/loans/{capitalEntry}/repayments', 'repay');
-            Route::delete('/loans/{capitalEntry}/repayments/{repayment}', 'destroyRepayment');
-        });
 
         // AI assistant (each admin sees only their own conversations).
         Route::controller(\App\Http\Controllers\Api\Admin\AiAssistantController::class)->prefix('ai-assistant')->group(function () {
@@ -626,3 +576,6 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 });
+
+// Finance integration API (/api/finance/v1): key-protected, used by HR and Digital Marketing builds
+require __DIR__.'/finance_api.php';

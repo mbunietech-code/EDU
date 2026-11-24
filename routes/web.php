@@ -585,60 +585,6 @@ Route::prefix('admin')
             Route::post('settings/mail/test', [SettingController::class, 'testMail'])->name('settings.mail.test');
         });
 
-        Route::middleware('can:finance.access')->group(function () {
-        Route::get('finance/pin', [FinanceController::class, 'pin'])->name('finance.pin');
-        Route::post('finance/pin', [FinanceController::class, 'verify'])->name('finance.pin.verify');
-        Route::post('finance/lock', [FinanceController::class, 'lock'])->name('finance.lock');
-        Route::middleware('finance.unlocked')->group(function () {
-            Route::get('finance', [FinanceController::class, 'dashboard'])->name('finance.dashboard');
-            Route::get('finance/line', [FinanceController::class, 'line'])->name('finance.line');
-            Route::get('finance/audit', [\App\Http\Controllers\Admin\FinanceAuditController::class, 'index'])->name('finance.audit');
-            Route::post('finance/allocations', [FinanceController::class, 'allocationStore'])->name('finance.allocations.store');
-            Route::post('finance/allocations/pay-from', [FinanceController::class, 'expensesPayFrom'])->name('finance.allocations.pay-from');
-            Route::delete('finance/allocations/{allocation}', [FinanceController::class, 'allocationDestroy'])->name('finance.allocations.destroy');
-            Route::get('finance/capital', [FinanceController::class, 'capitalIndex'])->name('finance.capital.index');
-            Route::post('finance/capital', [FinanceController::class, 'capitalStore'])->name('finance.capital.store');
-            Route::get('finance/capital/{capitalEntry}/edit', [FinanceController::class, 'capitalEdit'])->name('finance.capital.edit');
-            Route::put('finance/capital/{capitalEntry}', [FinanceController::class, 'capitalUpdate'])->name('finance.capital.update');
-            Route::delete('finance/capital/{capitalEntry}', [FinanceController::class, 'capitalDestroy'])->name('finance.capital.destroy');
-            Route::get('finance/capital/{capitalEntry}/repayments', [FinanceController::class, 'repaymentIndex'])->name('finance.capital.repayments.index');
-            Route::post('finance/capital/{capitalEntry}/repayments', [FinanceController::class, 'repaymentStore'])->name('finance.capital.repayments.store');
-            Route::delete('finance/capital/{capitalEntry}/repayments/{repayment}', [FinanceController::class, 'repaymentDestroy'])->name('finance.capital.repayments.destroy');
-            Route::get('finance/ledger', [\App\Http\Controllers\Admin\FinanceLedgerController::class, 'index'])->name('finance.ledger.index');
-            Route::get('finance/budget', [\App\Http\Controllers\Admin\FinanceBudgetController::class, 'index'])->name('finance.budget.index');
-            Route::get('finance/purchases', [\App\Http\Controllers\Admin\FinancePurchaseController::class, 'index'])->name('finance.purchases.index');
-            Route::get('finance/report', [\App\Http\Controllers\Admin\FinanceReportController::class, 'index'])->name('finance.report.index');
-            Route::get('finance/report/csv', [\App\Http\Controllers\Admin\FinanceReportController::class, 'csv'])->name('finance.report.csv');
-            Route::post('finance/purchases/{kind}/{id}/record', [\App\Http\Controllers\Admin\FinancePurchaseController::class, 'record'])->whereIn('kind', ['account', 'asset'])->whereNumber('id')->name('finance.purchases.record');
-            Route::post('finance/purchases/{kind}/{id}/link', [\App\Http\Controllers\Admin\FinancePurchaseController::class, 'link'])->whereIn('kind', ['account', 'asset'])->whereNumber('id')->name('finance.purchases.link');
-            Route::put('finance/budget', [\App\Http\Controllers\Admin\FinanceBudgetController::class, 'update'])->name('finance.budget.update');
-            Route::controller(\App\Http\Controllers\Admin\FinanceUnorganisedController::class)->group(function () {
-                Route::get('finance/unorganised', 'index')->name('finance.unorganised.index');
-                Route::get('finance/unorganised/csv', 'csv')->name('finance.unorganised.csv');
-                Route::get('finance/start', 'start')->name('finance.start.edit');
-                Route::put('finance/start', 'saveStart')->name('finance.start.update');
-                Route::delete('finance/start', 'clearStart')->name('finance.start.destroy');
-            });
-            Route::controller(\App\Http\Controllers\Admin\FinanceMoneyController::class)->group(function () {
-                Route::get('finance/money', 'index')->name('finance.money.index');
-                Route::post('finance/money', 'store')->name('finance.money.store');
-                Route::post('finance/money/transfers', 'transfer')->name('finance.money.transfer');
-                Route::get('finance/money/transfers/{transfer}/edit', 'editTransfer')->whereNumber('transfer')->name('finance.money.transfers.edit');
-                Route::put('finance/money/transfers/{transfer}', 'updateTransfer')->whereNumber('transfer')->name('finance.money.transfers.update');
-                Route::delete('finance/money/transfers/{transfer}', 'destroyTransfer')->whereNumber('transfer')->name('finance.money.transfers.destroy');
-                Route::post('finance/money/assign', 'assign')->name('finance.money.assign');
-                Route::get('finance/money/{moneyAccount}', 'show')->whereNumber('moneyAccount')->name('finance.money.show');
-                Route::get('finance/money/{moneyAccount}/edit', 'edit')->whereNumber('moneyAccount')->name('finance.money.edit');
-                Route::put('finance/money/{moneyAccount}', 'update')->whereNumber('moneyAccount')->name('finance.money.update');
-            });
-            Route::get('finance/expenses', [FinanceController::class, 'expenseIndex'])->name('finance.expenses.index');
-            Route::post('finance/expenses', [FinanceController::class, 'expenseStore'])->name('finance.expenses.store');
-            Route::get('finance/expenses/{expense}/receipt', [FinanceController::class, 'expenseReceipt'])->name('finance.expenses.receipt');
-            Route::get('finance/expenses/{expense}/edit', [FinanceController::class, 'expenseEdit'])->name('finance.expenses.edit');
-            Route::put('finance/expenses/{expense}', [FinanceController::class, 'expenseUpdate'])->name('finance.expenses.update');
-            Route::delete('finance/expenses/{expense}', [FinanceController::class, 'expenseDestroy'])->name('finance.expenses.destroy');
-        });
-        });
 
         // --- Research library -----------------------------------------
         // --- Research work requests (customers ordering research work) ---------
@@ -698,5 +644,8 @@ require __DIR__.'/hr.php';
 
 // Digital Marketing module (/digital): same login, digital.* permissions, passcode for admins
 require __DIR__.'/digital.php';
+
+// Finance module (/admin/finance): per-user passcode, finance.* permissions
+require __DIR__.'/finance.php';
 
 require __DIR__.'/auth.php';

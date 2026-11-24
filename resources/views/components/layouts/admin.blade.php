@@ -43,7 +43,7 @@
                         request()->routeIs('admin.learning.*', 'studio.*', 'learn.*') => 'learning',
                         request()->routeIs('admin.orders.*', 'admin.payments.*', 'admin.chat.*', 'admin.team-chat.*', 'admin.contact-messages.*', 'admin.payment-methods.*', 'admin.subscriptions.*') => 'operations',
                         request()->routeIs('admin.reports.*', 'admin.notifications.*') => 'insights',
-                        request()->routeIs('admin.activity-logs.*', 'admin.deleted-records.*', 'admin.error-logs.*', 'admin.settings.*', 'admin.chatbot.*', 'admin.finance.*', 'admin.vault.*', 'admin.database.*', 'admin.optimization.*', 'admin.ai-assistant.*', 'admin.team.*') => 'system',
+                        request()->routeIs('admin.activity-logs.*', 'admin.deleted-records.*', 'admin.error-logs.*', 'admin.settings.*', 'admin.chatbot.*', 'fin.*', 'admin.vault.*', 'admin.database.*', 'admin.optimization.*', 'admin.ai-assistant.*', 'admin.team.*') => 'system',
                         default => null,
                     };
                 @endphp
@@ -352,11 +352,11 @@
                 </x-admin.sidebar-link>
                 @endcan
 
-                @can('finance.access')
-                <x-admin.sidebar-link :route="route('admin.finance.pin')" :active="request()->routeIs('admin.finance.*')" label="Finance">
+                @if (auth()->user()->hasFinanceAccess())
+                <x-admin.sidebar-link :route="route('fin.home')" :active="request()->routeIs('fin.*')" label="Finance">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.625c.621 0 1.125.504 1.125 1.125v.375m-18 0h18M3.75 6.75h16.5M4.5 6.75v10.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V6.75M8.25 9.75h7.5M8.25 12.75h5.25" />
                 </x-admin.sidebar-link>
-                @endcan
+                @endif
 
                 @if (auth()->user()->hasHrAccess())
                 <x-admin.sidebar-link :route="route('hr.dashboard')" :active="request()->routeIs('hr.*')" label="HR">
