@@ -4,12 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HR passcode · MbunieHub</title>
+    <link rel="icon" href="{{ \App\Support\Branding::faviconUrl() ?? asset('images/mbuniehub-logo.png') }}">
     @vite(['resources/css/hr.css', 'resources/js/hr.js'])
 </head>
 <body class="flex h-full items-center justify-center px-6 font-sans antialiased">
 <div class="w-full max-w-sm">
     <div class="mb-6 flex items-center gap-3">
-        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-lg font-bold text-white">M</span>
+        <x-hr.logo class="h-10 w-10" />
         <span class="text-base font-bold text-gray-900">HR workspace</span>
     </div>
     <div class="rounded-xl border border-gray-200 bg-white p-6">
