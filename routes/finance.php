@@ -10,16 +10,17 @@ use Illuminate\Support\Facades\Route;
 */
 
 
-Route::middleware(['auth', 'verified', 'admin', 'fin.auth'])->prefix('admin/finance')->name('fin.')->group(function () {
+Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'ui.locale', 'ui.translate'])->prefix('admin/finance')->name('fin.')->group(function () {
     // Passcode: everyone enters their own. Reachable before the unlock, but only with Finance access.
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
     Route::post('passcode/save', [C\PasscodeController::class, 'save'])->middleware('throttle:10,1')->name('passcode.save');
     Route::post('passcode/reset/{user}', [C\PasscodeController::class, 'reset'])->whereNumber('user')->name('passcode.reset');
     Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
+    Route::post('locale', \App\Http\Controllers\UiLocaleController::class)->name('locale');
 });
 
-Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked'])->prefix('admin/finance')->name('fin.')->group(function () {
+Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked', 'ui.locale', 'ui.translate'])->prefix('admin/finance')->name('fin.')->group(function () {
     Route::get('/', [C\DashboardController::class, 'home'])->name('home');
     Route::get('dashboard', [C\DashboardController::class, 'index'])->middleware('fin.can:finance.reports.view')->name('dashboard');
     Route::get('dashboard/export', [C\DashboardController::class, 'export'])->middleware('fin.can:finance.reports.export')->name('dashboard.export');

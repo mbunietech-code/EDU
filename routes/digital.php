@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 
-Route::middleware(['auth', 'verified', 'dm.auth', \App\Digital\Http\Middleware\SetLocale::class])->prefix('digital')->name('dm.')->group(function () {
+Route::middleware(['auth', 'verified', 'dm.auth', \App\Digital\Http\Middleware\SetLocale::class, 'ui.translate'])->prefix('digital')->name('dm.')->group(function () {
     // Passcode for admins. Reachable before the unlock, but only with Digital Marketing access.
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
@@ -18,7 +18,7 @@ Route::middleware(['auth', 'verified', 'dm.auth', \App\Digital\Http\Middleware\S
     Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
 });
 
-Route::middleware(['auth', 'verified', 'dm.auth', 'dm.unlocked', \App\Digital\Http\Middleware\SetLocale::class])->prefix('digital')->name('dm.')->group(function () {
+Route::middleware(['auth', 'verified', 'dm.auth', 'dm.unlocked', \App\Digital\Http\Middleware\SetLocale::class, 'ui.translate'])->prefix('digital')->name('dm.')->group(function () {
     // Shell and navbar
     Route::get('/', [C\CoreController::class, 'dashboard'])->name('dashboard');
     Route::get('dashboard/export', [C\CoreController::class, 'export'])->middleware('dm.can:digital.reports')->name('dashboard.export');

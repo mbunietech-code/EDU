@@ -95,7 +95,7 @@ class CoreController extends Controller
 
     public function locale(Request $request)
     {
-        $request->session()->put('dm_locale', $request->input('locale') === 'sw' ? 'sw' : 'en');
+        $request->session()->put('ui_locale', $request->input('locale') === 'sw' ? 'sw' : 'en');
 
         return back();
     }

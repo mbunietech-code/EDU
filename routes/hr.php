@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 
-Route::middleware(['auth', 'verified', 'hr.auth', \App\Hr\Http\Middleware\SetLocale::class])->prefix('hr')->name('hr.')->group(function () {
+Route::middleware(['auth', 'verified', 'hr.auth', \App\Hr\Http\Middleware\SetLocale::class, 'ui.translate'])->prefix('hr')->name('hr.')->group(function () {
     // Passcode (super admins and executives). Reachable before the unlock, but only with HR access.
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
@@ -18,7 +18,7 @@ Route::middleware(['auth', 'verified', 'hr.auth', \App\Hr\Http\Middleware\SetLoc
     Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
 });
 
-Route::middleware(['auth', 'verified', 'hr.auth', 'hr.unlocked', \App\Hr\Http\Middleware\SetLocale::class])->prefix('hr')->name('hr.')->group(function () {
+Route::middleware(['auth', 'verified', 'hr.auth', 'hr.unlocked', \App\Hr\Http\Middleware\SetLocale::class, 'ui.translate'])->prefix('hr')->name('hr.')->group(function () {
     // Shell, navbar functions, self-service
     Route::get('/', [C\CoreController::class, 'dashboard'])->name('dashboard');
     Route::get('dashboard/export', [C\CoreController::class, 'export'])->middleware('hr.can:hr.reports|hr.people.view')->name('dashboard.export');

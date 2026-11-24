@@ -189,6 +189,11 @@
                             <a href="{{ route('fin.profile') }}" class="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><x-fin.icon name="user" class="h-4 w-4 text-gray-400" />Profile & access</a>
                             <a href="{{ route('fin.help') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><x-fin.icon name="help" class="h-4 w-4 text-gray-400" />Help</a>
                             <form method="POST" action="{{ route('fin.lock') }}">@csrf<button class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"><x-fin.icon name="lock" class="h-4 w-4 text-gray-400" />Lock Finance now</button></form>
+                            <form method="POST" action="{{ route('fin.locale') }}" class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-700">
+                                @csrf <x-fin.icon name="globe" class="h-4 w-4 text-gray-400" />
+                                <button name="locale" value="en" class="rounded px-1.5 py-0.5 {{ app()->getLocale() === 'en' ? 'bg-gray-100 font-semibold text-gray-900' : 'hover:bg-gray-100' }}">English</button>
+                                <button name="locale" value="sw" class="rounded px-1.5 py-0.5 {{ app()->getLocale() === 'sw' ? 'bg-gray-100 font-semibold text-gray-900' : 'hover:bg-gray-100' }}">Kiswahili</button>
+                            </form>
                             <form method="POST" action="{{ route('fin.lock') }}">@csrf<input type="hidden" name="leave" value="1"><button class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"><x-fin.icon name="chevron-right" class="h-4 w-4 rotate-180 text-gray-400" />Back to admin</button></form>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

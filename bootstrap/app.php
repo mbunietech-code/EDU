@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             '2fa' => TwoFactorMiddleware::class,
             'fin.auth' => \App\Finance\Http\Middleware\EnsureFinanceAccess::class,
             'fin.can' => \App\Finance\Http\Middleware\RequireFinancePermission::class,
+            'ui.locale' => \App\Http\Middleware\SetUiLocale::class,
+            'ui.translate' => \App\Http\Middleware\TranslateUi::class,
             'fin.unlocked' => \App\Finance\Http\Middleware\EnsureFinanceUnlocked::class,
             'hr.auth' => \App\Hr\Http\Middleware\EnsureHrAccess::class,
             'hr.can' => \App\Hr\Http\Middleware\RequireHrPermission::class,
