@@ -47,19 +47,44 @@ class UiTranslator
         return $out;
     }
 
+    /** Sentences with a changing number or name in them. */
+    private static function byPattern(string $key): ?string
+    {
+        static $patterns = [
+            '~^General company costs not counted: (.+)$~' => 'Gharama za kampuni zisizohesabiwa: $1',
+            '~^Contributed (.+) · withdrawn (.+)$~u' => 'Iliyochangwa $1 · iliyochukuliwa $2',
+            '~^(\d+) pending$~' => '$1 zinasubiri',
+            '~^(\d+) overdue · (.+)$~u' => '$1 zimechelewa · $2',
+            '~^Revenue (.+) · Costs (.+) · (.+) margin$~u' => 'Mapato $1 · Gharama $2 · faida $3',
+            '~^Loans outstanding (.+)$~' => 'Mikopo inayodaiwa $1',
+            '~^(\d+) (?:items?|entries) $~' => '$1',
+        ];
+        foreach ($patterns as $re => $to) {
+            if (preg_match($re, $key)) {
+                return preg_replace($re, $to, $key);
+            }
+        }
+
+        return null;
+    }
+
     private static function translateChunk(string $html, array $dict): string
     {
         // Text between tags.
         $html = preg_replace_callback('~>([^<>]+)<~', function ($m) use ($dict) {
             $text = $m[1];
             $key = trim((string) preg_replace('~\s+~u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5)));
-            if ($key === '' || ! isset($dict[$key])) {
+            if ($key === '') {
+                return $m[0];
+            }
+            $to = $dict[$key] ?? self::byPattern($key);
+            if ($to === null) {
                 return $m[0];
             }
             preg_match('~^\s*~', $text, $lead);
             preg_match('~\s*$~', $text, $trail);
 
-            return '>'.($lead[0] ?? '').e($dict[$key]).($trail[0] ?? '').'<';
+            return '>'.($lead[0] ?? '').e($to).($trail[0] ?? '').'<';
         }, $html) ?? $html;
 
         // A few visible attributes.
