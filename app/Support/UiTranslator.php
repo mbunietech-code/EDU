@@ -15,7 +15,14 @@ class UiTranslator
 
     public static function dictionary(): array
     {
-        return self::$dictionary ??= require __DIR__.'/Lang/ui_sw.php';
+        if (self::$dictionary === null) {
+            self::$dictionary = [];
+            foreach (glob(__DIR__.'/Lang/ui_sw*.php') ?: [] as $file) {
+                self::$dictionary = array_merge(self::$dictionary, require $file);
+            }
+        }
+
+        return self::$dictionary;
     }
 
     public static function translateHtml(string $html): string

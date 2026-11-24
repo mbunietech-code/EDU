@@ -116,6 +116,7 @@
                 </form>
                 <div class="ml-auto flex items-center gap-0.5 lg:ml-2">
                     <a href="{{ route('hr.search') }}" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden" aria-label="Search"><x-hr.icon name="search" /></a>
+                    <x-lang-switch :action="route('hr.locale')" />
                     {{-- 04 quick add --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                         <button type="button" @click="open = !open" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" :aria-expanded="open"><x-hr.icon name="plus" class="h-4 w-4" /><span class="hidden sm:inline">{{ hr_t('Quick add') }}</span></button>

@@ -120,6 +120,7 @@
                     <a href="{{ route('fin.search') }}" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden" aria-label="Search">
                         <x-fin.icon name="search" />
                     </a>
+                    <x-lang-switch :action="route('fin.locale')" />
 
                     @if ($newItems)
                         <div class="relative" x-data="{ open: false }" @click.outside="open = false">

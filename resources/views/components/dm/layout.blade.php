@@ -112,6 +112,7 @@
                 </form>
                 <div class="ml-auto flex items-center gap-0.5 lg:ml-2">
                     <a href="{{ route('dm.search') }}" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden" aria-label="Search"><x-dm.icon name="search" /></a>
+                    <x-lang-switch :action="route('dm.locale')" />
                     {{-- 04 + New --}}
                     @if ($quick)
                         <div class="relative" x-data="{ open: false }" @click.outside="open = false">
