@@ -86,6 +86,21 @@
         </table>
         @break
 
+    @case('sales-by-product')
+        <table class="{{ $cls }}">
+            <thead><tr><th>#</th><th>Product</th><th class="num">Sales</th><th class="num">Customers</th><th class="num">Came back</th><th class="num">Revenue (TZS)</th><th class="num">Share</th><th class="num">Average sale</th><th>Last sale</th>@foreach ($data['months'] as $m)<th class="num">{{ \Illuminate\Support\Carbon::createFromFormat('Y-m', $m)->format('M y') }}</th>@endforeach</tr></thead>
+            <tbody>
+            @forelse ($data['rows'] as $i => $r)
+                <tr><td>{{ $i + 1 }}</td><td><strong>{{ $r['product'] }}</strong></td><td class="num">{{ $r['sales'] }}</td><td class="num">{{ $r['customers'] }}</td><td class="num">{{ $r['repeat'] }}</td><td class="num">{{ fin_amount($r['revenue']) }}</td><td class="num">{{ $r['share'] }}%</td><td class="num">{{ fin_amount($r['average']) }}</td><td>{{ fin_date($r['last']) }}</td>@foreach ($data['months'] as $m)<td class="num">{{ $r['by_month'][$m] ?? '·' }}</td>@endforeach</tr>
+            @empty
+                <tr><td colspan="{{ 9 + count($data['months']) }}" style="color:#9ca3af">No invoices in this period.</td></tr>
+            @endforelse
+            </tbody>
+            <tfoot><tr><td></td><td>Total</td><td class="num">{{ $data['sales'] }}</td><td class="num">{{ $data['customers'] }}</td><td></td><td class="num">{{ fin_amount($data['total']) }}</td><td class="num">100%</td><td></td><td></td>@foreach ($data['months'] as $m)<td></td>@endforeach</tr></tfoot>
+        </table>
+        @if (! $pdf)<p class="mt-2 px-1 text-xs text-gray-500">Counted from issued and paid invoices (main-site payments become paid invoices the moment they are approved). Sales = invoices; "Came back" = customers who bought the same product more than once. Month columns show the number of sales.</p>@endif
+        @break
+
     @case('general-ledger')
         <table class="{{ $cls }}">
             <thead><tr><th colspan="6">{{ $data['account']->label() }}</th></tr><tr><th>Date</th><th>Entry</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>

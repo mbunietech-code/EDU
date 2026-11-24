@@ -43,7 +43,7 @@ class ReportController extends Controller
         return Pdf::loadView('finance.reports.pdf', [
             'report' => $report, 'meta' => ReportService::CATALOG[$report], 'data' => $data, 'from' => $from, 'to' => $to,
             'company' => FinanceSettings::all(),
-        ])->setPaper('a4', in_array($report, ['ar-aging', 'ap-aging', 'general-ledger', 'budget-variance'], true) ? 'landscape' : 'portrait')->download("$name.pdf");
+        ])->setPaper('a4', in_array($report, ['ar-aging', 'ap-aging', 'general-ledger', 'budget-variance', 'sales-by-product'], true) ? 'landscape' : 'portrait')->download("$name.pdf");
     }
 
     /** @return array{0:array,1:string,2:string} */
@@ -62,6 +62,7 @@ class ReportController extends Controller
             'ar-aging' => $reports->arAging($to),
             'ap-aging' => $reports->apAging($to),
             'budget-variance' => $budgets->variance((int) $request->input('year', FinanceSettings::fiscalYearOf($to)), $request->integer('department') ?: null),
+            'sales-by-product' => $reports->salesByProduct($from, $to),
             'general-ledger' => $reports->generalLedger((int) ($request->input('account') ?: GlAccount::postable()->value('id')), $from, $to),
         };
 

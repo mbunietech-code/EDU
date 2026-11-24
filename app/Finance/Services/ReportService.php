@@ -23,6 +23,7 @@ class ReportService
         'ap-aging' => ['Payables aging', 'What MbunieHub owes suppliers and when'],
         'budget-variance' => ['Budget variance', 'Actual spending against the approved budget'],
         'general-ledger' => ['General ledger', 'All posted lines for one account'],
+        'sales-by-product' => ['Sales by product', 'Which products sell most, to how many customers and for how much'],
     ];
 
     public function __construct(private LedgerService $ledger)
@@ -199,6 +200,43 @@ class ReportService
     }
 
     /** Source documents for a CSV export of a report. @return list<list<string|float>> */
+    /**
+     * Sales by product from issued and paid invoice lines in the period (drafts and voided
+     * invoices are left out). A line without a product is grouped under its description.
+     */
+    public function salesByProduct(string $from, string $to): array
+    {
+        $lines = \Illuminate\Support\Facades\DB::table('finance_document_lines as d')
+            ->join('finance_invoices as i', fn ($j) => $j->on('i.id', '=', 'd.document_id')->where('d.document_type', '=', 'invoice'))
+            ->leftJoin('products as pr', 'pr.id', '=', 'd.product_id')
+            ->whereNotIn('i.status', ['draft', 'void', 'cancelled'])
+            ->whereBetween('i.issue_date', [$from, $to])
+            ->get(['d.line_total', 'i.id as invoice_id', 'i.customer_id', 'i.issue_date', \Illuminate\Support\Facades\DB::raw('COALESCE(pr.name, d.description) as product')]);
+
+        $months = $lines->map(fn ($l) => substr((string) $l->issue_date, 0, 7))->unique()->sort()->values()->all();
+        $total = (float) $lines->sum('line_total');
+        $rows = $lines->groupBy('product')->map(function ($g, $product) use ($total) {
+            $revenue = (float) $g->sum('line_total');
+            $sales = $g->pluck('invoice_id')->unique()->count();
+            $perCustomer = $g->groupBy('customer_id')->map(fn ($c) => $c->pluck('invoice_id')->unique()->count());
+
+            return [
+                'product' => (string) $product,
+                'sales' => $sales,
+                'customers' => $perCustomer->count(),
+                'repeat' => $perCustomer->filter(fn ($n) => $n > 1)->count(),
+                'revenue' => Money::round($revenue),
+                'share' => $total > 0 ? round($revenue / $total * 100, 1) : 0.0,
+                'average' => Money::round($revenue / max(1, $sales)),
+                'last' => (string) $g->max('issue_date'),
+                'by_month' => $g->groupBy(fn ($l) => substr((string) $l->issue_date, 0, 7))->map(fn ($m) => $m->pluck('invoice_id')->unique()->count())->all(),
+            ];
+        })->sortByDesc('sales')->values()->all();
+
+        return ['from' => $from, 'to' => $to, 'rows' => $rows, 'months' => $months, 'total' => Money::round($total),
+            'sales' => $lines->pluck('invoice_id')->unique()->count(), 'customers' => $lines->pluck('customer_id')->unique()->count()];
+    }
+
     public function toCsvRows(string $report, array $data): array
     {
         return match ($report) {
@@ -219,6 +257,10 @@ class ReportService
                 array_map(fn ($r) => [$r['name'], $r['number'], $r['due'], $r['days'], $r['bucket'], $r['balance']], $data['rows'])),
             'budget-variance' => array_merge([['Account', 'Annual budget', 'Budget to date', 'Actual', 'Variance', 'Used %']],
                 array_map(fn ($r) => [$r['account']->label(), $r['annual'], $r['ytd_budget'], $r['actual'], $r['variance'], $r['used_pct']], $data['rows'])),
+            'sales-by-product' => array_merge([array_merge(['Product', 'Sales', 'Customers', 'Repeat customers', 'Revenue (TZS)', 'Share %', 'Average sale', 'Last sale'], $data['months'])],
+                array_map(fn ($r) => array_merge([$r['product'], $r['sales'], $r['customers'], $r['repeat'], $r['revenue'], $r['share'], $r['average'], $r['last']],
+                    array_map(fn ($m) => $r['by_month'][$m] ?? 0, $data['months'])), $data['rows']),
+                [['Total', $data['sales'], $data['customers'], '', $data['total']]]),
             'general-ledger' => array_merge([['Date', 'Entry', 'Memo', 'Debit', 'Credit', 'Balance']], [['', '', 'Opening balance', '', '', $data['opening']]],
                 $data['rows']->map(fn ($r) => [$r['line']->entry->entry_date->toDateString(), $r['line']->entry->number, $r['line']->description ?? $r['line']->entry->memo,
                     $r['line']->debit, $r['line']->credit, $r['balance']])->all()),
