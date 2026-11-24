@@ -29,7 +29,7 @@ class PasscodeController extends Controller
             return redirect()->route('fin.home');
         }
 
-        return view('fin.passcode', ['isSet' => (bool) FinanceSettings::get(self::keyFor($user))]);
+        return view('finance.passcode', ['isSet' => (bool) FinanceSettings::get(self::keyFor($user))]);
     }
 
     public function verify(Request $request)
