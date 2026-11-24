@@ -43,7 +43,7 @@ class CompanyAsset extends Model
     protected $fillable = [
         'name', 'category', 'vendor', 'purchase_url', 'account',
         'purchased_at', 'expires_at', 'billing_cycle', 'cost', 'currency',
-        'auto_renew', 'responsible_id', 'notes', 'created_by',
+        'auto_renew', 'responsible_id', 'product_id', 'notes', 'created_by',
     ];
 
 
@@ -111,6 +111,7 @@ class CompanyAsset extends Model
             'currency' => ['required', 'string', 'size:3', 'alpha'],
             'auto_renew' => ['sometimes', 'boolean'],
             'responsible_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('users', 'id')->where('is_admin', 1)->where('is_guest', 0)],
+            'product_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('products', 'id')],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -124,6 +125,12 @@ class CompanyAsset extends Model
     public static function admins()
     {
         return User::query()->where('is_admin', true)->where('is_guest', false)->orderBy('name')->get(['id', 'name', 'job_title']);
+    }
+
+    /** The product this asset pays for (optional): its purchases count toward that product's cost. */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class, 'product_id');
     }
 
     public function responsible(): BelongsTo

@@ -43,6 +43,17 @@
                     </select>
                     <x-input-error :messages="$errors->get('responsible_id')" class="mt-1" />
                 </div>
+                <div class="sm:col-span-2">
+                    <label for="product_id" class="mbui-label">Which product does it serve?</label>
+                    <select id="product_id" name="product_id" class="mbui-input mt-1">
+                        <option value="">None (general company cost)</option>
+                        @foreach (\App\Models\Product::orderBy('name')->get(['id', 'name']) as $product)
+                            <option value="{{ $product->id }}" @selected((int) old('product_id', $asset->product_id) === $product->id)>{{ $product->name }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500">Choose it when this purchase is the cost of a product you sell (e.g. the Claude Pro subscription for the Claude product). Its expenses then count toward that product's profit.</p>
+                    <x-input-error :messages="$errors->get('product_id')" class="mt-1" />
+                </div>
             </div>
         </div>
 

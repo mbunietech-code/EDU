@@ -161,7 +161,7 @@ class PurchaseExpenseService
             'amount' => (float) $data['amount'],
             'spent_at' => $data['spent_at'],
             'expense_type' => $data['expense_type'] ?? $this->defaultType($kind, $item),
-            'product_id' => $isAccount ? $item->product_id : null,
+            'product_id' => $item->product_id,
             'description' => $isAccount
                 ? trim("Account {$item->name}".($item->plan_name ? " · {$item->plan_name}" : '').$this->costNote($item->cost, $item->cost_currency))
                 : trim(($item->vendor ? "{$item->vendor} · " : '').($item->categoryLabel() ?? '').$this->costNote($item->cost, $item->currency)),
