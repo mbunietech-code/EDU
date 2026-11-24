@@ -17,6 +17,7 @@
     },
     "dependencies": {
         "@livekit/track-processors": "^0.8.1",
+        "chart.js": "^4.6.2",
         "dompurify": "^3.2.4",
         "livekit-client": "^2.22.3",
         "marked": "^14.1.4"

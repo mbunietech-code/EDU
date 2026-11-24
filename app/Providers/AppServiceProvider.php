@@ -16,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        require_once app_path('Hr/Support/helpers.php');
+        $this->app->singleton(\App\Hr\Services\Navigator::class);
     }
 
     /**
@@ -24,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // HR navbar counters: approvals waiting for me, my tasks, unread messages, alerts.
+        \Illuminate\Support\Facades\View::composer('components.hr.layout', function ($view) {
+            if ($user = auth()->user()) {
+                $view->with('hrBadges', app(\App\Hr\Services\Navigator::class)->badges($user));
+            }
+        });
+
         try {
             if (Schema::hasTable('settings')) {
                 $this->app->make(MailSettingsService::class)->apply();

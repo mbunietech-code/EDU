@@ -1,4 +1,8 @@
 {
+  "_module.esm-D9yAgSHq.js": {
+    "file": "assets/module.esm-D9yAgSHq.js",
+    "name": "module.esm"
+  },
   "node_modules/@livekit/track-processors/dist/index.mjs": {
     "file": "assets/index-C93ZIJuY.js",
     "name": "index",
@@ -27,20 +31,37 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-0k0miis8.css",
+    "file": "assets/app-CI_SdgIo.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/hr.css": {
+    "file": "assets/hr-B3WYhuBW.css",
+    "src": "resources/css/hr.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-jVcdu3jK.js",
+    "file": "assets/app-RdyXERB5.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
+    "imports": [
+      "_module.esm-D9yAgSHq.js"
+    ],
     "dynamicImports": [
       "node_modules/livekit-client/dist/livekit-client.esm.mjs",
       "node_modules/@livekit/track-processors/dist/index.mjs",
       "node_modules/marked/lib/marked.esm.js",
       "node_modules/dompurify/dist/purify.es.mjs"
+    ]
+  },
+  "resources/js/hr.js": {
+    "file": "assets/hr-1wF4Uzb_.js",
+    "name": "hr",
+    "src": "resources/js/hr.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-D9yAgSHq.js"
     ]
   }
 }

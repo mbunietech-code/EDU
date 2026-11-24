@@ -95,6 +95,9 @@ return [
             'vault.manage' => 'Add / edit / delete logins in the Password vault',
         ],
 
+        // HR module (hr.*). Kept explicit-only: never implied by an "all permissions" admin (see App\Hr\Concerns\HasHrAccess).
+        'HR' => (require __DIR__.'/hr.php')['permissions'],
+
         // Note: "Database" and "Team" are always super-admin only and cannot
         // be granted to a normal admin (see AuthServiceProvider).
 

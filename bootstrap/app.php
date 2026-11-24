@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             '2fa' => TwoFactorMiddleware::class,
             'finance.unlocked' => EnsureFinanceUnlocked::class,
+            'hr.auth' => \App\Hr\Http\Middleware\EnsureHrAccess::class,
+            'hr.can' => \App\Hr\Http\Middleware\RequireHrPermission::class,
+            'hr.unlocked' => \App\Hr\Http\Middleware\EnsureHrUnlocked::class,
             'vault.unlocked' => \App\Http\Middleware\EnsureVaultUnlocked::class,
             'research.contribute' => \App\Http\Middleware\EnsureCanWriteResearch::class,
         ]);
@@ -39,6 +42,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->report(function (\Throwable $e) {
             \App\Support\ErrorLogger::handle($e);
+        });
+
+        // HR business-rule failures show as a message on the page the user came from.
+        $exceptions->render(function (\App\Hr\Support\HrException $e, \Illuminate\Http\Request $request) {
+            return $request->expectsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withInput()->with('error', $e->getMessage());
         });
 
         // "Page expired" (419) while pressing Renew on an order: no error page,

@@ -18,6 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
+    use \App\Hr\Concerns\HasHrAccess;
 
     protected $fillable = [
         'name',

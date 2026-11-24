@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Hr\Http\Controllers;
+
+use App\Hr\Http\Middleware\EnsureHrUnlocked;
+use App\Hr\Support\Audit;
+use App\Hr\Support\HrSettings;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+
+/** HR passcode for super admins and executives. Stored hashed; attempts are rate-limited and audited. */
+class PasscodeController extends Controller
+{
+    public function show(Request $request)
+    {
+        $user = $request->user();
+        if (! EnsureHrUnlocked::required($user) || $request->session()->has('hr_unlocked_at') && $this->fresh($request)) {
+            return redirect()->route('hr.dashboard');
+        }
+
+        return view('hr.passcode', ['isSet' => (bool) HrSettings::get('passcode_hash'), 'canSet' => $user->isSuperAdmin()]);
+    }
+
+    public function verify(Request $request)
+    {
+        $user = $request->user();
+        abort_unless(EnsureHrUnlocked::required($user), 403);
+        $request->validate(['passcode' => ['required', 'digits:6']]);
+        $hash = HrSettings::get('passcode_hash');
+        abort_unless($hash, 422, 'No HR passcode is set yet.');
+
+        $key = 'hr-passcode:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            Audit::log('auth.passcode_locked', null, "User #{$user->id} {$user->name} locked out of HR (too many wrong passcodes)");
+
+            return back()->withErrors(['passcode' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.']);
+        }
+        if (! Hash::check($request->input('passcode'), $hash)) {
+            RateLimiter::hit($key, 300);
+            Audit::log('auth.passcode_failed', null, "User #{$user->id} {$user->name} entered a wrong HR passcode");
+
+            return back()->withErrors(['passcode' => 'Incorrect passcode.']);
+        }
+        RateLimiter::clear($key);
+        $request->session()->put('hr_unlocked_at', time());
+        Audit::log('auth.passcode_ok', null, "User #{$user->id} {$user->name} unlocked HR");
+
+        return redirect($request->session()->pull('hr_intended', route('hr.dashboard')));
+    }
+
+    /** First-time setup and change: super admins only; changing needs the current passcode. */
+    public function save(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->isSuperAdmin(), 403, 'Only a super admin can set the HR passcode.');
+        $data = $request->validate(['passcode' => ['required', 'digits:6', 'confirmed'], 'current' => ['nullable', 'digits:6']]);
+        $hash = HrSettings::get('passcode_hash');
+        if ($hash && ! Hash::check((string) ($data['current'] ?? ''), $hash)) {
+            Audit::log('auth.passcode_change_failed', null, "User #{$user->id} {$user->name} gave a wrong current passcode");
+
+            return back()->withErrors(['current' => 'The current passcode is wrong.']);
+        }
+        HrSettings::set('passcode_hash', Hash::make($data['passcode']));
+        $request->session()->put('hr_unlocked_at', time());
+        Audit::log($hash ? 'auth.passcode_changed' : 'auth.passcode_set', null, "User #{$user->id} {$user->name} ".($hash ? 'changed' : 'set').' the HR passcode');
+
+        return redirect()->route('hr.dashboard')->with('success', 'HR passcode saved.');
+    }
+
+    public function lock(Request $request)
+    {
+        $request->session()->forget('hr_unlocked_at');
+        Audit::log('auth.passcode_lock', null, "User #{$request->user()->id} {$request->user()->name} locked HR");
+
+        return redirect()->route('hr.passcode');
+    }
+
+    private function fresh(Request $request): bool
+    {
+        return (time() - (int) $request->session()->get('hr_unlocked_at', 0)) < EnsureHrUnlocked::IDLE_SECONDS;
+    }
+}
