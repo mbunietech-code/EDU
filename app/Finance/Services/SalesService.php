@@ -279,18 +279,33 @@ class SalesService
      *
      * @return int number imported
      */
-    public function importMainSitePayments(int $moneyAccountId, ?string $from = null): int
+    public function importMainSitePayments(int|array $target, ?string $from = null): int
     {
-        $bank = MoneyAccount::findOrFail($moneyAccountId);
-        $this->money->assertLinked($bank);
+        // One money account for every payment, or a map payment_method => money account id.
+        // With a map, only those methods are imported; the rest stay pending for later.
+        $single = is_int($target) ? MoneyAccount::findOrFail($target) : null;
+        $banks = [];
+        foreach (is_array($target) ? array_filter($target) : [] as $method => $id) {
+            $banks[(string) $method] = MoneyAccount::findOrFail((int) $id);
+        }
+        foreach ($single ? [$single] : $banks as $b) {
+            $this->money->assertLinked($b);
+        }
+        if (! $single && ! $banks) {
+            return 0;
+        }
         $done = JournalEntry::where('source_type', 'main_payment')->pluck('source_id')->all();
 
         $q = DB::table('payments')->where('status', 'approved')->whereNotIn('id', $done ?: [0]);
+        if ($banks) {
+            $q->whereIn('payment_method', array_keys($banks));
+        }
         if ($from) {
             $q->whereDate(DB::raw('COALESCE(reviewed_at, created_at)'), '>=', $from);
         }
         $count = 0;
         foreach ($q->orderBy('id')->get() as $pay) {
+            $bank = $single ?? $banks[$pay->payment_method];
             DB::transaction(function () use ($pay, $bank, &$count) {
                 $order = $pay->order_id ? DB::table('orders')->where('id', $pay->order_id)->first() : null;
                 $user = $pay->user_id ? User::find($pay->user_id) : null;
@@ -333,6 +348,16 @@ class SalesService
         }
 
         return $count;
+    }
+
+    /** Approved main-site payments not yet in the ledger, grouped by payment method. @return array<string, array{count:int,total:float}> */
+    public function pendingByMethod(): array
+    {
+        $done = JournalEntry::where('source_type', 'main_payment')->pluck('source_id')->all();
+
+        return DB::table('payments')->where('status', 'approved')->whereNotIn('id', $done ?: [0])
+            ->selectRaw('COALESCE(payment_method, \'unknown\') as method, COUNT(*) as n, SUM(amount) as total')->groupBy('method')->orderByDesc('total')->get()
+            ->mapWithKeys(fn ($r) => [$r->method => ['count' => (int) $r->n, 'total' => (float) $r->total]])->all();
     }
 
     public function pendingMainSitePayments(): int

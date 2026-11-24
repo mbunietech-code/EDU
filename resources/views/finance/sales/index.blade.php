@@ -159,7 +159,13 @@
             <form method="POST" action="{{ route('fin.sales.import') }}" class="space-y-4">
                 @csrf
                 <p class="text-sm text-gray-600">{{ $pendingImports }} approved payment(s) from the main site (orders and payments tables) are not yet in the ledger. Each becomes a paid invoice for the member who paid, and is imported once only.</p>
-                <x-fin.field label="Money account the payments went into" name="money_account_id" required :options="$moneyOptions" blank="Choose…" />
+                @php $labels = ['alipay' => 'Alipay', 'wechat_pay' => 'WeChat Pay', 'yas' => 'MIX by YAS', 'pesapal' => 'PesaPal', 'mpesa' => 'M-Pesa']; @endphp
+                <div class="space-y-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Which money account received each payment method?</p>
+                    @foreach ($pendingByMethod as $method => $info)
+                        <x-fin.field :label="($labels[$method] ?? ucfirst(str_replace('_', ' ', $method))).' · '.$info['count'].' payments · '.fin_money($info['total'])" :name="'methods['.$method.']'" :options="$moneyOptions" blank="Leave for later" />
+                    @endforeach
+                </div>
                 <x-fin.field label="Only payments from (optional)" name="from" type="date" />
                 <div class="flex justify-end"><x-fin.btn icon="download">Import</x-fin.btn></div>
             </form>

@@ -50,7 +50,7 @@ class SalesController extends Controller
             ->groupBy('product_id')->selectRaw('product_id, SUM(line_total) as revenue, COUNT(*) as line_count')->pluck('revenue', 'product_id') : collect();
 
         return view('finance.sales.index', compact('tab', 'trend', 'monthSales', 'collected', 'drafts', 'collection', 'list', 'productSales', 'status')
-            + ['pendingImports' => $sales->pendingMainSitePayments(), 'moneyOptions' => $this->moneyOptions()]);
+            + ['pendingImports' => $sales->pendingMainSitePayments(), 'pendingByMethod' => $sales->pendingByMethod(), 'moneyOptions' => $this->moneyOptions()]);
     }
 
     public function createInvoice(Request $request)
@@ -209,12 +209,19 @@ class SalesController extends Controller
     public function importMainSite(Request $request, SalesService $sales)
     {
         $data = $request->validate([
-            'money_account_id' => ['required', 'integer', 'exists:finance_money_accounts,id'],
+            'money_account_id' => ['nullable', 'integer', 'exists:finance_money_accounts,id'],
+            'methods' => ['nullable', 'array'],
+            'methods.*' => ['nullable', 'integer', 'exists:finance_money_accounts,id'],
             'from' => ['nullable', 'date'],
         ]);
-        $n = $sales->importMainSitePayments($data['money_account_id'], $data['from'] ?? null);
+        $target = ! empty($data['money_account_id']) ? (int) $data['money_account_id'] : array_filter($data['methods'] ?? []);
+        if (! $target) {
+            return back()->with('error', 'Choose the money account for at least one payment method.');
+        }
+        $n = $sales->importMainSitePayments($target, $data['from'] ?? null);
+        $left = $sales->pendingMainSitePayments();
 
-        return $this->done($n ? "{$n} approved main-site payment(s) imported as paid invoices." : 'Nothing new to import.');
+        return $this->done($n ? "{$n} approved main-site payment(s) imported as paid invoices.".($left ? " {$left} still waiting (no account chosen for their method)." : '') : 'Nothing new to import.');
     }
 
     private function formOptions(): array
