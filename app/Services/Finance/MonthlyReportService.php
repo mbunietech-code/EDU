@@ -5,8 +5,6 @@ namespace App\Services\Finance;
 use App\Models\FinanceCapitalEntry;
 use App\Models\FinanceExpense;
 use App\Models\FinanceLoanRepayment;
-use App\Models\FinancePayrollPeriod;
-use App\Models\FinanceStatutoryReturn;
 use App\Models\Payment;
 use App\Support\FinanceDates;
 use App\Support\FinanceStart;
@@ -124,15 +122,7 @@ class MonthlyReportService
         $items[] = ['label' => 'Check each money account against its bank / wallet statement', 'done' => null,
             'detail' => 'Open each statement and type the balance shown by the bank or wallet.', 'route' => route('admin.finance.money.index')];
 
-        $payroll = FinancePayrollPeriod::whereDate('period_month', $from->toDateString())->first();
-        $items[] = ['label' => 'Prepare, approve and pay this month\'s payroll', 'done' => $payroll ? $payroll->status === 'paid' : false,
-            'detail' => $payroll ? ucfirst($payroll->status).' · net TZS '.number_format((float) $payroll->net_pay) : 'Not prepared yet.',
-            'route' => route('admin.finance.payroll.index')];
-
-        $returns = FinanceStatutoryReturn::where('status', '!=', 'paid')->whereDate('due_date', '<=', $to->copy()->addMonth()->endOfMonth()->toDateString())->get();
-        $items[] = ['label' => 'Pay PAYE and SDL by the 7th, NSSF and WCF by month end', 'done' => $returns->isEmpty(),
-            'detail' => $returns->isEmpty() ? 'Nothing owed.' : $returns->count().' unpaid · TZS '.number_format((float) $returns->sum('amount')),
-            'route' => route('admin.finance.returns.index')];
+        // Payroll and statutory returns left Finance for the HR module (checklist items return with it).
 
         if (FinanceExpense::typesReady()) {
             $purchases = app(PurchaseExpenseService::class);

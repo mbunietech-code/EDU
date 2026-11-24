@@ -548,28 +548,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/{id}', 'update')->whereNumber('id');
         });
 
-        // Finance HR: staff, payroll (statutory), returns and loan repayments.
-        Route::controller(\App\Http\Controllers\Api\Admin\FinanceHrController::class)->prefix('finance')->group(function () {
-            Route::get('/staff', 'staff');
-            Route::post('/staff', 'storeStaff');
-            Route::post('/staff/settings', 'storeSetting');
-            Route::get('/payroll', 'payroll');
-            Route::post('/payroll', 'preparePayroll');
-            Route::post('/payroll/{payroll}/approve', 'approvePayroll')->whereNumber('payroll');
-            Route::post('/payroll/{payroll}/reopen', 'reopenPayroll')->whereNumber('payroll');
-            Route::post('/payroll/{payroll}/paid', 'payPayroll')->whereNumber('payroll');
-            Route::put('/payroll/items/{item}', 'updatePayrollItem')->whereNumber('item');
-            Route::put('/payroll/rates', 'updateRates');
-            Route::get('/returns', 'returns');
-            Route::post('/returns/{statutoryReturn}/paid', 'markReturnPaid');
-            Route::post('/returns/{statutoryReturn}/pending', 'markReturnPending');
+        // Loan repayments (Finance). Staff, contracts and payroll moved to the HR module.
+        Route::controller(\App\Http\Controllers\Api\Admin\FinanceLoanController::class)->prefix('finance')->group(function () {
             Route::get('/loans', 'loans');
             Route::get('/loans/{capitalEntry}', 'loan');
             Route::post('/loans/{capitalEntry}/repayments', 'repay');
             Route::delete('/loans/{capitalEntry}/repayments/{repayment}', 'destroyRepayment');
         });
-        Route::get('/finance/contracts', [\App\Http\Controllers\Api\Admin\FinanceContractController::class, 'index']);
-        Route::post('/finance/contracts', [\App\Http\Controllers\Api\Admin\FinanceContractController::class, 'store']);
 
         // AI assistant (each admin sees only their own conversations).
         Route::controller(\App\Http\Controllers\Api\Admin\AiAssistantController::class)->prefix('ai-assistant')->group(function () {

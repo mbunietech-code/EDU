@@ -637,22 +637,6 @@ Route::prefix('admin')
             Route::get('finance/expenses/{expense}/edit', [FinanceController::class, 'expenseEdit'])->name('finance.expenses.edit');
             Route::put('finance/expenses/{expense}', [FinanceController::class, 'expenseUpdate'])->name('finance.expenses.update');
             Route::delete('finance/expenses/{expense}', [FinanceController::class, 'expenseDestroy'])->name('finance.expenses.destroy');
-            Route::get('finance/staff-dashboard', [FinanceController::class, 'staffDashboard'])->name('finance.staff.dashboard');
-            Route::get('finance/staff', [FinanceController::class, 'staffIndex'])->name('finance.staff.index');
-            Route::post('finance/staff', [FinanceController::class, 'staffStore'])->name('finance.staff.store');
-            Route::post('finance/staff/settings', [FinanceController::class, 'directorySettings'])->name('finance.staff.settings.store');
-            Route::get('finance/contracts', [FinanceController::class, 'contractsIndex'])->name('finance.contracts.index');
-            Route::post('finance/contracts', [FinanceController::class, 'contractsStore'])->name('finance.contracts.store');
-            Route::get('finance/payroll', [FinanceController::class, 'payrollIndex'])->name('finance.payroll.index');
-            Route::post('finance/payroll', [FinanceController::class, 'payrollStore'])->name('finance.payroll.store');
-            Route::post('finance/payroll/{payroll}/approve', [FinanceController::class, 'payrollApprove'])->whereNumber('payroll')->name('finance.payroll.approve');
-            Route::post('finance/payroll/{payroll}/reopen', [FinanceController::class, 'payrollReopen'])->whereNumber('payroll')->name('finance.payroll.reopen');
-            Route::post('finance/payroll/{payroll}/paid', [FinanceController::class, 'payrollPaid'])->whereNumber('payroll')->name('finance.payroll.paid');
-            Route::put('finance/payroll/items/{item}', [FinanceController::class, 'payrollItemUpdate'])->whereNumber('item')->name('finance.payroll.items.update');
-            Route::put('finance/payroll/statutory', [FinanceController::class, 'statutorySettingsUpdate'])->name('finance.payroll.statutory.update');
-            Route::get('finance/returns', [FinanceController::class, 'returnsIndex'])->name('finance.returns.index');
-            Route::post('finance/returns/{statutoryReturn}/paid', [FinanceController::class, 'returnMarkPaid'])->name('finance.returns.paid');
-            Route::post('finance/returns/{statutoryReturn}/pending', [FinanceController::class, 'returnMarkPending'])->name('finance.returns.pending');
         });
         });
 
