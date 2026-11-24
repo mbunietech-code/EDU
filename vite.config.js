@@ -7,7 +7,7 @@ export default defineConfig({
     build: { chunkSizeWarningLimit: 700 },
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/hr.css', 'resources/js/hr.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/hr.css', 'resources/js/hr.js', 'resources/css/dm.css', 'resources/js/dm.js'],
             refresh: true,
         }),
     ],

@@ -696,4 +696,7 @@ require __DIR__.'/learning.php';
 // HR module (/hr): same login, HR permissions, passcode for super admins and executives
 require __DIR__.'/hr.php';
 
+// Digital Marketing module (/digital): same login, digital.* permissions, passcode for admins
+require __DIR__.'/digital.php';
+
 require __DIR__.'/auth.php';

@@ -24,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'hr.auth' => \App\Hr\Http\Middleware\EnsureHrAccess::class,
             'hr.can' => \App\Hr\Http\Middleware\RequireHrPermission::class,
             'hr.unlocked' => \App\Hr\Http\Middleware\EnsureHrUnlocked::class,
+            'dm.auth' => \App\Digital\Http\Middleware\EnsureDigitalAccess::class,
+            'dm.can' => \App\Digital\Http\Middleware\RequireDigitalPermission::class,
+            'dm.unlocked' => \App\Digital\Http\Middleware\EnsureDigitalUnlocked::class,
             'vault.unlocked' => \App\Http\Middleware\EnsureVaultUnlocked::class,
             'research.contribute' => \App\Http\Middleware\EnsureCanWriteResearch::class,
         ]);
@@ -46,6 +49,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // HR business-rule failures show as a message on the page the user came from.
         $exceptions->render(function (\App\Hr\Support\HrException $e, \Illuminate\Http\Request $request) {
+            return $request->expectsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withInput()->with('error', $e->getMessage());
+        });
+
+        $exceptions->render(function (\App\Digital\Support\DigitalException $e, \Illuminate\Http\Request $request) {
             return $request->expectsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withInput()->with('error', $e->getMessage());
         });
 

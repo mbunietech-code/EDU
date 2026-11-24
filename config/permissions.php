@@ -98,6 +98,9 @@ return [
         // HR module (hr.*). Kept explicit-only: never implied by an "all permissions" admin (see App\Hr\Concerns\HasHrAccess).
         'HR' => (require __DIR__.'/hr.php')['permissions'],
 
+        // Digital Marketing module (digital.*). Explicit-only, same as HR.
+        'Digital Marketing' => (require __DIR__.'/digital.php')['permissions'],
+
         // Note: "Database" and "Team" are always super-admin only and cannot
         // be granted to a normal admin (see AuthServiceProvider).
 

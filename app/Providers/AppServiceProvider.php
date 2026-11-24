@@ -17,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         require_once app_path('Hr/Support/helpers.php');
+        require_once app_path('Digital/Support/helpers.php');
+        $this->app->singleton(\App\Digital\Services\Navigator::class);
         $this->app->singleton(\App\Hr\Services\Navigator::class);
     }
 
@@ -25,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Digital Marketing navbar counters: approvals waiting, my tasks, open inbox, unread notifications.
+        \Illuminate\Support\Facades\View::composer('components.dm.layout', function ($view) {
+            if ($user = auth()->user()) {
+                $view->with('dmBadges', app(\App\Digital\Services\Navigator::class)->badges($user));
+            }
+        });
+
         // HR navbar counters: approvals waiting for me, my tasks, unread messages, alerts.
         \Illuminate\Support\Facades\View::composer('components.hr.layout', function ($view) {
             if ($user = auth()->user()) {

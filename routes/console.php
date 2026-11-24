@@ -59,3 +59,9 @@ Schedule::command('mvpn:sync-plans')->hourly()->withoutOverlapping();
 // are emailed at once; the daily run also sends a summary (even when all is clean).
 Schedule::command('security:scan --quick')->hourlyAt(17)->withoutOverlapping(50)->runInBackground();
 Schedule::command('security:scan --report')->dailyAt('04:30')->withoutOverlapping(120)->runInBackground();
+
+// Digital Marketing: scheduled posts not marked published in time become Failed with a critical alert.
+\Illuminate\Support\Facades\Artisan::command('digital:publish-due', function (\App\Digital\Services\PostService $posts) {
+    $this->info($posts->processDue().' overdue post(s) marked failed.');
+})->purpose('Flag overdue scheduled Digital Marketing posts');
+Schedule::command('digital:publish-due')->everyFifteenMinutes();

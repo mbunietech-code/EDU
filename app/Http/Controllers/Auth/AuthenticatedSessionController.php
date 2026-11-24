@@ -29,7 +29,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         // Staff given HR access only (not admins) land in HR; everyone else as before.
-        $homeRoute = $request->user()->is_admin ? 'admin.dashboard' : ($request->user()->hasHrAccess() ? 'hr.dashboard' : 'dashboard');
+        $homeRoute = $request->user()->is_admin ? 'admin.dashboard' : ($request->user()->hasHrAccess() ? 'hr.dashboard' : ($request->user()->hasDigitalAccess() ? 'dm.dashboard' : 'dashboard'));
 
         return redirect()->intended(route($homeRoute, absolute: false));
     }
