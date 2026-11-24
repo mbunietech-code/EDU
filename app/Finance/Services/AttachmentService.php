@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 /** Supporting documents (receipts, contracts, filing evidence) on the private disk. */
 class AttachmentService
 {
-    public const RULE = 'file|max:5120|mimes:pdf,jpg,jpeg,png,webp,csv,txt,xlsx,docx';
+    public const RULE = ['file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp,csv,txt,xlsx,docx'];
 
     public function store(Model $owner, ?UploadedFile $file): ?Attachment
     {

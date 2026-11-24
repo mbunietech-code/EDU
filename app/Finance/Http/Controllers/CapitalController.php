@@ -61,7 +61,7 @@ class CapitalController extends Controller
             'owner_name' => ['nullable', 'string', 'max:150'],
             'reference' => ['nullable', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'evidence' => ['nullable', AttachmentService::RULE],
+            'evidence' => ['nullable', ...AttachmentService::RULE],
         ]);
         $entry = $capital->create($data, $request->file('evidence'));
 

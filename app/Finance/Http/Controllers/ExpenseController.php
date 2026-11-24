@@ -228,7 +228,7 @@ class ExpenseController extends Controller
             'spent_at' => ['required', 'date', 'before_or_equal:today'],
             'reference' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'receipt' => ['nullable', AttachmentService::RULE],
+            'receipt' => ['nullable', ...AttachmentService::RULE],
         ]);
     }
 }

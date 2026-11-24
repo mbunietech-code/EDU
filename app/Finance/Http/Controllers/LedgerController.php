@@ -79,7 +79,7 @@ class LedgerController extends Controller
             'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
             'lines.*.description' => ['nullable', 'string', 'max:255'],
             'lines.*.department_id' => ['nullable', 'integer', 'exists:finance_departments,id'],
-            'support' => ['nullable', AttachmentService::RULE],
+            'support' => ['nullable', ...AttachmentService::RULE],
         ]);
         $lines = array_values(array_filter($data['lines'], fn ($l) => ! empty($l['account'])));
         $entry = $journals->createAndSubmit(['date' => $data['entry_date'], 'memo' => $data['memo'], 'reference' => $data['reference'] ?? null, 'source_type' => 'manual'], $lines);

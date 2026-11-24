@@ -80,7 +80,7 @@ class TaxController extends Controller
 
     public function file(Request $request, TaxObligation $obligation, TaxService $tax, AttachmentService $files)
     {
-        $data = $request->validate(['filing_reference' => ['required', 'string', 'max:120'], 'evidence' => ['nullable', AttachmentService::RULE]]);
+        $data = $request->validate(['filing_reference' => ['required', 'string', 'max:120'], 'evidence' => ['nullable', ...AttachmentService::RULE]]);
         $tax->markFiled($obligation, $data['filing_reference']);
         $files->store($obligation, $request->file('evidence'));
 

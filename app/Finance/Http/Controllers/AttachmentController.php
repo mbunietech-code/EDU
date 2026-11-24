@@ -27,7 +27,7 @@ class AttachmentController extends Controller
     public function store(Request $request, string $type, int $id, AttachmentService $files)
     {
         abort_unless(isset(self::OWNERS[$type]), 404);
-        $request->validate(['file' => ['required', AttachmentService::RULE]]);
+        $request->validate(['file' => ['required', ...AttachmentService::RULE]]);
         $owner = self::OWNERS[$type]::findOrFail($id);
         $files->store($owner, $request->file('file'));
 
