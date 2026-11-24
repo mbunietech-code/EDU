@@ -16,15 +16,15 @@
                 <x-hr.btn>Update</x-hr.btn>
             </form>
         </x-hr.card>
-        @if ($user->isSuperAdmin())
-        <x-hr.card title="HR passcode">
+        @if (\App\Hr\Http\Middleware\EnsureHrUnlocked::required($user))
+        <x-hr.card title="My HR passcode">
             <form method="POST" action="{{ route('hr.passcode.save') }}" class="space-y-3">@csrf
                 <x-hr.field label="Current passcode" name="current" type="password" autocomplete="off" inputmode="numeric" hint="Leave empty only if none is set yet" />
                 <x-hr.field label="New passcode (6 digits)" name="passcode" type="password" required autocomplete="off" inputmode="numeric" />
                 <x-hr.field label="Repeat new passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" />
                 <x-hr.btn variant="secondary">Change passcode</x-hr.btn>
             </form>
-            <p class="mt-2 text-xs text-gray-500">Required for super admins and executives. Changes are written to the audit log.</p>
+            <p class="mt-2 text-xs text-gray-500">Your own code, used every time you open HR. Changes are written to the audit log.</p>
         </x-hr.card>
         @endif
         <x-hr.card title="Permissions" flush>

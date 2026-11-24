@@ -14,6 +14,7 @@ Route::middleware(['auth', 'verified', 'dm.auth', \App\Digital\Http\Middleware\S
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
     Route::post('passcode/save', [C\PasscodeController::class, 'save'])->middleware('throttle:10,1')->name('passcode.save');
+    Route::post('passcode/reset/{user}', [C\PasscodeController::class, 'reset'])->whereNumber('user')->name('passcode.reset');
     Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
 });
 

@@ -17,15 +17,15 @@
                 <x-dm.btn>Update</x-dm.btn>
             </form>
         </x-dm.card>
-        @if ($user->isSuperAdmin())
-        <x-dm.card title="Digital Marketing passcode">
+        @if (\App\Digital\Http\Middleware\EnsureDigitalUnlocked::required($user))
+        <x-dm.card title="My Digital Marketing passcode">
             <form method="POST" action="{{ route('dm.passcode.save') }}" class="space-y-3">@csrf
                 <x-dm.field label="Current passcode" name="current" type="password" autocomplete="off" inputmode="numeric" hint="Leave empty only if none is set yet" />
                 <x-dm.field label="New passcode (6 digits)" name="passcode" type="password" required autocomplete="off" inputmode="numeric" />
                 <x-dm.field label="Repeat new passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" />
                 <x-dm.btn variant="secondary">Change passcode</x-dm.btn>
             </form>
-            <p class="mt-2 text-xs text-gray-500">Required for admins. Changes are written to the audit log.</p>
+            <p class="mt-2 text-xs text-gray-500">Your own code, used every time you open Digital Marketing. Changes are written to the audit log.</p>
         </x-dm.card>
         @endif
         <x-dm.card title="What I can do" flush>

@@ -7,9 +7,10 @@
             @foreach (config('hr.roles') as $k => $r)<div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-sm font-semibold">{{ $r['label'] }}</p><p class="mt-1 text-xs text-gray-500">{{ $r['description'] }}</p></div>@endforeach
         </div>
         <form method="GET" class="fin-filter mb-4"><input type="hidden" name="tab" value="roles"><input name="q" value="{{ request('q') }}" placeholder="Name or email" class="rounded-lg border-gray-300 text-sm" aria-label="Search users"><x-hr.btn variant="secondary" size="sm">Search</x-hr.btn></form>
-        <x-hr.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>User</th><th>Linked person</th><th>HR role</th><th class="text-right">Change</th></tr></thead><tbody>
+        <x-hr.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>User</th><th>Linked person</th><th>HR role</th><th>Passcode</th><th class="text-right">Change</th></tr></thead><tbody>
             @foreach ($users as $u)
                 <tr><td>{{ $u->name }}<p class="text-xs text-gray-500">{{ $u->email }}</p></td><td>{{ $u->person?->fullName() ?? '—' }}</td><td>{{ $u->hrRoleLabel() }}</td>
+                    <td>@if (\App\Hr\Http\Middleware\EnsureHrUnlocked::required($u))@php $has = (bool) \App\Hr\Support\HrSettings::get(\App\Hr\Http\Controllers\PasscodeController::keyFor($u)); @endphp<span class="text-xs {{ $has ? 'text-emerald-700' : 'text-amber-700' }}">{{ $has ? 'Set' : 'Not set yet' }}</span>@if ($has && $u->id !== auth()->id())<form method="POST" action="{{ route('hr.passcode.reset', $u) }}" class="mt-1" data-confirm="Clear {{ $u->name }}'s passcode? They will choose a new one at next entry.">@csrf<button class="text-xs text-gray-500 hover:text-red-600">Reset</button></form>@endif@else<span class="text-xs text-gray-400">Not needed</span>@endif</td>
                     <td class="text-right">
                         @if ($u->isSuperAdmin())<span class="text-xs text-gray-500">Managed on the main site</span>
                         @elseif ($u->id === auth()->id())<span class="text-xs text-gray-500">Your own account</span>
