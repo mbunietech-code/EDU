@@ -14,10 +14,10 @@ Route::middleware(['auth', 'verified', 'hr.auth', \App\Hr\Http\Middleware\SetLoc
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
     Route::post('passcode/save', [C\PasscodeController::class, 'save'])->middleware('throttle:10,1')->name('passcode.save');
+    Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
 });
 
 Route::middleware(['auth', 'verified', 'hr.auth', 'hr.unlocked', \App\Hr\Http\Middleware\SetLocale::class])->prefix('hr')->name('hr.')->group(function () {
-    Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
     // Shell, navbar functions, self-service
     Route::get('/', [C\CoreController::class, 'dashboard'])->name('dashboard');
     Route::get('dashboard/export', [C\CoreController::class, 'export'])->middleware('hr.can:hr.reports|hr.people.view')->name('dashboard.export');

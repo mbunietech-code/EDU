@@ -73,6 +73,13 @@ class PasscodeController extends Controller
         $request->session()->forget('hr_unlocked_at');
         Audit::log('auth.passcode_lock', null, "User #{$request->user()->id} {$request->user()->name} locked HR");
 
+        // "Back to admin" sends leave=1: the area is locked and the user goes back to where they came from.
+        if ($request->boolean('leave')) {
+            $u = $request->user();
+
+            return redirect()->route($u->is_admin || $u->isSuperAdmin() ? 'admin.dashboard' : 'dashboard');
+        }
+
         return redirect()->route('hr.passcode');
     }
 

@@ -14,10 +14,10 @@ Route::middleware(['auth', 'verified', 'dm.auth', \App\Digital\Http\Middleware\S
     Route::get('passcode', [C\PasscodeController::class, 'show'])->name('passcode');
     Route::post('passcode', [C\PasscodeController::class, 'verify'])->middleware('throttle:20,1')->name('passcode.verify');
     Route::post('passcode/save', [C\PasscodeController::class, 'save'])->middleware('throttle:10,1')->name('passcode.save');
+    Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
 });
 
 Route::middleware(['auth', 'verified', 'dm.auth', 'dm.unlocked', \App\Digital\Http\Middleware\SetLocale::class])->prefix('digital')->name('dm.')->group(function () {
-    Route::post('lock', [C\PasscodeController::class, 'lock'])->name('lock');
     // Shell and navbar
     Route::get('/', [C\CoreController::class, 'dashboard'])->name('dashboard');
     Route::get('dashboard/export', [C\CoreController::class, 'export'])->middleware('dm.can:digital.reports')->name('dashboard.export');
