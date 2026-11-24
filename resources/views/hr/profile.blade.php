@@ -19,9 +19,9 @@
         @if (\App\Hr\Http\Middleware\EnsureHrUnlocked::required($user))
         <x-hr.card title="My HR passcode">
             <form method="POST" action="{{ route('hr.passcode.save') }}" class="space-y-3">@csrf
-                <x-hr.field label="Current passcode" name="current" type="password" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" hint="Leave empty only if none is set yet" />
-                <x-hr.field label="New passcode (6 digits)" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
-                <x-hr.field label="Repeat new passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+                <x-passcode-boxes label="Current passcode" name="current" hint="Leave empty only if none is set yet" />
+                <x-passcode-boxes label="New passcode (6 digits)" name="passcode" />
+                <x-passcode-boxes label="Repeat new passcode" name="passcode_confirmation" />
                 <x-hr.btn variant="secondary">Change passcode</x-hr.btn>
             </form>
             <p class="mt-2 text-xs text-gray-500">Your own code, used every time you open HR. Changes are written to the audit log.</p>

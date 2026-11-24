@@ -18,15 +18,15 @@
             <h1 class="text-lg font-bold text-gray-900">Enter your Digital Marketing passcode</h1>
             <p class="mt-1 text-sm text-gray-500">Signed in as {{ auth()->user()->name }}. This area holds leads' personal data and marketing spend, so admins confirm with a passcode. Everything you open here is recorded with your user ID.</p>
             <form method="POST" action="{{ route('dm.passcode.verify') }}" class="mt-5 space-y-4">@csrf
-                <x-dm.field label="6-digit passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" autofocus />
+                <x-passcode-boxes label="6-digit passcode" name="passcode" :autosubmit="true" :autofocus="true" />
                 <x-dm.btn class="w-full">Unlock Digital Marketing</x-dm.btn>
             </form>
         @else
             <h1 class="text-lg font-bold text-gray-900">Set your Digital Marketing passcode</h1>
             <p class="mt-1 text-sm text-gray-500">You have no passcode yet. Choose your own 6-digit code. It is personal: nobody else uses it, and only you should know it.</p>
             <form method="POST" action="{{ route('dm.passcode.save') }}" class="mt-5 space-y-4">@csrf
-                <x-dm.field label="New passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
-                <x-dm.field label="Repeat passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+                <x-passcode-boxes label="New passcode" name="passcode" />
+                <x-passcode-boxes label="Repeat passcode" name="passcode_confirmation" />
                 <x-dm.btn class="w-full">Save and open</x-dm.btn>
             </form>
         @endif

@@ -6,6 +6,7 @@ import forms from '@tailwindcss/forms';
  */
 export default {
     content: [
+        './resources/views/components/passcode-boxes.blade.php',
         './resources/views/dm/**/*.blade.php',
         './resources/views/components/dm/**/*.blade.php',
         './app/Digital/**/*.php',

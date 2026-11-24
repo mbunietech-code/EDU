@@ -20,9 +20,9 @@
         @if (\App\Digital\Http\Middleware\EnsureDigitalUnlocked::required($user))
         <x-dm.card title="My Digital Marketing passcode">
             <form method="POST" action="{{ route('dm.passcode.save') }}" class="space-y-3">@csrf
-                <x-dm.field label="Current passcode" name="current" type="password" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" hint="Leave empty only if none is set yet" />
-                <x-dm.field label="New passcode (6 digits)" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
-                <x-dm.field label="Repeat new passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+                <x-passcode-boxes label="Current passcode" name="current" hint="Leave empty only if none is set yet" />
+                <x-passcode-boxes label="New passcode (6 digits)" name="passcode" />
+                <x-passcode-boxes label="Repeat new passcode" name="passcode_confirmation" />
                 <x-dm.btn variant="secondary">Change passcode</x-dm.btn>
             </form>
             <p class="mt-2 text-xs text-gray-500">Your own code, used every time you open Digital Marketing. Changes are written to the audit log.</p>
