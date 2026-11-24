@@ -18,15 +18,15 @@
             <h1 class="text-lg font-bold text-gray-900">Enter your Finance passcode</h1>
             <p class="mt-1 text-sm text-gray-500">Signed in as {{ auth()->user()->name }}. Finance holds the books, payroll and payments, so everyone confirms with their own passcode. Everything you open here is recorded with your user ID.</p>
             <form method="POST" action="{{ route('fin.passcode.verify') }}" class="mt-5 space-y-4">@csrf
-                <x-fin.field label="6-digit passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" autofocus />
+                <x-fin.field label="6-digit passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" autofocus />
                 <x-fin.btn class="w-full">Unlock Finance</x-fin.btn>
             </form>
         @else
             <h1 class="text-lg font-bold text-gray-900">Set your Finance passcode</h1>
             <p class="mt-1 text-sm text-gray-500">You have no passcode yet. Choose your own 6-digit code. It is personal: nobody else uses it, and only you should know it.</p>
             <form method="POST" action="{{ route('fin.passcode.save') }}" class="mt-5 space-y-4">@csrf
-                <x-fin.field label="New passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" />
-                <x-fin.field label="Repeat passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" />
+                <x-fin.field label="New passcode" name="passcode" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+                <x-fin.field label="Repeat passcode" name="passcode_confirmation" type="password" required autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
                 <x-fin.btn class="w-full">Save and open Finance</x-fin.btn>
             </form>
         @endif
