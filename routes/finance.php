@@ -32,6 +32,10 @@ Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked'])->pr
     Route::get('attachments/{attachment}', [C\AttachmentController::class, 'download'])->middleware('fin.can:finance.view')->name('attachments.download');
     Route::post('attachments/{type}/{id}', [C\AttachmentController::class, 'store'])->middleware('fin.can:finance.prepare')->whereNumber('id')->name('attachments.store');
 
+    // Product funds: a share of each sale kept for that product's own purchases
+    Route::get('funds', [C\ProductFundController::class, 'index'])->middleware('fin.can:finance.view')->name('funds.index');
+    Route::post('funds', [C\ProductFundController::class, 'update'])->middleware('fin.can:finance.settings.manage')->name('funds.update');
+
     // 02 Capital
     Route::middleware('fin.can:finance.view')->group(function () {
         Route::get('capital', [C\CapitalController::class, 'index'])->name('capital.index');

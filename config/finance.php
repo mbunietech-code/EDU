@@ -79,6 +79,7 @@ return [
     'modules' => [
         ['no' => '01', 'key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'fin.dashboard', 'icon' => 'squares', 'perm' => 'finance.reports.view'],
         ['no' => '02', 'key' => 'capital', 'label' => 'Capital', 'route' => 'fin.capital.index', 'icon' => 'banknotes', 'perm' => 'finance.view'],
+        ['no' => '02a', 'key' => 'funds', 'label' => 'Product Funds', 'route' => 'fin.funds.index', 'icon' => 'pie', 'perm' => 'finance.view'],
         ['no' => '03', 'key' => 'money', 'label' => 'Money Accounts', 'route' => 'fin.money.index', 'icon' => 'wallet', 'perm' => 'finance.view'],
         ['no' => '04', 'key' => 'payables', 'label' => 'Creditors / Accounts Payable', 'route' => 'fin.payables.index', 'icon' => 'truck', 'perm' => 'finance.view'],
         ['no' => '05', 'key' => 'purchases', 'label' => 'Payments & Purchases', 'route' => 'fin.purchases.index', 'icon' => 'cart', 'perm' => 'finance.view'],
