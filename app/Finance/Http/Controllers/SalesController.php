@@ -219,6 +219,9 @@ class SalesController extends Controller
             return back()->with('error', 'Choose the money account for at least one payment method.');
         }
         $n = $sales->importMainSitePayments($target, $data['from'] ?? null);
+        if (is_array($target)) {
+            $sales->rememberMethodAccounts($target);   // later approvals of these methods post by themselves
+        }
         $left = $sales->pendingMainSitePayments();
 
         return $this->done($n ? "{$n} approved main-site payment(s) imported as paid invoices.".($left ? " {$left} still waiting (no account chosen for their method)." : '') : 'Nothing new to import.');

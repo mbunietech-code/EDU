@@ -30,6 +30,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // A main-site payment that becomes approved is posted to the Finance ledger at once, in the
+        // money account chosen for its method. A failure here never blocks the sale: the payment
+        // simply stays on the Sales page as "waiting to import".
+        $postSale = function (\App\Models\Payment $payment) {
+            if ($payment->status !== 'approved') {
+                return;
+            }
+            try {
+                app(\App\Finance\Services\SalesService::class)->autoPost($payment->id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        };
+        \App\Models\Payment::created($postSale);
+        \App\Models\Payment::updated(fn (\App\Models\Payment $p) => $p->wasChanged('status') ? $postSale($p) : null);
+
         // Finance navbar: approvals waiting and alerts.
         \Illuminate\Support\Facades\View::composer('components.fin.layout', function ($view) {
             $user = auth()->user();

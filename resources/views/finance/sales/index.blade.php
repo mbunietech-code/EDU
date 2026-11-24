@@ -158,7 +158,7 @@
         <x-fin.modal name="import-sales" title="Import main-site sales">
             <form method="POST" action="{{ route('fin.sales.import') }}" class="space-y-4">
                 @csrf
-                <p class="text-sm text-gray-600">{{ $pendingImports }} approved payment(s) from the main site (orders and payments tables) are not yet in the ledger. Each becomes a paid invoice for the member who paid, and is imported once only.</p>
+                <p class="text-sm text-gray-600">New approved payments post by themselves to the account chosen for their method; the ones below are still waiting (no account chosen yet). {{ $pendingImports }} approved payment(s) from the main site (orders and payments tables) are not yet in the ledger. Each becomes a paid invoice for the member who paid, and is imported once only.</p>
                 @php $labels = ['alipay' => 'Alipay', 'wechat_pay' => 'WeChat Pay', 'yas' => 'MIX by YAS', 'pesapal' => 'PesaPal', 'mpesa' => 'M-Pesa']; @endphp
                 <div class="space-y-3">
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Which money account received each payment method?</p>

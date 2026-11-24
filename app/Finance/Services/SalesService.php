@@ -17,6 +17,7 @@ use App\Finance\Models\TaxCode;
 use App\Finance\Support\Accounts;
 use App\Finance\Support\Audit;
 use App\Finance\Support\FinanceException;
+use App\Finance\Support\FinanceSettings;
 use App\Finance\Support\Money;
 use App\Finance\Support\Numbering;
 use App\Models\User;
@@ -279,7 +280,7 @@ class SalesService
      *
      * @return int number imported
      */
-    public function importMainSitePayments(int|array $target, ?string $from = null): int
+    public function importMainSitePayments(int|array $target, ?string $from = null, ?int $onlyPaymentId = null): int
     {
         // One money account for every payment, or a map payment_method => money account id.
         // With a map, only those methods are imported; the rest stay pending for later.
@@ -302,6 +303,9 @@ class SalesService
         }
         if ($from) {
             $q->whereDate(DB::raw('COALESCE(reviewed_at, created_at)'), '>=', $from);
+        }
+        if ($onlyPaymentId) {
+            $q->where('id', $onlyPaymentId);
         }
         $count = 0;
         foreach ($q->orderBy('id')->get() as $pay) {
@@ -348,6 +352,34 @@ class SalesService
         }
 
         return $count;
+    }
+
+    /** Which money account receives each payment method (payment_method => money account id), kept in finance settings. */
+    public function methodAccounts(): array
+    {
+        $map = json_decode((string) FinanceSettings::get('sales_method_accounts', '[]'), true);
+
+        return is_array($map) ? array_filter($map) : [];
+    }
+
+    public function rememberMethodAccounts(array $map): void
+    {
+        FinanceSettings::set('sales_method_accounts', json_encode(array_filter($map + $this->methodAccounts())));
+    }
+
+    /**
+     * Called the moment a main-site payment is approved: posts it to the account mapped to its
+     * payment method. Returns 0 (and leaves it waiting on the Sales page) when its method has no account.
+     */
+    public function autoPost(int $paymentId): int
+    {
+        $method = DB::table('payments')->where('id', $paymentId)->where('status', 'approved')->value('payment_method');
+        $accountId = $method ? ($this->methodAccounts()[$method] ?? null) : null;
+        if (! $accountId) {
+            return 0;
+        }
+
+        return $this->importMainSitePayments([$method => (int) $accountId], null, $paymentId);
     }
 
     /** Approved main-site payments not yet in the ledger, grouped by payment method. @return array<string, array{count:int,total:float}> */
