@@ -7,7 +7,7 @@ import forms from '@tailwindcss/forms';
 export default {
     content: [
         './resources/views/finance/**/*.blade.php',
-        './resources/views/components/finance/**/*.blade.php',
+        './resources/views/components/fin/**/*.blade.php',
         './app/Finance/**/*.php',
         './resources/js/fin.js',
     ],
