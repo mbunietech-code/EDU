@@ -75,6 +75,11 @@
             @endforeach
         </nav>
         <div class="shrink-0 border-t border-gray-800 p-3">
+            @php $backAdmin = $user->is_admin || $user->isSuperAdmin(); @endphp
+            <a href="{{ $backAdmin ? route('admin.dashboard') : route('dashboard') }}" title="{{ $backAdmin ? 'Back to admin' : 'Back to site' }}"
+               class="mb-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <x-hr.icon name="chevron-right" class="h-5 w-5 shrink-0 rotate-180" /><span :class="collapsed && 'lg:hidden'">{{ $backAdmin ? 'Back to admin' : 'Back to site' }}</span>
+            </a>
             <div class="flex items-center gap-3 rounded-lg px-2 py-2">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-700 text-xs font-semibold text-white">{{ $user->initials() }}</span>
                 <div class="min-w-0 flex-1" :class="collapsed && 'lg:hidden'">
@@ -160,6 +165,7 @@
                                 <button name="locale" value="en" class="rounded px-1.5 py-0.5 {{ app()->getLocale() === 'en' ? 'bg-indigo-50 font-semibold text-indigo-700' : 'hover:bg-gray-100' }}">English</button>
                                 <button name="locale" value="sw" class="rounded px-1.5 py-0.5 {{ app()->getLocale() === 'sw' ? 'bg-indigo-50 font-semibold text-indigo-700' : 'hover:bg-gray-100' }}">Kiswahili</button>
                             </form>
+                            <a href="{{ ($user->is_admin || $user->isSuperAdmin()) ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><x-hr.icon name="chevron-right" class="h-4 w-4 rotate-180 text-gray-400" />{{ ($user->is_admin || $user->isSuperAdmin()) ? 'Back to admin' : 'Back to site' }}</a>
                             <p class="px-3 pt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Switch department</p>
                             <span class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-indigo-700"><x-hr.icon name="switch" class="h-4 w-4" />HR (here)</span>
                             @foreach (config('hr.apps') as $name => $url)
