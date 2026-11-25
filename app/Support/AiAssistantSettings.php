@@ -118,6 +118,18 @@ class AiAssistantSettings
         return (string) $this->values()->get('ai_assistant_ring_errors', '0') === '1';
     }
 
+    /** DeepSeek reads new customer messages and texts the admin alert phones about urgent ones. */
+    public function smsTriageEnabled(): bool
+    {
+        return (string) $this->values()->get('ai_assistant_sms_triage', '1') === '1';
+    }
+
+    /** Most urgent-message SMS sent per day (each costs money). */
+    public function smsDailyCap(): int
+    {
+        return max(0, (int) $this->values()->get('ai_assistant_sms_cap', 20));
+    }
+
     public function paymentWaitMinutes(): int
     {
         return max(5, (int) $this->values()->get('ai_assistant_payment_wait', self::DEFAULT_PAYMENT_WAIT_MINUTES));

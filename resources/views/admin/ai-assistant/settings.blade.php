@@ -94,6 +94,19 @@
                     <x-text-input id="chat_wait" name="chat_wait" type="number" min="1" class="mbui-input mt-1" :value="old('chat_wait', $settings->chatWaitMinutes())" />
                 </div>
             </div>
+
+            <label class="mt-6 flex items-start gap-3">
+                <input type="hidden" name="sms_triage" value="0">
+                <input type="checkbox" name="sms_triage" value="1" @checked(old('sms_triage', $settings->smsTriageEnabled())) class="mt-1 rounded border-gray-300 text-indigo-600">
+                <span>
+                    <span class="block text-sm font-medium text-gray-900">Text the admins about urgent customer messages</span>
+                    <span class="block text-sm text-gray-500">DeepSeek reads new messages (support chat, contact form, research requests) with emails and phone numbers hidden. For urgent ones, one SMS goes to the alert phones set under Alerts, with a link. Customers are never texted. Needs Beem SMS and alert phones; nothing is sent from a local test machine.</span>
+                </span>
+            </label>
+            <div class="mt-4 max-w-xs">
+                <x-input-label for="sms_cap" value="Most SMS per day" />
+                <x-text-input id="sms_cap" name="sms_cap" type="number" min="0" max="500" class="mbui-input mt-1" :value="old('sms_cap', $settings->smsDailyCap())" />
+            </div>
         </x-mbui.card>
 
         <div class="flex flex-wrap items-center gap-3">

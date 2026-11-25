@@ -27,6 +27,7 @@ Schedule::command(\App\Console\Commands\VideoHelpExpireCommand::class)->everyMin
 // AI Assistant watchman: rings admins (popup + app push) about new errors, payments
 // waiting for approval, customers waiting in chat and missed video help calls.
 Schedule::command(\App\Console\Commands\AiWatchCommand::class)->everyMinute()->withoutOverlapping();
+Schedule::command(\App\Console\Commands\AiTriageCommand::class)->everyTwoMinutes()->withoutOverlapping();
 
 // Learning (ROOM) — live-room reminders & housekeeping
 Schedule::command(\App\Console\Commands\LearningSendRemindersCommand::class)->everyMinute()->withoutOverlapping();
