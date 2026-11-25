@@ -8,6 +8,10 @@
         <a href="{{ route('admin.chat.index') }}" class="mbui-anchor text-sm">&larr; Chats</a>
     </div>
 
+    @unless (\App\Services\AutoReplyService::AVAILABLE)
+        <p class="mt-4 max-w-2xl rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-700">Auto-reply is switched off for now. Nothing is sent, whatever is saved here.</p>
+    @endunless
+
     <div class="mt-6 mbui-card max-w-2xl p-6">
         <form method="POST" action="{{ route('admin.chat.auto-reply.update') }}" class="space-y-5">
             @csrf

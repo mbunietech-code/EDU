@@ -37,9 +37,15 @@ class AutoReplyService
     {
     }
 
+    /**
+     * Master switch. The canned reply is OFF for now because it is not intelligent enough: whatever the
+     * saved setting says, nothing is sent. Set to true to bring the feature (and its settings page) back.
+     */
+    public const AVAILABLE = false;
+
     public function enabled(): bool
     {
-        return (string) Setting::get('autoreply_enabled', '1') === '1';
+        return self::AVAILABLE && (string) Setting::get('autoreply_enabled', '1') === '1';
     }
 
     public function minutes(): int
