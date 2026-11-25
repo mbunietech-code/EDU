@@ -192,5 +192,6 @@
     </div>
 </div>
 @stack('scripts')
+    <x-idle-guard />
 </body>
 </html>

@@ -23,5 +23,6 @@
 
     @livewireScripts
     @stack('scripts')
+    <x-idle-guard />
 </body>
 </html>

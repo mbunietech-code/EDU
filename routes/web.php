@@ -106,6 +106,9 @@ Route::get('/research/c/{category:slug}', [\App\Http\Controllers\Public\Research
 Route::get('/research/{research:slug}', [\App\Http\Controllers\Public\ResearchController::class, 'show'])->name('research.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    // The page's "I am still here" signal for the 10-minute idle sign-out.
+    Route::post('session/ping', fn () => response()->json(['ok' => true]))->name('session.ping');
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/ai-tools', [PublicProductController::class, 'index'])->name('public.products.index');
