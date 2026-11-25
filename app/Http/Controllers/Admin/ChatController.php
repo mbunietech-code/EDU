@@ -67,6 +67,7 @@ class ChatController extends Controller
     public function show(Conversation $conversation)
     {
         $this->markUserMessagesRead($conversation);
+        $this->chatService->clearNotifications($conversation, true);
 
         $messages = $conversation->messages()
             ->orderByDesc('id')
@@ -107,6 +108,7 @@ class ChatController extends Controller
             ->get();
 
         $this->markUserMessagesRead($conversation, $after);
+        $this->chatService->clearNotifications($conversation, true);
 
         return response()->json([
             'messages' => $messages->map(

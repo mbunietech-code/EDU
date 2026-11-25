@@ -182,6 +182,25 @@ class ChatService
         ];
     }
 
+    /**
+     * Bell notifications about this conversation are cleared as soon as anyone looks at it.
+     * For staff that means everyone on staff (one person opening the chat is enough, so the
+     * others no longer see an unread message nobody needs to open); for a customer, their own.
+     */
+    public function clearNotifications(Conversation $conversation, bool $forStaff): void
+    {
+        $query = \Illuminate\Notifications\DatabaseNotification::query()
+            ->where('type', \App\Notifications\ChatMessageReceived::class)
+            ->whereNull('read_at')
+            ->where('data->conversation_id', $conversation->id);
+
+        $forStaff
+            ? $query->where('notifiable_id', '!=', $conversation->user_id)
+            : $query->where('notifiable_id', $conversation->user_id);
+
+        $query->update(['read_at' => now()]);
+    }
+
     protected function isDeletable(ChatMessage $message): bool
     {
         return ! $message->is_deleted

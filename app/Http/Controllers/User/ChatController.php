@@ -30,6 +30,7 @@ class ChatController extends Controller
         app(\App\Services\AutoReplyService::class)->processConversation($conversation);
 
         $this->markAdminMessagesRead($conversation);
+        $this->chatService->clearNotifications($conversation, false);
 
         $messages = $conversation->messages()
             ->orderByDesc('id')
@@ -76,6 +77,7 @@ class ChatController extends Controller
             ->get();
 
         $this->markAdminMessagesRead($conversation, $after);
+        $this->chatService->clearNotifications($conversation, false);
 
         return response()->json([
             'messages' => $messages->map(
