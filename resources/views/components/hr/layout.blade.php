@@ -117,6 +117,11 @@
                 <div class="ml-auto flex items-center gap-0.5 lg:ml-2">
                     <a href="{{ route('hr.search') }}" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden" aria-label="Search"><x-hr.icon name="search" /></a>
                     <x-lang-switch :action="route('hr.locale')" />
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('admin.calendar.index') }}" title="Calendar" aria-label="Calendar" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+                        </a>
+                    @endif
                     {{-- 04 quick add --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                         <button type="button" @click="open = !open" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" :aria-expanded="open"><x-hr.icon name="plus" class="h-4 w-4" /><span class="hidden sm:inline">{{ hr_t('Quick add') }}</span></button>

@@ -46,7 +46,7 @@ return [
     'Manage team access and assign tasks to others' => 'Simamia ufikiaji wa timu na ukabidhi kazi kwa wengine', 'Reports and exports' => 'Ripoti na uhamishaji', 'Settings and audit log' => 'Mipangilio na kumbukumbu za ukaguzi', 'Digital Officer' => 'Afisa wa Digital',
     'Dashboard, analytics and reports only.' => 'Dashibodi, takwimu na ripoti tu.', 'WhatsApp Business' => 'WhatsApp Business', 'Draft' => 'Rasimu', 'Changes requested' => 'Mabadiliko yameombwa', 'Approved' => 'Imeidhinishwa', 'Scheduled' => 'Imepangwa',
     'Archived' => 'Imehifadhiwa kumbukumbu', 'Contacted' => 'Amewasiliwa', 'Qualified' => 'Anastahili', 'Proposal' => 'Pendekezo', 'Lost' => 'Aliyepotea', 'Won' => 'Aliyepatikana', 'New' => 'Mpya', 'Paid' => 'Imelipwa',
-    'Operating costs' => 'Gharama za uendeshaji', 'Cost of sales' => 'Gharama za mauzo', 'Gross profit' => 'Faida ghafi', 'Net profit' => 'Faida halisi',
+    'Calendar' => 'Kalenda', 'Operating costs' => 'Gharama za uendeshaji', 'Cost of sales' => 'Gharama za mauzo', 'Gross profit' => 'Faida ghafi', 'Net profit' => 'Faida halisi',
     'Partially paid' => 'Imelipwa kiasi', 'Issued' => 'Imetolewa', 'Void' => 'Imebatilishwa', 'Cancelled' => 'Imeghairiwa', 'Open' => 'Wazi', 'Closed' => 'Imefungwa', 'Active' => 'Hai', 'Inactive' => 'Haifanyi kazi',
     'Pending approval' => 'Inasubiri idhini', 'Approved by' => 'Imeidhinishwa na', 'Posted' => 'Imewekwa', 'Draft invoice' => 'Rasimu ya ankara', 'Matched' => 'Imeoanishwa', 'Unmatched' => 'Haijaoanishwa',
 ];

@@ -236,6 +236,14 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+        // --- Calendar: events and reminders, private or shared with all admins ---
+        Route::controller(\App\Http\Controllers\Admin\CalendarController::class)->prefix('calendar')->name('calendar.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::put('{event}', 'update')->whereNumber('event')->name('update');
+            Route::delete('{event}', 'destroy')->whereNumber('event')->name('destroy');
+        });
+
         // --- Sticky notes on the dashboard (every admin & helpdesk member) ---
         Route::controller(\App\Http\Controllers\Admin\StickyNoteController::class)->prefix('sticky-notes')->name('sticky-notes.')->group(function () {
             Route::get('/', 'index')->name('index');
