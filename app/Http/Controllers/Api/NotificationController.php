@@ -11,6 +11,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
+        \App\Services\Learning\LiveNotificationSettler::settle($user);
 
         $notifications = $user->notifications()->latest()->paginate(30);
 
