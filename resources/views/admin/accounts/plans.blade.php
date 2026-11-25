@@ -9,12 +9,12 @@
             'unknown' => ['No end date', $counts['unknown'] ?? 0, 'gray'],
         ];
         $badge = [
-            'active' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-            'expiring' => 'bg-amber-50 text-amber-800 ring-amber-600/30',
+            'active' => 'bg-gray-100 text-gray-700 ring-gray-300/20',
+            'expiring' => 'bg-gray-100 text-gray-900 ring-gray-300/30',
             'expired' => 'bg-red-50 text-red-700 ring-red-600/20',
             'unknown' => 'bg-gray-50 text-gray-600 ring-gray-500/20',
         ];
-        $bar = ['active' => 'bg-emerald-500', 'expiring' => 'bg-amber-500', 'expired' => 'bg-red-500', 'unknown' => 'bg-gray-300'];
+        $bar = ['active' => 'bg-gray-500', 'expiring' => 'bg-gray-500', 'expired' => 'bg-red-500', 'unknown' => 'bg-gray-300'];
     @endphp
 
     <div class="mbui-page-header">
@@ -34,9 +34,9 @@
             <p class="text-sm text-gray-500">Plans</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $total }}</p>
         </div>
-        <div class="mbui-card p-5 {{ ($counts['expiring'] ?? 0) > 0 ? 'ring-2 ring-amber-300' : '' }}">
+        <div class="mbui-card p-5 {{ ($counts['expiring'] ?? 0) > 0 ? 'ring-2 ring-gray-300' : '' }}">
             <p class="text-sm text-gray-500">Ending in {{ \App\Models\Account::EXPIRING_DAYS }} days</p>
-            <p class="mt-1 text-2xl font-bold {{ ($counts['expiring'] ?? 0) > 0 ? 'text-amber-600' : 'text-gray-900' }}">{{ $counts['expiring'] ?? 0 }}</p>
+            <p class="mt-1 text-2xl font-bold {{ ($counts['expiring'] ?? 0) > 0 ? 'text-gray-700' : 'text-gray-900' }}">{{ $counts['expiring'] ?? 0 }}</p>
         </div>
         <div class="mbui-card p-5 {{ ($counts['expired'] ?? 0) > 0 ? 'ring-2 ring-red-200' : '' }}">
             <p class="text-sm text-gray-500">Already ended</p>

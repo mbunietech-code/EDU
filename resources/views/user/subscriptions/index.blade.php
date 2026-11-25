@@ -35,7 +35,7 @@
                             </div>
                             <div>
                                 <dt class="mbui-section-label">Days left</dt>
-                                <dd class="mt-1 font-bold {{ max($subscription->daysRemaining(), 0) <= 3 ? 'text-red-600' : 'text-emerald-600' }}">{{ max($subscription->daysRemaining(), 0) }}</dd>
+                                <dd class="mt-1 font-bold {{ max($subscription->daysRemaining(), 0) <= 3 ? 'text-red-600' : 'text-gray-700' }}">{{ max($subscription->daysRemaining(), 0) }}</dd>
                             </div>
                         </dl>
                         <div class="flex items-center justify-between border-t border-gray-100 px-6 py-4">

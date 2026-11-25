@@ -14,7 +14,7 @@
         <div class="mt-4 flex min-h-0 flex-1 flex-col mbui-card p-4 sm:p-6"
             x-data="chatThread({{ $group->id }}, true, '{{ route('admin.team-chat.groups.send', $group) }}', '{{ route('admin.team-chat.groups.fetch', $group) }}', {{ $other?->isOnline() ? 'true' : 'false' }})">
             <div class="mb-4 flex shrink-0 items-center gap-3 border-b border-gray-100 pb-4">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $other ? 'bg-indigo-600' : 'bg-emerald-600' }} text-sm font-semibold text-white">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $other ? 'bg-indigo-600' : 'bg-gray-900' }} text-sm font-semibold text-white">
                     {{ strtoupper(substr($title, 0, 1)) }}
                 </span>
                 <div class="min-w-0 flex-1">
@@ -22,8 +22,8 @@
                     @if ($group->isDirect())
                         <p class="flex items-center gap-1.5 text-xs">
                             <span class="text-gray-500">Private: only you and {{ $other?->name ?? 'them' }} can read this</span>
-                            <span class="inline-flex items-center gap-1" :class="otherOnline ? 'text-emerald-600' : 'text-gray-400'">
-                                <span class="h-2 w-2 rounded-full" :class="otherOnline ? 'bg-emerald-500' : 'bg-gray-300'"></span>
+                            <span class="inline-flex items-center gap-1" :class="otherOnline ? 'text-gray-700' : 'text-gray-400'">
+                                <span class="h-2 w-2 rounded-full" :class="otherOnline ? 'bg-gray-500' : 'bg-gray-300'"></span>
                                 <span x-text="otherOnline ? 'Online' : 'Offline'"></span>
                             </span>
                         </p>

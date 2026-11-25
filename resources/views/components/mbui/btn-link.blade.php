@@ -5,7 +5,7 @@
         'primary' => 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-500',
         'secondary' => 'bg-white text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50',
         'danger' => 'bg-red-600 text-white shadow-sm hover:bg-red-500',
-        'success' => 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-500',
+        'success' => 'bg-gray-900 text-white shadow-sm hover:bg-gray-500',
         'ghost' => 'text-gray-700 hover:bg-gray-100',
     ][$variant];
 @endphp

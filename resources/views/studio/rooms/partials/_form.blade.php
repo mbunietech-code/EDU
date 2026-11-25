@@ -49,7 +49,7 @@
                             @endforeach
                         </select>
                         <p x-show="courseForcesCategory" x-cloak class="mt-1 text-xs text-gray-500">Set by the selected course.</p>
-                        <p x-show="needsCategory" x-cloak class="mt-1 text-xs text-amber-700">A category room needs a category.</p>
+                        <p x-show="needsCategory" x-cloak class="mt-1 text-xs text-gray-700">A category room needs a category.</p>
                         @error('learning_category_id')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
 
@@ -66,7 +66,7 @@
                                 {{ $courses->isEmpty() ? 'You do not teach a course yet. The room can still sit in any category.' : 'You can link a room only to courses you teach.' }}
                             </p>
                         @endunless
-                        <p x-show="needsCourse" x-cloak class="mt-1 text-xs text-amber-700">A course room needs a course.</p>
+                        <p x-show="needsCourse" x-cloak class="mt-1 text-xs text-gray-700">A course room needs a course.</p>
                         @error('learning_course_id')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                 </div>
@@ -163,7 +163,7 @@
                     </div>
                 </div>
                 <p class="text-xs text-gray-500">Times are in {{ str_replace('_', ' ', $timezone) }}.</p>
-                <p x-show="pastWarning" x-cloak class="text-xs text-amber-700">That time has already passed.</p>
+                <p x-show="pastWarning" x-cloak class="text-xs text-gray-700">That time has already passed.</p>
                 <p x-show="scheduleError" x-cloak class="text-sm text-red-700" role="alert" x-text="scheduleError"></p>
                 @error('scheduled_date')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 @error('scheduled_time')<p class="text-sm text-red-700">{{ $message }}</p>@enderror

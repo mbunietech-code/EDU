@@ -72,7 +72,7 @@
                                 @if ($session->isOpen())
                                     <span class="font-medium text-red-600">Live now</span>
                                 @elseif ($room?->trashed())
-                                    <span class="text-amber-700">Room in trash</span>
+                                    <span class="text-gray-700">Room in trash</span>
                                 @endif
                             </p>
                         </div>

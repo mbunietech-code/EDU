@@ -16,7 +16,7 @@
             @endif
             <x-mbui.icon-link :href="route('admin.orders.edit', $order)" />
             @if (! $order->isConfirmed() && $order->status !== 'rejected')
-                <x-mbui.reasoned-action :action="route('admin.orders.reject', $order)" method="POST" label="Disapprove" prompt-text="Why are you disapproving this order?" icon="x-circle" class="rounded p-1.5 text-gray-400 hover:bg-amber-50 hover:text-amber-600" />
+                <x-mbui.reasoned-action :action="route('admin.orders.reject', $order)" method="POST" label="Disapprove" prompt-text="Why are you disapproving this order?" icon="x-circle" class="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700" />
             @endif
             <x-mbui.reasoned-action :action="route('admin.orders.destroy', $order)" method="DELETE" label="Delete" prompt-text="Why are you deleting this order? This cannot be undone." />
             <x-mbui.status-badge :status="$order->displayStatus()" :label="$order->displayStatusLabel()" />
@@ -37,14 +37,14 @@
             <a href="{{ route('admin.orders.show', $renewedBy) }}" class="font-semibold underline">{{ $renewedBy->order_number }}</a>; the service continues there.
         </div>
     @elseif ($pendingRenewal)
-        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">
             <strong>Renewal waiting for payment:</strong>
             <a href="{{ route('admin.orders.show', $pendingRenewal) }}" class="font-semibold underline">{{ $pendingRenewal->order_number }}</a>.
         </div>
     @endif
 
     @if ($order->rejection_reason)
-        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">
             <strong>Disapproved:</strong> {{ $order->rejection_reason }}
         </div>
     @endif

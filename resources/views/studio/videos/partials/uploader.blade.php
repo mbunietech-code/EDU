@@ -89,11 +89,11 @@
                     <p x-show="status === 'uploading'" class="text-gray-600">
                         Uploading <span x-text="percent + '%'"></span>
                         <span x-show="speed > 0"> · <span x-text="speedLabel()"></span> · <span x-text="etaLabel()"></span> left</span>
-                        <span x-show="retrying" class="text-amber-700"> · connection hiccup, retrying…</span>
+                        <span x-show="retrying" class="text-gray-700"> · connection hiccup, retrying…</span>
                     </p>
-                    <p x-show="status === 'paused'" class="text-amber-700">Paused at <span x-text="percent + '%'"></span></p>
+                    <p x-show="status === 'paused'" class="text-gray-700">Paused at <span x-text="percent + '%'"></span></p>
                     <p x-show="status === 'completing'" class="text-gray-600">Checking the file…</p>
-                    <p x-show="status === 'done'" class="flex items-center gap-1 text-emerald-700">
+                    <p x-show="status === 'done'" class="flex items-center gap-1 text-gray-700">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                         Uploaded. It will be attached when you save.
                     </p>
@@ -105,7 +105,7 @@
         <div x-show="['uploading', 'paused', 'completing'].includes(status)" class="mt-3">
             <div class="h-2 w-full overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-label="Upload progress"
                 aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percent">
-                <div class="h-full rounded-full transition-all" :class="status === 'paused' ? 'bg-amber-500' : 'bg-indigo-600'"
+                <div class="h-full rounded-full transition-all" :class="status === 'paused' ? 'bg-gray-500' : 'bg-indigo-600'"
                     :style="`width: ${percent}%`"></div>
             </div>
         </div>

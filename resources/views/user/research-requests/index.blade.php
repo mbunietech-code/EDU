@@ -23,7 +23,7 @@
                         'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50' => $status !== $key,
                     ])>
                     {{ $label }}
-                    <span @class(['rounded-full px-1.5 text-xs', 'bg-white/20' => $status === $key, 'bg-gray-100 text-gray-600' => $status !== $key, '!bg-amber-100 !text-amber-800' => $key === 'action' && $counts['action'] > 0 && $status !== $key])>{{ $counts[$key] ?? 0 }}</span>
+                    <span @class(['rounded-full px-1.5 text-xs', 'bg-white/20' => $status === $key, 'bg-gray-100 text-gray-600' => $status !== $key, '!bg-gray-100 !text-gray-900' => $key === 'action' && $counts['action'] > 0 && $status !== $key])>{{ $counts[$key] ?? 0 }}</span>
                 </a>
             @endforeach
         </nav>
@@ -74,12 +74,12 @@
 
                             <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
                                 @if ($rr->deadline)
-                                    <span @class(['inline-flex items-center gap-1', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-amber-600' => $rr->isDueSoon()])><x-research-requests.icon name="clock" class="h-3.5 w-3.5" /> {{ $rr->deadlineLabel() }}</span>
+                                    <span @class(['inline-flex items-center gap-1', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-gray-700' => $rr->isDueSoon()])><x-research-requests.icon name="clock" class="h-3.5 w-3.5" /> {{ $rr->deadlineLabel() }}</span>
                                 @endif
                                 <span>{{ $rr->levelLabel() }}</span>
                                 @if ($rr->pages)<span>{{ $rr->pages }} pages</span>@endif
                                 @if ($rr->hasPendingQuote())
-                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Price waiting: {{ $rr->quoteLabel() }}</span>
+                                    <span class="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-900">Price waiting: {{ $rr->quoteLabel() }}</span>
                                 @endif
                                 <span class="ml-auto">{{ $rr->created_at->diffForHumans() }}</span>
                             </div>

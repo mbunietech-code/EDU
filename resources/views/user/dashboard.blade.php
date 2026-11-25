@@ -109,7 +109,7 @@
                             </div>
                             <div>
                                 <dt class="mbui-section-label">Days remaining</dt>
-                                <dd class="mt-1 font-bold text-lg {{ $subscription->daysRemaining() <= 3 ? 'text-red-600' : 'text-emerald-600' }}">
+                                <dd class="mt-1 font-bold text-lg {{ $subscription->daysRemaining() <= 3 ? 'text-red-600' : 'text-gray-700' }}">
                                     {{ max($subscription->daysRemaining(), 0) }} days
                                 </dd>
                             </div>

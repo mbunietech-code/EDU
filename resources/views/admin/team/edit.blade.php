@@ -36,7 +36,7 @@
             @endphp
 
             @if ($member->permissions === null && $member->role !== 'super_admin')
-                <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+                <p class="rounded-lg bg-gray-100 p-3 text-sm text-gray-900">
                     This admin currently has <strong>full access</strong> (never restricted). Untick items to limit them.
                 </p>
             @endif

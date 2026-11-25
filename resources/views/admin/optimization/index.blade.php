@@ -103,7 +103,7 @@
                                 </div>
 
                                 @if ($rec->status === 'executed')
-                                    <p class="text-xs text-emerald-700">
+                                    <p class="text-xs text-gray-700">
                                         Executed {{ $rec->executed_at?->diffForHumans() }} by {{ $rec->executedBy?->name ?? 'system' }}:
                                         {{ number_format((int) $rec->executed_count) }} row(s) affected.
                                         @if ($rec->backup_path)

@@ -3,7 +3,7 @@
     <div class="max-w-2xl">
         @if ($account->isAwaitingSetup())
             @php $holder = $account->currentSubscription(); @endphp
-            <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <div class="mb-4 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">
                 <p class="font-semibold">{{ $holder?->user?->name ?? 'A customer' }} has paid and is waiting for this login.</p>
                 <p class="mt-1">Fill in the login email and password below and save. The customer is notified and sees the login straight away.</p>
             </div>

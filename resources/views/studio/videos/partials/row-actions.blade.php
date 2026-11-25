@@ -22,14 +22,14 @@
             @if ($video->isPublished())
                 <form method="POST" action="{{ route('studio.videos.unpublish', $video) }}">
                     @csrf
-                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
                         aria-label="Unpublish “{{ $video->title }}”">Unpublish</button>
                 </form>
             @elseif ($video->hasFile())
                 <form method="POST" action="{{ route('studio.videos.publish', $video) }}">
                     @csrf
                     <input type="hidden" name="notify" value="1">
-                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
                         aria-label="Publish “{{ $video->title }}”"
                         title="{{ $video->published_at ? 'Publish again' : 'Publish and notify eligible learners' }}">Publish</button>
                 </form>

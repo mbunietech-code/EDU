@@ -93,7 +93,7 @@
                         placeholder="Explain what you need: the research question or objectives, chapters or sections, methods / software, data you already have, your supervisor's instructions, anything the team must follow…"></textarea>
                     <div class="mt-1 flex justify-between text-xs">
                         <x-input-error :messages="$errors->get('description')" />
-                        <span class="ml-auto" :class="desc.length < 30 ? 'text-amber-600' : 'text-gray-400'" x-text="desc.length < 30 ? (30 - desc.length) + ' more characters needed' : desc.length + ' characters'"></span>
+                        <span class="ml-auto" :class="desc.length < 30 ? 'text-gray-700' : 'text-gray-400'" x-text="desc.length < 30 ? (30 - desc.length) + ' more characters needed' : desc.length + ' characters'"></span>
                     </div>
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2 text-xs">
@@ -168,7 +168,7 @@
                         <div class="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
                             @foreach (\App\Models\ResearchRequest::PRIORITIES as $key => $label)
                                 <label class="cursor-pointer rounded-lg border px-3 py-2 text-center text-sm font-medium transition"
-                                    :class="priority === '{{ $key }}' ? '{{ $key === 'urgent' ? 'border-red-500 bg-red-50 text-red-700' : ($key === 'high' ? 'border-amber-500 bg-amber-50 text-amber-700' : 'border-indigo-600 bg-indigo-50 text-indigo-700') }}' : 'border-gray-200 text-gray-700 hover:bg-gray-50'">
+                                    :class="priority === '{{ $key }}' ? '{{ $key === 'urgent' ? 'border-red-500 bg-red-50 text-red-700' : ($key === 'high' ? 'border-gray-300 bg-gray-100 text-gray-700' : 'border-indigo-600 bg-indigo-50 text-indigo-700') }}' : 'border-gray-200 text-gray-700 hover:bg-gray-50'">
                                     <input type="radio" name="priority" value="{{ $key }}" x-model="priority" class="sr-only">{{ $label }}
                                 </label>
                             @endforeach

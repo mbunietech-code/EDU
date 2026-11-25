@@ -40,7 +40,7 @@
                     </ul>
                 </div>
                 @if ($canManage)
-                    <a href="{{ route('studio.videos.edit', $video) }}" class="shrink-0 font-semibold text-amber-900 underline hover:no-underline">Edit in Studio</a>
+                    <a href="{{ route('studio.videos.edit', $video) }}" class="shrink-0 font-semibold text-gray-900 underline hover:no-underline">Edit in Studio</a>
                 @endif
             </div>
         </x-mbui.alert>
@@ -188,7 +188,7 @@
                                         <span class="line-clamp-2 text-sm font-medium text-gray-900 group-hover:text-indigo-600">{{ $item->title }}</span>
                                         <span class="mt-0.5 block truncate text-xs text-gray-500">{{ $item->instructor?->name ?? $item->category?->name }}</span>
                                         @if ($itemProgress?->isCompleted())
-                                            <span class="mt-0.5 block text-xs font-medium text-emerald-700">Completed</span>
+                                            <span class="mt-0.5 block text-xs font-medium text-gray-700">Completed</span>
                                         @elseif ($itemProgress && $itemProgress->percent > 0)
                                             <span class="mt-0.5 block text-xs text-indigo-600">{{ (int) $itemProgress->percent }}% watched</span>
                                         @endif

@@ -21,7 +21,7 @@
     </div>
 
     @if (! $room || $room->isCancelled())
-        <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="mt-4 rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900">
             The support live room (id {{ (int) config('learning.video_help.room_id') }}) is missing or cancelled, so calls cannot be answered. Publish it again in Studio.
         </div>
     @endif
@@ -49,7 +49,7 @@
                     <p class="max-w-xs text-xs text-gray-500">This browser cannot ring when the page is closed. Use Chrome, Edge or Firefox on a computer.</p>
                 </template>
                 <template x-if="state === 'blocked'">
-                    <p class="max-w-xs text-xs text-amber-700">Notifications are blocked for this site. Allow them in the browser's site settings, then reload.</p>
+                    <p class="max-w-xs text-xs text-gray-700">Notifications are blocked for this site. Allow them in the browser's site settings, then reload.</p>
                 </template>
                 <template x-if="state === 'ready'">
                     <x-mbui.button variant="primary" @click="register()" ::disabled="busy">
@@ -58,7 +58,7 @@
                 </template>
             </div>
         </div>
-        <p x-show="message" x-cloak class="mx-4 mt-3 rounded-lg border px-3 py-2 text-sm" :class="failed ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'" x-text="message"></p>
+        <p x-show="message" x-cloak class="mx-4 mt-3 rounded-lg border px-3 py-2 text-sm" :class="failed ? 'border-gray-300 bg-gray-100 text-gray-900' : 'border-gray-200 bg-gray-100 text-gray-900'" x-text="message"></p>
 
         @if ($devices->isEmpty())
             <p class="px-4 py-6 text-center text-sm text-gray-500">No devices yet. Calls only ring for admins who have an admin page open.</p>

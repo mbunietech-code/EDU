@@ -52,7 +52,7 @@
         <p class="text-sm text-gray-500">Switch on each way to pay and set the order customers see it in, on the website and in MHub. A channel reaches customers only while its gateway is live under Gateways.</p>
 
         @unless ($channelsReady)
-            <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4 text-sm text-gray-900">
                 Apply database change <span class="font-mono">0046_2026_11_18_payment_channels.sql</span> in Admin → Database to save channels and their order. Until then checkout shows every live gateway as before.
             </div>
         @endunless
@@ -81,7 +81,7 @@
                         <p class="mt-0.5 text-xs text-gray-500">Top of the list shows first. Drag a row or use the arrows, then save.</p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span x-show="changed" x-cloak class="text-xs font-medium text-amber-700">Unsaved changes</span>
+                        <span x-show="changed" x-cloak class="text-xs font-medium text-gray-700">Unsaved changes</span>
                         <x-mbui.button type="submit" :disabled="! $channelsReady">Save order</x-mbui.button>
                     </div>
                 </div>
@@ -122,7 +122,7 @@
                             </div>
 
                             <span class="hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium md:inline-block"
-                                :class="item.enabled && item.gateway_ready ? 'bg-emerald-50 text-emerald-700' : (item.enabled ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-500')"
+                                :class="item.enabled && item.gateway_ready ? 'bg-gray-100 text-gray-700' : (item.enabled ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-500')"
                                 x-text="item.enabled && item.gateway_ready ? 'Live' : (item.enabled ? (item.kind === 'manual' ? 'No QR codes yet' : 'Gateway off') : 'Off')"></span>
 
                             <button type="button" role="switch" :aria-checked="item.enabled.toString()" @click="toggle(item)"
@@ -219,7 +219,7 @@
                         @elseif ($key === 'pesapal')
                             <div class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
                                 <p>Get the consumer key and secret from your PesaPal merchant dashboard (sandbox keys for Sandbox). The payment notification (IPN) URL is registered with PesaPal automatically.</p>
-                                <p class="mt-1.5 font-medium {{ $gw['ipn_id'] ? 'text-emerald-700' : 'text-gray-500' }}">
+                                <p class="mt-1.5 font-medium {{ $gw['ipn_id'] ? 'text-gray-700' : 'text-gray-500' }}">
                                     {{ $gw['ipn_id'] ? 'IPN registered for this environment.' : 'IPN not registered yet: it registers on Test connection or the first payment.' }}
                                 </p>
                             </div>
@@ -330,7 +330,7 @@
                         <h2 class="text-base font-semibold text-gray-900">{{ $method->name }}</h2>
                         <p class="text-xs font-mono text-gray-400">{{ $method->code }}</p>
                     </div>
-                    <span class="text-xs font-semibold uppercase tracking-wide {{ $method->enabled ? 'text-emerald-600' : 'text-gray-400' }}">
+                    <span class="text-xs font-semibold uppercase tracking-wide {{ $method->enabled ? 'text-gray-700' : 'text-gray-400' }}">
                         {{ $method->enabled ? 'Active' : 'Inactive' }}
                     </span>
                 </div>

@@ -13,7 +13,7 @@
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
         <x-mbui.card class="p-5">
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Status</p>
-            <p class="mt-2 text-lg font-semibold {{ $settings->isLive() ? 'text-emerald-700' : 'text-gray-700' }}">
+            <p class="mt-2 text-lg font-semibold {{ $settings->isLive() ? 'text-gray-700' : 'text-gray-700' }}">
                 @if ($settings->isLive())
                     Live on the website
                 @elseif (! $settings->enabled())

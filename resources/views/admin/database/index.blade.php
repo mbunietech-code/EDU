@@ -29,8 +29,8 @@
     {{-- Health --------------------------------------------------------- --}}
     @php
         $badge = [
-            'stable' => 'bg-emerald-100 text-emerald-800',
-            'attention' => 'bg-amber-100 text-amber-800',
+            'stable' => 'bg-gray-100 text-gray-900',
+            'attention' => 'bg-gray-100 text-gray-900',
             'problem' => 'bg-red-100 text-red-800',
         ][$report['status']];
     @endphp
@@ -66,7 +66,7 @@
                 <li class="flex items-center justify-between py-2 text-sm">
                     <span class="flex items-center gap-2">
                         @if ($check['ok'])
-                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            <span class="h-2 w-2 rounded-full bg-gray-500"></span>
                         @else
                             <span class="h-2 w-2 rounded-full bg-red-500"></span>
                         @endif
@@ -131,7 +131,7 @@
                             <td class="mbui-td text-gray-500">{{ $row->statements }}</td>
                             <td class="mbui-td">
                                 @if ($row->ok)
-                                    <span class="text-emerald-700">Applied</span>
+                                    <span class="text-gray-700">Applied</span>
                                 @else
                                     <span class="text-red-600" title="{{ $row->error }}">Failed</span>
                                 @endif

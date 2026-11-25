@@ -31,9 +31,9 @@
                 <p class="text-sm font-semibold text-red-800">Deleted within 30 days</p>
                 <p class="mt-1 text-sm text-red-700">Your account, name, email, phone number, profile, support messages, learning progress, comments and uploaded files.</p>
             </div>
-            <div class="rounded-xl border border-amber-100 bg-amber-50 p-4">
-                <p class="text-sm font-semibold text-amber-800">Kept for up to 7 years</p>
-                <p class="mt-1 text-sm text-amber-700">Orders, payment references and receipts, without your profile, because tax and accounting law requires it. Then deleted.</p>
+            <div class="rounded-xl border border-gray-200 bg-gray-100 p-4">
+                <p class="text-sm font-semibold text-gray-900">Kept for up to 7 years</p>
+                <p class="mt-1 text-sm text-gray-700">Orders, payment references and receipts, without your profile, because tax and accounting law requires it. Then deleted.</p>
             </div>
         </div>
         <p>Active subscriptions end when the account is deleted. More details are in our <a href="{{ route('public.privacy') }}" class="mbui-anchor">Privacy Policy</a>.</p>

@@ -17,8 +17,8 @@
                     <p class="text-sm font-semibold text-gray-900">{{ $conversation->user->name }}</p>
                     <p class="text-xs flex items-center gap-1.5">
                         <span class="text-gray-500">{{ $conversation->user->email }}</span>
-                        <span class="inline-flex items-center gap-1" :class="otherOnline ? 'text-emerald-600' : 'text-gray-400'">
-                            <span class="h-2 w-2 rounded-full" :class="otherOnline ? 'bg-emerald-500' : 'bg-gray-300'"></span>
+                        <span class="inline-flex items-center gap-1" :class="otherOnline ? 'text-gray-700' : 'text-gray-400'">
+                            <span class="h-2 w-2 rounded-full" :class="otherOnline ? 'bg-gray-500' : 'bg-gray-300'"></span>
                             <span x-text="otherOnline ? 'Online' : 'Offline'"></span>
                         </span>
                     </p>

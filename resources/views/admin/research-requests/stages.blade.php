@@ -20,7 +20,7 @@
                                     {{ $stage->name }}
                                     <span class="text-xs font-normal text-gray-500">{{ $stage->progress }}%</span>
                                     @if ($stage->isSystem())<span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold uppercase text-gray-600" title="The workflow moves requests here by itself">built-in</span>@endif
-                                    @if ($stage->allows_cancel)<span class="rounded bg-sky-50 px-1.5 text-[10px] font-semibold uppercase text-sky-700">customer can cancel</span>@endif
+                                    @if ($stage->allows_cancel)<span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold uppercase text-gray-700">customer can cancel</span>@endif
                                     @unless ($stage->is_active)<span class="rounded bg-red-50 px-1.5 text-[10px] font-semibold uppercase text-red-700">off</span>@endunless
                                 </p>
                                 <p class="truncate text-sm text-gray-500">{{ $stage->description ?: '—' }}</p>

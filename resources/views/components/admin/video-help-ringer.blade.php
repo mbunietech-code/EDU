@@ -32,7 +32,7 @@
 
                 <p x-show="call.reason" class="mx-4 mb-4 max-h-24 overflow-y-auto whitespace-pre-line break-words rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700" x-text="call.reason"></p>
 
-                <p x-show="message" class="mx-4 mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800" x-text="message"></p>
+                <p x-show="message" class="mx-4 mb-3 rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-900" x-text="message"></p>
 
                 <p x-show="muted" class="mx-4 mb-3 text-xs text-gray-500">Click anywhere on the page to hear the ring.</p>
 
@@ -58,8 +58,8 @@
                         <span class="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-[10px] font-bold text-white">AI</span>
                         <p class="text-sm font-semibold text-gray-900" x-text="alert.title"></p>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-medium" :class="alert.severity === 'high' ? 'text-red-600' : 'text-amber-600'">
-                        <span class="h-2 w-2 animate-pulse rounded-full" :class="alert.severity === 'high' ? 'bg-red-600' : 'bg-amber-500'"></span>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium" :class="alert.severity === 'high' ? 'text-red-600' : 'text-gray-700'">
+                        <span class="h-2 w-2 animate-pulse rounded-full" :class="alert.severity === 'high' ? 'bg-red-600' : 'bg-gray-500'"></span>
                         <span x-text="alert.severity === 'high' ? 'Urgent' : 'Attention'"></span>
                     </span>
                 </div>

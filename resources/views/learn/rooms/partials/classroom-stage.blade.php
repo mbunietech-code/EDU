@@ -112,11 +112,11 @@
                             <button type="button" x-show="['rect', 'ellipse', 'triangle', 'diamond', 'star', 'hexagon'].includes(boardTool.shape) && !boardTool.eraser"
                                 @click="boardTool.fill = !boardTool.fill"
                                 class="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium hover:bg-gray-700"
-                                :class="boardTool.fill ? 'text-emerald-300' : 'text-gray-400'" :aria-pressed="boardTool.fill.toString()"
+                                :class="boardTool.fill ? 'text-gray-500' : 'text-gray-400'" :aria-pressed="boardTool.fill.toString()"
                                 title="Fill the shape">◧ <span x-text="boardTool.fill ? 'Filled' : 'Outline'"></span></button>
                             <button type="button" @click="boardTool.smart = !boardTool.smart"
                                 class="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium hover:bg-gray-700"
-                                :class="boardTool.smart ? 'text-emerald-300' : 'text-gray-400'"
+                                :class="boardTool.smart ? 'text-gray-500' : 'text-gray-400'"
                                 :aria-pressed="boardTool.smart.toString()"
                                 title="Smart pen: tidies hand-drawn lines, boxes and circles">✨ <span x-text="boardTool.smart ? 'Smart on' : 'Smart off'"></span></button>
                             <span class="mx-1 h-5 w-px bg-gray-600" aria-hidden="true"></span>
@@ -267,7 +267,7 @@
     {{-- Waiting: not live yet --}}
     <section x-show="state === 'waiting'" class="absolute inset-0 flex items-center justify-center overflow-y-auto p-6" aria-labelledby="stage-waiting">
         <div class="max-w-md text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sky-500/10 text-sky-300">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-500/10 text-gray-500">
                 @include('learn.rooms.partials.icon', ['name' => 'clock', 'class' => 'h-7 w-7'])
             </div>
             <h2 id="stage-waiting" class="mt-4 text-lg font-semibold text-white">This class has not started yet</h2>
@@ -278,7 +278,7 @@
             <template x-if="isManager">
                 <div class="mt-6">
                     <button type="button" @click="startSession()" :disabled="busy.start"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-500 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-300">
                         @include('learn.rooms.partials.icon', ['name' => 'play', 'class' => 'h-4 w-4'])
                         <span x-text="busy.start ? 'Starting…' : 'Start class'"></span>
                     </button>
@@ -302,35 +302,35 @@
 
             <ul class="mt-5 space-y-2 rounded-lg bg-gray-900 p-4 text-left text-sm text-gray-300 ring-1 ring-gray-800">
                 <li class="flex gap-2" x-show="!window.isSecureContext">
-                    @include('learn.rooms.partials.icon', ['name' => 'warning', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-amber-300'])
+                    @include('learn.rooms.partials.icon', ['name' => 'warning', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-gray-500'])
                     <span>This page is not on a secure (https://) address, so your browser will not allow the camera or microphone. You can still watch and chat.</span>
                 </li>
                 <li class="flex gap-2" x-show="canUseMic || canUseCam">
-                    @include('learn.rooms.partials.icon', ['name' => 'info', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-sky-300'])
+                    @include('learn.rooms.partials.icon', ['name' => 'info', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-gray-500'])
                     <span>When you turn on your camera or microphone, the browser asks for permission. Choose <strong class="text-white">Allow</strong>.
                         <span x-show="!isManager">You join with both off.</span></span>
                 </li>
                 <li class="flex gap-2" x-show="!canUseMic && !canUseCam">
-                    @include('learn.rooms.partials.icon', ['name' => 'mic-off', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-amber-300'])
+                    @include('learn.rooms.partials.icon', ['name' => 'mic-off', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-gray-500'])
                     <span>The host has turned off participant microphones and cameras. You can watch, chat and ask questions. The host can let you speak.</span>
                 </li>
                 <li class="flex gap-2">
-                    @include('learn.rooms.partials.icon', ['name' => 'chat', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-sky-300'])
+                    @include('learn.rooms.partials.icon', ['name' => 'chat', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-gray-500'])
                     <span>Use Chat and Q&amp;A to talk to the class and ask the host questions.</span>
                 </li>
                 <li class="flex gap-2">
-                    @include('learn.rooms.partials.icon', ['name' => 'wifi', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-sky-300'])
+                    @include('learn.rooms.partials.icon', ['name' => 'wifi', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-gray-500'])
                     <span>Headphones and a stable connection give the best experience.</span>
                 </li>
             </ul>
 
             <template x-if="room.is_locked && !isManager">
-                <p class="mt-4 rounded-lg bg-amber-500/10 p-3 text-left text-xs text-amber-200 ring-1 ring-amber-500/30" role="note">
+                <p class="mt-4 rounded-lg bg-gray-500/10 p-3 text-left text-xs text-gray-500 ring-1 ring-gray-300/30" role="note">
                     The host has locked this class. Only people who were already in it can rejoin.
                 </p>
             </template>
             <template x-if="provider.setupWarning">
-                <div class="mt-4 rounded-lg bg-amber-500/10 p-3 text-left text-xs text-amber-200 ring-1 ring-amber-500/30" role="note">
+                <div class="mt-4 rounded-lg bg-gray-500/10 p-3 text-left text-xs text-gray-500 ring-1 ring-gray-300/30" role="note">
                     <p class="font-semibold">Video server setup</p>
                     <p class="mt-0.5 break-words" x-text="provider.setupWarning"></p>
                 </div>
@@ -359,7 +359,7 @@
     {{-- Ended --}}
     <section x-show="state === 'ended'" class="absolute inset-0 flex items-center justify-center overflow-y-auto p-6" aria-labelledby="stage-ended">
         <div class="max-w-md text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-500/10 text-gray-500">
                 @include('learn.rooms.partials.icon', ['name' => 'check-circle', 'class' => 'h-7 w-7'])
             </div>
             <h2 id="stage-ended" class="mt-4 text-lg font-semibold text-white"
@@ -377,7 +377,7 @@
             </div>
             <template x-if="isManager && room.status === 'completed'">
                 <button type="button" @click="startSession()" :disabled="busy.start"
-                    class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60">
+                    class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-500 disabled:opacity-60">
                     @include('learn.rooms.partials.icon', ['name' => 'play', 'class' => 'h-4 w-4'])
                     <span x-text="busy.start ? 'Starting…' : 'Start a new session'"></span>
                 </button>
@@ -403,7 +403,7 @@
     {{-- Error --}}
     <section x-show="state === 'error'" class="absolute inset-0 flex items-center justify-center overflow-y-auto p-6" aria-labelledby="stage-error" role="alert">
         <div class="max-w-md text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-300">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-500/10 text-gray-500">
                 @include('learn.rooms.partials.icon', ['name' => 'warning', 'class' => 'h-7 w-7'])
             </div>
             <h2 id="stage-error" class="mt-4 text-lg font-semibold text-white" x-text="errorTitle || 'Something went wrong'"></h2>
@@ -427,10 +427,10 @@
 
     {{-- Camera / microphone guidance --}}
     <div x-show="mediaError && (inCall || state === 'joining')" x-transition.opacity x-cloak
-        class="absolute inset-x-3 top-3 z-20 mx-auto flex max-w-xl items-start gap-3 rounded-lg bg-amber-500 p-3 text-sm text-gray-950 shadow-lg" role="alert">
+        class="absolute inset-x-3 top-3 z-20 mx-auto flex max-w-xl items-start gap-3 rounded-lg bg-gray-500 p-3 text-sm text-gray-950 shadow-lg" role="alert">
         @include('learn.rooms.partials.icon', ['name' => 'warning', 'class' => 'mt-0.5 h-5 w-5 shrink-0'])
         <p class="min-w-0 flex-1" x-text="mediaError"></p>
-        <button type="button" @click="mediaError = ''" class="shrink-0 rounded p-0.5 hover:bg-amber-400" aria-label="Dismiss device warning">
+        <button type="button" @click="mediaError = ''" class="shrink-0 rounded p-0.5 hover:bg-gray-500" aria-label="Dismiss device warning">
             @include('learn.rooms.partials.icon', ['name' => 'x', 'class' => 'h-4 w-4'])
         </button>
     </div>
@@ -449,7 +449,7 @@
         </template>
         <template x-if="!rec.uploading && rec.error">
             <div>
-                <p class="font-medium text-amber-300">The recording was not saved</p>
+                <p class="font-medium text-gray-500">The recording was not saved</p>
                 <p class="mt-1 break-words text-xs text-gray-300" x-text="rec.error"></p>
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                     <button type="button" @click="retryRecordingUpload()" class="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-500">Try again</button>

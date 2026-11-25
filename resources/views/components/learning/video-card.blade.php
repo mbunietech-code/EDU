@@ -29,7 +29,7 @@
         @endif
 
         @if ($completed)
-            <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-emerald-600 px-1.5 py-0.5 text-xs font-medium text-white">
+            <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-gray-900 px-1.5 py-0.5 text-xs font-medium text-white">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>

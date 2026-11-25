@@ -61,7 +61,7 @@
             @elseif (in_array($room->status, ['draft', 'scheduled', 'completed'], true))
                 <form method="POST" action="{{ route('studio.rooms.start', $room) }}">
                     @csrf
-                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
                         aria-label="Start a live session in “{{ $room->title }}”"
                         title="{{ $room->status === 'completed' ? 'Start a new session' : 'Go live now' }}">Start</button>
                 </form>

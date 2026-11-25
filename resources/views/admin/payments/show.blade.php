@@ -89,7 +89,7 @@
                         <x-mbui.button type="submit" variant="danger" class="w-full">Reject payment</x-mbui.button>
                     </form>
 
-                    <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">
+                    <div class="mt-4 rounded-lg bg-gray-100 border border-gray-200 px-4 py-3 text-xs text-gray-900">
                         @if ($payment->order->isToolOrder())
                             Approving will confirm the order and deliver the tool's product key to the buyer automatically.
                         @else

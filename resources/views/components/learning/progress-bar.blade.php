@@ -3,7 +3,7 @@
 @php
     $percent = (int) max(0, min(100, round((float) $percent)));
     $track = $size === 'md' ? 'h-2.5' : 'h-1.5';
-    $fill = $percent >= 100 ? 'bg-emerald-500' : 'bg-indigo-600';
+    $fill = $percent >= 100 ? 'bg-gray-500' : 'bg-indigo-600';
 @endphp
 
 <div {{ $attributes->merge(['class' => 'w-full']) }}>

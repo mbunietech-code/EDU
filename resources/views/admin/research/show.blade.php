@@ -49,21 +49,21 @@
                         <h2 class="mbui-section-label">Review</h2>
 
                         <div class="mt-3 space-y-2">
-                            <button @click="action = action === 'approve' ? null : 'approve'" class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Approve &amp; publish</button>
-                            <button @click="action = action === 'changes' ? null : 'changes'" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-400">Request changes</button>
+                            <button @click="action = action === 'approve' ? null : 'approve'" class="w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-500">Approve &amp; publish</button>
+                            <button @click="action = action === 'changes' ? null : 'changes'" class="w-full rounded-lg bg-gray-500 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-500">Request changes</button>
                             <button @click="action = action === 'reject' ? null : 'reject'" class="w-full rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-600 ring-1 ring-inset ring-red-300 hover:bg-red-50">Reject</button>
                         </div>
 
                         <form x-show="action === 'approve'" x-cloak method="POST" action="{{ route('admin.research.approve', $research) }}" class="mt-4">
                             @csrf
                             <textarea name="comment" rows="2" class="mbui-input text-sm" placeholder="Optional note to the author"></textarea>
-                            <button class="mt-2 w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Confirm approve &amp; publish</button>
+                            <button class="mt-2 w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white">Confirm approve &amp; publish</button>
                         </form>
 
                         <form x-show="action === 'changes'" x-cloak method="POST" action="{{ route('admin.research.request-changes', $research) }}" class="mt-4">
                             @csrf
                             <textarea name="comment" rows="3" required class="mbui-input text-sm" placeholder="What needs to change? (required)"></textarea>
-                            <button class="mt-2 w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white">Send back to author</button>
+                            <button class="mt-2 w-full rounded-lg bg-gray-500 px-4 py-2 text-sm font-semibold text-white">Send back to author</button>
                         </form>
 
                         <form x-show="action === 'reject'" x-cloak method="POST" action="{{ route('admin.research.reject', $research) }}" class="mt-4"

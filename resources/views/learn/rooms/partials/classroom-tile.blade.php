@@ -1,6 +1,6 @@
 {{-- One video tile (inside an Alpine x-for / x-if that provides `t`). $big = stage tile. --}}
 <div class="group relative h-full w-full overflow-hidden bg-gray-800 ring-2 transition"
-    :class="[t.speaking && t.source === 'camera' ? 'ring-emerald-400' : 'ring-transparent', {{ $big ? 'true' : 'false' }} && t.source === 'screen' ? 'rounded-none bg-black' : 'rounded-xl']">
+    :class="[t.speaking && t.source === 'camera' ? 'ring-gray-300' : 'ring-transparent', {{ $big ? 'true' : 'false' }} && t.source === 'screen' ? 'rounded-none bg-black' : 'rounded-xl']">
     <video :data-tile-id="t.id" autoplay playsinline muted x-show="t.hasVideo"
         @if ($big) :autopictureinpicture="mini.auto" @endif
         class="h-full w-full bg-black"
@@ -25,7 +25,7 @@
     {{-- No video: initials --}}
     <div x-show="!t.hasVideo && !t.selfShare" class="absolute inset-0 flex items-center justify-center">
         <div class="flex items-center justify-center rounded-full bg-indigo-600 font-semibold text-white {{ $big ? 'h-20 w-20 text-2xl sm:h-24 sm:w-24 sm:text-3xl' : 'h-10 w-10 text-sm' }}"
-            :class="t.speaking ? 'ring-4 ring-emerald-400/70' : ''" aria-hidden="true"
+            :class="t.speaking ? 'ring-4 ring-gray-300/70' : ''" aria-hidden="true"
             x-text="(t.name || '?').trim().split(/\s+/).map((w) => w.charAt(0)).slice(0, 2).join('').toUpperCase()"></div>
     </div>
 
@@ -45,7 +45,7 @@
 
     {{-- Raised hand --}}
     <div x-show="t.source === 'camera' && handPosition(t.identity) > 0" x-cloak
-        class="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-amber-400 px-1.5 py-0.5 text-xs font-semibold text-gray-950 shadow"
+        class="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-gray-500 px-1.5 py-0.5 text-xs font-semibold text-gray-950 shadow"
         :aria-label="t.name + ' raised their hand'">
         <span aria-hidden="true">✋</span>
         <span class="tabular-nums" x-show="counts.hands > 1" x-text="handPosition(t.identity)"></span>
@@ -56,7 +56,7 @@
         <span class="inline-flex h-5 items-end gap-0.5 rounded bg-black/50 px-1 py-1" :title="qualityLabel(t.quality)" role="img" :aria-label="qualityLabel(t.quality)">
             <template x-for="bar in [1, 2, 3]" :key="bar">
                 <span class="w-0.5 rounded-sm" :style="'height:' + (bar * 3 + 2) + 'px'"
-                    :class="qualityBars(t.quality) >= bar ? (t.quality === 'poor' ? 'bg-amber-400' : (t.quality === 'lost' ? 'bg-red-500' : 'bg-emerald-400')) : 'bg-white/30'"></span>
+                    :class="qualityBars(t.quality) >= bar ? (t.quality === 'poor' ? 'bg-gray-500' : (t.quality === 'lost' ? 'bg-red-500' : 'bg-gray-500')) : 'bg-white/30'"></span>
             </template>
         </span>
         <button type="button" @click="pin(t)"

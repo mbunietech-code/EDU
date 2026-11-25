@@ -26,7 +26,7 @@
                         <x-mbui.button variant="secondary" class="text-red-700">Delete</x-mbui.button>
                     </x-slot:trigger>
                     @if ($stats->videos_count > 0)
-                        <label class="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                        <label class="mt-4 flex items-start gap-2 rounded-lg bg-gray-100 p-3 text-sm text-gray-900">
                             <input type="checkbox" name="with_videos" value="1" class="mt-0.5 rounded border-gray-300 text-red-600 focus:ring-red-600">
                             <span>Also delete the {{ $stats->videos_count }} {{ Str::plural('lesson', $stats->videos_count) }} in this course. Without this, the delete is blocked until the lessons are moved.</span>
                         </label>

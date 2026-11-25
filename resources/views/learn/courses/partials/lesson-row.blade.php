@@ -11,7 +11,7 @@
         class="flex items-center gap-3 px-4 py-3 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600">
         <span @class([
             'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-            'bg-emerald-100 text-emerald-700' => $done,
+            'bg-gray-100 text-gray-700' => $done,
             'bg-indigo-100 text-indigo-700' => ! $done && $lessonPercent > 0,
             'bg-gray-100 text-gray-600' => ! $done && $lessonPercent === 0,
         ])>

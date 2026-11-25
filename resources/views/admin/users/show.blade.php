@@ -76,7 +76,7 @@
                         <x-mbui.button type="submit">Grant instructor access</x-mbui.button>
                     </form>
                 @else
-                    <p class="text-sm text-amber-700">Activate the account to grant instructor access.</p>
+                    <p class="text-sm text-gray-700">Activate the account to grant instructor access.</p>
                 @endif
             </div>
         </x-mbui.card>

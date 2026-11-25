@@ -72,7 +72,7 @@
 
             <template x-if="status === 'success'">
                 <div>
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-600">&#10003;</div>
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-2xl text-gray-700">&#10003;</div>
                     <h1 class="mt-5 text-lg font-semibold text-gray-900">Payment received</h1>
                     <p class="mt-2 text-sm text-gray-600">Thank you! Your order is confirmed. Taking you to your order...</p>
                 </div>
@@ -89,7 +89,7 @@
 
             <template x-if="status === 'expired'">
                 <div>
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-2xl text-amber-600">!</div>
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-2xl text-gray-700">!</div>
                     <h1 class="mt-5 text-lg font-semibold text-gray-900">No confirmation yet</h1>
                     <p class="mt-2 text-sm text-gray-600">We did not get a reply in time. If money left your account, keep this page open for a moment: it is still checking. Otherwise, try again.</p>
                     <a href="{{ route('user.payments.create', [$order, 'tab' => $retryTab]) }}" class="mt-5 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Try again</a>

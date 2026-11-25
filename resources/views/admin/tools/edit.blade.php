@@ -75,7 +75,7 @@
                             <p class="mt-1 text-xs text-gray-500">Uploading <span x-text="progress + '%'"></span></p>
                         </div>
                     </template>
-                    <p x-show="fileName && !uploading" class="mt-2 text-xs text-emerald-700">
+                    <p x-show="fileName && !uploading" class="mt-2 text-xs text-gray-700">
                         Attached: <span class="font-medium" x-text="fileName"></span>
                         <button type="button" class="ml-1 font-medium text-red-600 hover:text-red-800" @click="detach()">Remove</button>
                     </p>

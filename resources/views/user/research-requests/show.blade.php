@@ -11,7 +11,7 @@
                     <x-mbui.badge :appearance="$rr->status === 'completed' ? 'success' : 'neutral'">{{ $rr->statusLabel() }}</x-mbui.badge>
                 @endif
                 @if ($rr->deadline)
-                    <span @class(['text-gray-600', '!font-semibold !text-red-600' => $rr->isOverdue(), '!font-semibold !text-amber-600' => $rr->isDueSoon()])>
+                    <span @class(['text-gray-600', '!font-semibold !text-red-600' => $rr->isOverdue(), '!font-semibold !text-gray-700' => $rr->isDueSoon()])>
                         Deadline {{ $rr->deadline->format('D, d M Y') }} @if ($rr->isActive()) · {{ $rr->deadlineLabel() }} @endif
                     </span>
                 @endif
@@ -39,10 +39,10 @@
 
     {{-- Things waiting for the customer --}}
     @if ($rr->hasPendingQuote())
-        <div class="mt-6 overflow-hidden rounded-xl border border-amber-200 bg-amber-50" x-data="{ decline: false }">
+        <div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-gray-100" x-data="{ decline: false }">
             <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Price for this work</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-700">Price for this work</p>
                     <p class="mt-1 text-3xl font-extrabold text-gray-900">{{ $rr->quoteLabel() }}</p>
                     @if (($rr->quote_currency ?: 'TZS') === 'TZS')
                         <x-currency-conversion :amount="$rr->quote_amount" class="mt-1 text-xs font-semibold text-gray-600" />
@@ -57,7 +57,7 @@
                     <x-mbui.button variant="secondary" @click="decline = ! decline">Decline</x-mbui.button>
                 </div>
             </div>
-            <form x-show="decline" x-cloak method="POST" action="{{ route('user.research-requests.quote.decline', $rr) }}" class="border-t border-amber-200 bg-white/60 p-5">
+            <form x-show="decline" x-cloak method="POST" action="{{ route('user.research-requests.quote.decline', $rr) }}" class="border-t border-gray-200 bg-white/60 p-5">
                 @csrf
                 <label for="decline_reason" class="mbui-label">Tell the team why (e.g. your budget) so they can adjust</label>
                 <textarea id="decline_reason" name="reason" rows="2" maxlength="1000" class="mbui-input mt-1"></textarea>
@@ -67,7 +67,7 @@
     @endif
 
     @if ($rr->canBeCompletedByCustomer() || $rr->canRequestRevision())
-        <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5" x-data="{ mode: null, rating: 0, hover: 0 }">
+        <div class="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-5" x-data="{ mode: null, rating: 0, hover: 0 }">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="font-semibold text-gray-900">{{ $rr->canBeCompletedByCustomer() ? 'Your work is delivered' : 'A draft is ready for you' }}</p>
@@ -84,13 +84,13 @@
             </div>
 
             @if ($rr->canBeCompletedByCustomer())
-                <form x-show="mode === 'accept'" x-cloak method="POST" action="{{ route('user.research-requests.complete', $rr) }}" class="mt-4 border-t border-emerald-200 pt-4">
+                <form x-show="mode === 'accept'" x-cloak method="POST" action="{{ route('user.research-requests.complete', $rr) }}" class="mt-4 border-t border-gray-200 pt-4">
                     @csrf
                     <span class="mbui-label">How was the work?</span>
                     <div class="mt-1 flex items-center gap-1" @mouseleave="hover = 0">
                         @for ($i = 1; $i <= 5; $i++)
                             <button type="button" @click="rating = {{ $i }}" @mouseenter="hover = {{ $i }}" aria-label="{{ $i }} star{{ $i > 1 ? 's' : '' }}"
-                                class="p-0.5" :class="(hover || rating) >= {{ $i }} ? 'text-amber-400' : 'text-gray-300'">
+                                class="p-0.5" :class="(hover || rating) >= {{ $i }} ? 'text-gray-500' : 'text-gray-300'">
                                 <svg class="h-7 w-7" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd" /></svg>
                             </button>
                         @endfor
@@ -106,7 +106,7 @@
             @endif
 
             @if ($rr->canRequestRevision())
-                <form x-show="mode === 'revise'" x-cloak method="POST" action="{{ route('user.research-requests.revision', $rr) }}" enctype="multipart/form-data" class="mt-4 border-t border-emerald-200 pt-4">
+                <form x-show="mode === 'revise'" x-cloak method="POST" action="{{ route('user.research-requests.revision', $rr) }}" enctype="multipart/form-data" class="mt-4 border-t border-gray-200 pt-4">
                     @csrf
                     <label for="revision_reason" class="mbui-label">What should be changed?</label>
                     <textarea id="revision_reason" name="reason" rows="4" required minlength="10" maxlength="5000" class="mbui-input mt-1" placeholder="List the changes: chapter / page, what is wrong, what you expect…"></textarea>
@@ -147,7 +147,7 @@
                             @php($group = $deliverables->where('kind', $kind))
                             @if ($group->isNotEmpty())
                                 <div>
-                                    <p @class(['mb-2 text-xs font-semibold uppercase tracking-wider', 'text-emerald-700' => $kind === 'final', 'text-sky-700' => $kind === 'draft'])>{{ $label }}</p>
+                                    <p @class(['mb-2 text-xs font-semibold uppercase tracking-wider', 'text-gray-700' => $kind === 'final', 'text-gray-700' => $kind === 'draft'])>{{ $label }}</p>
                                     <div class="grid gap-2 sm:grid-cols-2">
                                         @foreach ($group as $file)
                                             <x-research-requests.file-link :file="$file" :href="route('user.research-requests.file', [$rr, $file])" />

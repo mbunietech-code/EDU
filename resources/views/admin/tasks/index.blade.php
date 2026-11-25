@@ -45,7 +45,7 @@
         <ul class="mt-4 space-y-2" role="list">
             @foreach ($tasks as $task)
                 @php
-                    $prio = ['urgent' => 'bg-red-500', 'high' => 'bg-amber-500', 'normal' => 'bg-indigo-400', 'low' => 'bg-gray-300'][$task->priority] ?? 'bg-gray-300';
+                    $prio = ['urgent' => 'bg-red-500', 'high' => 'bg-gray-500', 'normal' => 'bg-indigo-400', 'low' => 'bg-gray-300'][$task->priority] ?? 'bg-gray-300';
                     $statusBadge = ['todo' => 'neutral', 'in_progress' => 'info', 'done' => 'success', 'cancelled' => 'neutral'][$task->status] ?? 'neutral';
                 @endphp
                 <li>

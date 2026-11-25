@@ -61,7 +61,7 @@
                         <dt class="text-gray-500">Status</dt>
                         <dd>
                             @if ($errorLog->resolved_at)
-                                <span class="text-emerald-700">Resolved by {{ $errorLog->resolver?->name ?? '-' }} · {{ $errorLog->resolved_at->diffForHumans() }}</span>
+                                <span class="text-gray-700">Resolved by {{ $errorLog->resolver?->name ?? '-' }} · {{ $errorLog->resolved_at->diffForHumans() }}</span>
                             @else
                                 <span class="text-red-600 font-medium">Open</span>
                             @endif

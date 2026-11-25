@@ -8,7 +8,7 @@
 
         {{-- Connection banner (video reconnects + feed polling backoff) --}}
         <div x-show="showConnectionBanner" x-transition.opacity role="status" aria-live="polite"
-            class="flex items-center justify-center gap-2 bg-amber-500 px-4 py-1.5 text-center text-sm font-medium text-gray-950">
+            class="flex items-center justify-center gap-2 bg-gray-500 px-4 py-1.5 text-center text-sm font-medium text-gray-950">
             @include('learn.rooms.partials.icon', ['name' => 'wifi', 'class' => 'h-4 w-4 shrink-0'])
             <span x-text="connectionBannerText"></span>
         </div>

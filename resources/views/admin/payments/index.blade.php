@@ -4,7 +4,7 @@
         <div>
             <h1 class="mbui-title">Payments</h1>
             <p class="mt-1 text-sm text-gray-500">
-                <span class="font-semibold text-amber-600">{{ $pendingCount }}</span> payment(s) pending review
+                <span class="font-semibold text-gray-700">{{ $pendingCount }}</span> payment(s) pending review
             </p>
         </div>
     </div>
@@ -36,7 +36,7 @@
             </thead>
             <tbody class="divide-y divide-gray-200">
                 @forelse ($payments as $payment)
-                    <tr class="{{ $payment->isPending() ? 'bg-amber-50/40' : '' }}">
+                    <tr class="{{ $payment->isPending() ? 'bg-gray-100/40' : '' }}">
                         <td class="mbui-td"><a href="{{ route('admin.orders.show', $payment->order) }}" class="mbui-anchor">{{ $payment->order->order_number }}</a></td>
                         <td class="mbui-td">{{ $payment->user->name }}</td>
                         <td class="mbui-td">{{ $payment->paymentMethodLabel() }}</td>

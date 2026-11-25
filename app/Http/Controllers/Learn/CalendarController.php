@@ -86,8 +86,8 @@ class CalendarController extends Controller
     /** Event chip colours per room status (no gradients). */
     public const STATUS_STYLES = [
         'live' => 'bg-red-50 text-red-700 ring-red-600/20',
-        'scheduled' => 'bg-sky-50 text-sky-700 ring-sky-600/20',
-        'completed' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+        'scheduled' => 'bg-gray-100 text-gray-700 ring-gray-300/20',
+        'completed' => 'bg-gray-100 text-gray-700 ring-gray-300/20',
         'cancelled' => 'bg-gray-50 text-gray-500 line-through ring-gray-300',
     ];
 }

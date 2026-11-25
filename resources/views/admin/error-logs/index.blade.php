@@ -53,7 +53,7 @@
                         <td class="mbui-td text-gray-500 text-sm">{{ $log->last_seen_at?->diffForHumans() }}</td>
                         <td class="mbui-td">
                             @if ($log->resolved_at)
-                                <span class="text-emerald-700 text-sm">Resolved</span>
+                                <span class="text-gray-700 text-sm">Resolved</span>
                             @else
                                 <span class="text-red-600 text-sm font-medium">Open</span>
                             @endif

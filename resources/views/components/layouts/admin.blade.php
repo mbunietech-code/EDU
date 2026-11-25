@@ -452,13 +452,13 @@
                     {{-- Team notes: every admin and helpdesk member. The dot = notes others added since your last visit. --}}
                     @php($unseenNotes = \App\Models\StickyNote::unseenCountFor(auth()->user()))
                     <a href="{{ route('admin.sticky-notes.index') }}" title="Team notes" aria-label="Team notes"
-                       class="group relative rounded-lg p-2 transition {{ request()->routeIs('admin.sticky-notes.*') ? 'bg-amber-50 text-amber-600' : 'text-gray-600 hover:bg-amber-50 hover:text-amber-600' }}">
+                       class="group relative rounded-lg p-2 transition {{ request()->routeIs('admin.sticky-notes.*') ? 'bg-gray-100 text-gray-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-700' }}">
                         <svg class="h-6 w-6 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25h8.25l6-6V6A2.25 2.25 0 0018 3.75h-2.25zM14.25 20.25v-4.5a1.5 1.5 0 011.5-1.5h4.5M7.5 8.25h9M7.5 11.25h6" />
                         </svg>
                         @if ($unseenNotes > 0)
-                            <span class="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white">
-                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60"></span>
+                            <span class="absolute -top-0.5 -right-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-500 px-1.5 text-xs font-semibold text-white">
+                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gray-500 opacity-60"></span>
                                 <span class="relative">{{ $unseenNotes > 9 ? '9+' : $unseenNotes }}</span>
                             </span>
                         @endif
@@ -470,7 +470,7 @@
 
             <main class="p-4 sm:p-6 lg:p-8">
                 @if (\App\Support\DevSettings::adminDebugEnabled())
-                    <div class="mb-4 flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+                    <div class="mb-4 flex items-center justify-between gap-3 rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm text-gray-900">
                         <span><strong>Error details are ON</strong> for admins. Visitors still see the friendly page.</span>
                         @can('settings.manage')
                             <a href="{{ route('admin.settings.index') }}" class="shrink-0 font-semibold underline">Turn off</a>

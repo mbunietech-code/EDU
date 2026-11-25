@@ -37,7 +37,7 @@
             <p x-show="courseForcesCategory" x-cloak class="mt-1 text-xs text-gray-500">Set by the selected course.</p>
             @error('learning_category_id')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
             @if ($categories->isEmpty())
-                <p class="mt-1 text-xs text-amber-700">No categories exist yet. Ask a content manager to create one.</p>
+                <p class="mt-1 text-xs text-gray-700">No categories exist yet. Ask a content manager to create one.</p>
             @endif
         </div>
 

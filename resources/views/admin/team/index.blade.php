@@ -44,7 +44,7 @@
                             @if ($admin->role === 'super_admin')
                                 Everything
                             @elseif ($admin->permissions === null)
-                                <span class="text-amber-600">Full (not yet restricted)</span>
+                                <span class="text-gray-700">Full (not yet restricted)</span>
                             @else
                                 {{ count($admin->permissions) }} permission(s)
                             @endif

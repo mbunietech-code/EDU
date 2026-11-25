@@ -133,7 +133,7 @@
             </div>
             <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                 @foreach ($revenueReport as $row)
-                    <div class="rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 p-4 text-center">
+                    <div class="rounded-lg bg-gradient-to-br from-indigo-50 to-gray-100 p-4 text-center">
                         <p class="text-xs font-medium text-gray-500">{{ Carbon\Carbon::create($row['year'], $row['month'])->format('M Y') }}</p>
                         <div class="rev-real">
                             <p class="mt-1 text-sm font-bold text-gray-900">TZS {{ number_format((float) $row['total']) }}</p>

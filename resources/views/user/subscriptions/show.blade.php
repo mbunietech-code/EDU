@@ -31,7 +31,7 @@
                     </div>
                     <div>
                         <dt class="mbui-section-label">Days remaining</dt>
-                        <dd class="mt-1 font-bold {{ max($subscription->daysRemaining(), 0) <= 3 ? 'text-red-600' : 'text-emerald-600' }}">{{ max($subscription->daysRemaining(), 0) }} days</dd>
+                        <dd class="mt-1 font-bold {{ max($subscription->daysRemaining(), 0) <= 3 ? 'text-red-600' : 'text-gray-700' }}">{{ max($subscription->daysRemaining(), 0) }} days</dd>
                     </div>
                     <div>
                         <dt class="mbui-section-label">Payment</dt>
@@ -50,7 +50,7 @@
                 <h2 class="mbui-section-label">Access</h2>
                 <div class="mt-3">
                     @if ($subscription->isActive() || $subscription->status === 'expiring_soon')
-                        <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                        <div class="rounded-lg bg-gray-100 border border-gray-200 px-4 py-3 text-sm text-gray-900">
                             Your access is <strong>active</strong>. Enjoy {{ $subscription->product->name }} until {{ $subscription->expiry_date->format('d M Y') }}.
                         </div>
 
@@ -66,7 +66,7 @@
                                 <p class="mt-1">Your login details for {{ $subscription->product->name }} are being prepared. They will appear here and we will notify you as soon as they are ready, usually within a few hours.</p>
                             </div>
                         @elseif ($subscription->account)
-                            <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">
                                 Your access is active, but login details aren't available yet. Contact support if this doesn't resolve shortly.
                             </div>
                         @endif

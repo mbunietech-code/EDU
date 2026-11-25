@@ -4,16 +4,16 @@
     $tone = $order->displayStatus();
 
     $linkClass = match ($tone) {
-        'active' => 'text-emerald-700 hover:text-emerald-800',
+        'active' => 'text-gray-700 hover:text-gray-900',
         'expired', 'rejected', 'cancelled' => 'text-red-600 hover:text-red-700',
-        'pending' => 'text-sky-700 hover:text-sky-800',
+        'pending' => 'text-gray-700 hover:text-gray-900',
         default => 'text-indigo-600 hover:text-indigo-800',
     };
 
     $dateClass = match ($tone) {
-        'active' => 'text-emerald-600',
+        'active' => 'text-gray-700',
         'expired', 'rejected', 'cancelled' => 'text-red-500',
-        'pending' => 'text-sky-600',
+        'pending' => 'text-gray-700',
         default => 'text-gray-400',
     };
 @endphp

@@ -56,7 +56,7 @@
                class="flex items-center gap-3 border-b border-gray-100 p-4 transition hover:bg-gray-50">
                 <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
                     {{ strtoupper(substr($conversation->user->name, 0, 1)) }}
-                    <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $conversation->user->isOnline() ? 'bg-emerald-500' : 'bg-gray-300' }}"
+                    <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $conversation->user->isOnline() ? 'bg-gray-500' : 'bg-gray-300' }}"
                         title="{{ $conversation->user->isOnline() ? 'Online' : 'Offline' }}"></span>
                 </span>
                 <div class="min-w-0 flex-1">

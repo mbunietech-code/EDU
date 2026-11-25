@@ -80,13 +80,13 @@
 
                 <div class="mt-4 space-y-3">
                     <div class="flex items-center gap-3 text-sm">
-                        <span class="h-8 w-8 shrink-0 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <span class="h-8 w-8 shrink-0 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                         </span>
                         <span class="{{ $payment->paymentProofs->isNotEmpty() ? 'text-gray-900 font-medium' : 'text-gray-400' }}">Proof submitted</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
-                        <span class="h-8 w-8 shrink-0 rounded-full {{ $payment->status !== 'pending' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center">
+                        <span class="h-8 w-8 shrink-0 rounded-full {{ $payment->status !== 'pending' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-700' }} flex items-center justify-center">
                             @if ($payment->status === 'pending')
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             @else
@@ -96,7 +96,7 @@
                         <span class="{{ $payment->status !== 'pending' ? 'text-gray-900 font-medium' : 'text-gray-400' }}">Reviewed</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm">
-                        <span class="h-8 w-8 shrink-0 rounded-full {{ $payment->isApproved() ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center">
+                        <span class="h-8 w-8 shrink-0 rounded-full {{ $payment->isApproved() ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                         </span>
                         <span class="{{ $payment->isApproved() ? 'text-gray-900 font-medium' : 'text-gray-400' }}">Approved</span>
@@ -105,9 +105,9 @@
 
                 <div class="mt-6 border-t border-gray-100 pt-4">
                     @if ($payment->isPending())
-                        <p class="text-sm text-amber-600 font-medium">Awaiting admin verification. This usually happens within business hours.</p>
+                        <p class="text-sm text-gray-700 font-medium">Awaiting admin verification. This usually happens within business hours.</p>
                     @elseif ($payment->isApproved())
-                        <p class="text-sm text-emerald-600 font-medium">Payment approved. Order confirmed.</p>
+                        <p class="text-sm text-gray-700 font-medium">Payment approved. Order confirmed.</p>
                     @else
                         <p class="text-sm text-red-600 font-medium">Payment rejected. Please submit a new payment.</p>
                         @if ($payment->order->isPending())

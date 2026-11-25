@@ -26,7 +26,7 @@
                         updated {{ $research->updated_at->diffForHumans() }}
                     </p>
                     @if ($research->status === 'changes_requested' && $research->review_note)
-                        <p class="mt-2 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800">Changes requested: {{ Str::limit($research->review_note, 120) }}</p>
+                        <p class="mt-2 rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-900">Changes requested: {{ Str::limit($research->review_note, 120) }}</p>
                     @endif
                 </div>
                 <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>

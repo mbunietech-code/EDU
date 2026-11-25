@@ -6,6 +6,6 @@
     </svg>
     <span class="flex-1">{{ $label }}</span>
     @if ($badge && $badge > 0)
-        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-gray-900">{{ $badge > 99 ? '99+' : $badge }}</span>
+        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-500 px-1.5 text-xs font-semibold text-gray-900">{{ $badge > 99 ? '99+' : $badge }}</span>
     @endif
 </a>

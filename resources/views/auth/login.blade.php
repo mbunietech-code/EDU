@@ -10,7 +10,7 @@
                 <p class="mt-1 text-center text-sm text-gray-500">Sign in to your MbunieEduHub account.</p>
 
                 @if (session('status'))
-                    <div class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <div class="mt-6 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-700">
                         {{ session('status') }}
                     </div>
                 @endif

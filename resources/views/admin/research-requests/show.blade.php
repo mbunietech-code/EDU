@@ -9,7 +9,7 @@
                 <x-mbui.badge :appearance="$rr->priorityAppearance()">{{ $rr->priorityLabel() }} priority</x-mbui.badge>
                 <x-mbui.badge :appearance="$rr->status === 'completed' ? 'success' : ($rr->status === 'cancelled' ? 'neutral' : 'info')">{{ $rr->statusLabel() }}</x-mbui.badge>
                 @if ($rr->deadline)
-                    <span @class(['inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold', 'bg-red-100 text-red-700' => $rr->isOverdue(), 'bg-amber-100 text-amber-800' => $rr->isDueSoon(), 'bg-gray-100 text-gray-700' => ! $rr->isOverdue() && ! $rr->isDueSoon()])>
+                    <span @class(['inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold', 'bg-red-100 text-red-700' => $rr->isOverdue(), 'bg-gray-100 text-gray-900' => $rr->isDueSoon(), 'bg-gray-100 text-gray-700' => ! $rr->isOverdue() && ! $rr->isDueSoon()])>
                         <x-research-requests.icon name="clock" class="h-3.5 w-3.5" /> {{ $rr->deadline->format('D, d M Y') }} @if ($rr->isActive()) · {{ $rr->deadlineLabel() }} @endif
                     </span>
                 @endif
@@ -59,7 +59,7 @@
         <x-mbui.alert type="warning" class="mt-6">Cancelled {{ $rr->cancelled_at?->format('d M Y') }}: {{ $rr->cancel_reason }}</x-mbui.alert>
     @endif
     @if ($rr->review)
-        <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-gray-800"><span class="font-semibold">Customer review:</span> “{{ $rr->review }}”</div>
+        <div class="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-4 text-sm text-gray-800"><span class="font-semibold">Customer review:</span> “{{ $rr->review }}”</div>
     @endif
 
     <x-research-requests.tracker :tracker="$tracker" :rr="$rr" class="mt-6" />
@@ -94,7 +94,7 @@
             <section id="messages" class="mbui-card p-5 sm:p-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-gray-900">Messages with {{ $rr->user?->name ?? 'the customer' }}</h2>
-                    <span class="text-xs text-gray-500"><span class="inline-block h-2 w-2 rounded-sm bg-amber-300"></span> internal notes are staff only</span>
+                    <span class="text-xs text-gray-500"><span class="inline-block h-2 w-2 rounded-sm bg-gray-200"></span> internal notes are staff only</span>
                 </div>
                 <div class="mt-4 max-h-[36rem] space-y-3 overflow-y-auto pr-1" x-data x-init="$el.scrollTop = $el.scrollHeight">
                     @forelse ($rr->messages as $msg)
@@ -102,12 +102,12 @@
                         <div @class(['flex', 'justify-end' => $staff])>
                             <div @class([
                                 'max-w-[85%] rounded-2xl px-4 py-2.5',
-                                'rounded-br-sm border border-dashed border-amber-300 bg-amber-50 text-gray-900' => $msg->is_internal,
+                                'rounded-br-sm border border-dashed border-gray-300 bg-gray-100 text-gray-900' => $msg->is_internal,
                                 'rounded-br-sm bg-indigo-600 text-white' => $staff && ! $msg->is_internal,
                                 'rounded-bl-sm bg-gray-100 text-gray-900' => ! $staff,
                             ])>
                                 <p @class(['text-xs', 'text-indigo-100' => $staff && ! $msg->is_internal, 'text-gray-500' => ! $staff || $msg->is_internal])>
-                                    @if ($msg->is_internal)<span class="inline-flex items-center gap-1 font-semibold text-amber-700"><x-research-requests.icon name="lock" class="h-3 w-3" /> Internal ·</span>@endif
+                                    @if ($msg->is_internal)<span class="inline-flex items-center gap-1 font-semibold text-gray-700"><x-research-requests.icon name="lock" class="h-3 w-3" /> Internal ·</span>@endif
                                     {{ $msg->user?->name ?? 'Former user' }}{{ $staff ? ' · Team' : ' · Customer' }} · {{ $msg->created_at->format('d M, H:i') }}
                                 </p>
                                 @if ($msg->body)<p class="mt-0.5 whitespace-pre-line text-sm [overflow-wrap:anywhere]">{{ $msg->body }}</p>@endif
@@ -129,10 +129,10 @@
                         <input type="hidden" name="internal" :value="internal ? 1 : 0">
                         <div class="mb-2 inline-flex rounded-lg bg-gray-100 p-0.5 text-sm">
                             <button type="button" @click="internal = false" class="rounded-md px-3 py-1 font-medium" :class="! internal ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'">Reply to customer</button>
-                            <button type="button" @click="internal = true" class="rounded-md px-3 py-1 font-medium" :class="internal ? 'bg-amber-100 text-amber-900 shadow-sm' : 'text-gray-600'"><span class="inline-flex items-center gap-1"><x-research-requests.icon name="lock" class="h-3.5 w-3.5" /> Internal note</span></button>
+                            <button type="button" @click="internal = true" class="rounded-md px-3 py-1 font-medium" :class="internal ? 'bg-gray-100 text-gray-900 shadow-sm' : 'text-gray-600'"><span class="inline-flex items-center gap-1"><x-research-requests.icon name="lock" class="h-3.5 w-3.5" /> Internal note</span></button>
                         </div>
                         <label for="body" class="sr-only">Message</label>
-                        <textarea id="body" name="body" rows="3" maxlength="5000" class="mbui-input" :class="internal && '!border-amber-300 !bg-amber-50'"
+                        <textarea id="body" name="body" rows="3" maxlength="5000" class="mbui-input" :class="internal && '!border-gray-300 !bg-gray-100'"
                             :placeholder="internal ? 'Only the team sees this…' : 'Write to the customer…'"></textarea>
                         <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
                             <label class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-600">
@@ -155,10 +155,10 @@
                             <p class="text-sm font-medium text-gray-900">
                                 {{ $event->label() }}
                                 @if ($event->progress !== null && in_array($event->type, ['stage', 'progress'], true))<span class="font-normal text-gray-500">· {{ $event->progress }}%</span>@endif
-                                @if ($event->is_internal)<span class="ml-1 rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase text-amber-800">staff only</span>@endif
+                                @if ($event->is_internal)<span class="ml-1 rounded bg-gray-100 px-1.5 text-[10px] font-semibold uppercase text-gray-900">staff only</span>@endif
                             </p>
                             @if ($event->note)<p class="mt-0.5 whitespace-pre-line text-sm text-gray-600 [overflow-wrap:anywhere]"><span class="text-xs text-gray-400">To customer:</span> {{ $event->note }}</p>@endif
-                            @if ($event->internal_note)<p class="mt-0.5 whitespace-pre-line rounded bg-amber-50 px-2 py-1 text-sm text-amber-900 [overflow-wrap:anywhere]"><span class="mr-1 font-semibold">Internal:</span>{{ $event->internal_note }}</p>@endif
+                            @if ($event->internal_note)<p class="mt-0.5 whitespace-pre-line rounded bg-gray-100 px-2 py-1 text-sm text-gray-900 [overflow-wrap:anywhere]"><span class="mr-1 font-semibold">Internal:</span>{{ $event->internal_note }}</p>@endif
                             <p class="text-xs text-gray-400">{{ $event->user?->name ?? 'System' }} · {{ $event->created_at->format('d M Y, H:i') }}</p>
                         </li>
                     @endforeach
@@ -196,7 +196,7 @@
                         </div>
                         <div>
                             <label for="internal_note" class="mbui-label">Internal note <span class="font-normal text-gray-400">(staff only)</span></label>
-                            <textarea id="internal_note" name="internal_note" rows="2" maxlength="3000" class="mbui-input mt-1 !bg-amber-50/60"></textarea>
+                            <textarea id="internal_note" name="internal_note" rows="2" maxlength="3000" class="mbui-input mt-1 !bg-gray-100/60"></textarea>
                         </div>
                         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="hidden" name="notify" value="0"><input type="checkbox" name="notify" value="1" checked class="rounded border-gray-300 text-indigo-600"> Tell the customer (app + website)</label>
                         <x-mbui.button type="submit" class="w-full">Update stage</x-mbui.button>
@@ -241,8 +241,8 @@
                         @csrf
                         <input type="hidden" name="kind" :value="kind">
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" @click="kind = 'draft'" class="rounded-lg border px-3 py-2 text-sm font-medium" :class="kind === 'draft' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-gray-200 text-gray-700'">Draft</button>
-                            <button type="button" @click="kind = 'final'" class="rounded-lg border px-3 py-2 text-sm font-medium" :class="kind === 'final' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-700'">Final work</button>
+                            <button type="button" @click="kind = 'draft'" class="rounded-lg border px-3 py-2 text-sm font-medium" :class="kind === 'draft' ? 'border-gray-300 bg-gray-100 text-gray-700' : 'border-gray-200 text-gray-700'">Draft</button>
+                            <button type="button" @click="kind = 'final'" class="rounded-lg border px-3 py-2 text-sm font-medium" :class="kind === 'final' ? 'border-gray-300 bg-gray-100 text-gray-700' : 'border-gray-200 text-gray-700'">Final work</button>
                         </div>
                         <label class="flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed border-gray-300 px-3 py-4 text-center text-sm hover:border-indigo-400">
                             <span class="font-medium text-indigo-600" x-text="n ? n + ' file(s) chosen' : 'Choose files'"></span>
@@ -251,7 +251,7 @@
                         </label>
                         <input name="note" maxlength="500" class="mbui-input" placeholder="Short note (e.g. Chapters 1–3)">
                         <label class="flex items-center gap-2 text-xs text-gray-600"><input type="hidden" name="move_stage" value="0"><input type="checkbox" name="move_stage" value="1" checked class="rounded border-gray-300 text-indigo-600"> <span x-text="kind === 'final' ? 'Move to “Delivered”' : 'Move to “Draft ready”'"></span></label>
-                        <x-mbui.button type="submit" class="w-full" ::class="kind === 'final' ? '!bg-emerald-600 hover:!bg-emerald-500' : ''">Upload &amp; tell the customer</x-mbui.button>
+                        <x-mbui.button type="submit" class="w-full" ::class="kind === 'final' ? '!bg-gray-900 hover:!bg-gray-500' : ''">Upload &amp; tell the customer</x-mbui.button>
                     </form>
                 </section>
             @endif
@@ -262,7 +262,7 @@
                 <h2 class="text-sm font-semibold text-gray-900">Delivered files</h2>
                 @forelse ($delivered as $file)
                     <div class="mt-2">
-                        <p class="mb-1 text-[11px] font-semibold uppercase {{ $file->kind === 'final' ? 'text-emerald-700' : 'text-sky-700' }}">{{ $file->kindLabel() }} · {{ $file->user?->name }}</p>
+                        <p class="mb-1 text-[11px] font-semibold uppercase {{ $file->kind === 'final' ? 'text-gray-700' : 'text-gray-700' }}">{{ $file->kindLabel() }} · {{ $file->user?->name }}</p>
                         <x-research-requests.file-link :file="$file" :href="route('admin.research-requests.file', [$rr, $file])" />
                     </div>
                 @empty

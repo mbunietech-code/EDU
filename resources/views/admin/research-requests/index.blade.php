@@ -22,13 +22,13 @@
     {{-- Summary --}}
     @php($cards = [
         ['Active', $summary['active'], ['status' => 'active'], 'text-indigo-600'],
-        ['Need a look', $summary['attention'], ['status' => 'attention'], 'text-sky-600'],
+        ['Need a look', $summary['attention'], ['status' => 'attention'], 'text-gray-700'],
         ['Unassigned', $summary['unassigned'], ['status' => 'active', 'assignee' => 'none'], 'text-gray-700'],
         ['Overdue', $summary['overdue'], ['status' => 'active', 'deadline' => 'overdue'], 'text-red-600'],
-        ['Due in '.\App\Models\ResearchRequest::DUE_SOON_DAYS.' days', $summary['due_soon'], ['status' => 'active', 'deadline' => 'soon'], 'text-amber-600'],
-        ['Quotes waiting', $summary['quotes'], null, 'text-amber-600'],
-        ['Done this month', $summary['completed_month'], ['status' => 'completed'], 'text-emerald-600'],
-        ['Avg. rating', $summary['rating'] ? $summary['rating'].' / 5' : '—', null, 'text-amber-500'],
+        ['Due in '.\App\Models\ResearchRequest::DUE_SOON_DAYS.' days', $summary['due_soon'], ['status' => 'active', 'deadline' => 'soon'], 'text-gray-700'],
+        ['Quotes waiting', $summary['quotes'], null, 'text-gray-700'],
+        ['Done this month', $summary['completed_month'], ['status' => 'completed'], 'text-gray-700'],
+        ['Avg. rating', $summary['rating'] ? $summary['rating'].' / 5' : '—', null, 'text-gray-700'],
     ])
     <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
         @foreach ($cards as [$label, $value, $params, $text])
@@ -111,10 +111,10 @@
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @foreach ($requests as $rr)
-                            <tr @class(['bg-sky-50/40' => in_array($rr->id, $unseenIds, true)])>
+                            <tr @class(['bg-gray-100/40' => in_array($rr->id, $unseenIds, true)])>
                                 <td class="mbui-td max-w-xs">
                                     <a href="{{ route('admin.research-requests.show', $rr) }}" class="font-semibold text-gray-900 hover:text-indigo-600 [overflow-wrap:anywhere]">
-                                        @if (in_array($rr->id, $unseenIds, true))<span class="mr-1 inline-block h-2 w-2 rounded-full bg-sky-500" title="New activity"></span>@endif{{ $rr->title }}
+                                        @if (in_array($rr->id, $unseenIds, true))<span class="mr-1 inline-block h-2 w-2 rounded-full bg-gray-500" title="New activity"></span>@endif{{ $rr->title }}
                                     </a>
                                     <p class="text-xs text-gray-500">{{ $rr->reference }} · {{ $rr->typeLabel() }} · {{ $rr->levelLabel() }}</p>
                                 </td>
@@ -129,7 +129,7 @@
                                 </td>
                                 <td class="mbui-td whitespace-nowrap">
                                     @if ($rr->deadline)
-                                        <span @class(['text-sm', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-amber-600' => $rr->isDueSoon(), 'text-gray-700' => ! $rr->isOverdue() && ! $rr->isDueSoon()])>{{ $rr->deadline->format('d M') }}</span>
+                                        <span @class(['text-sm', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-gray-700' => $rr->isDueSoon(), 'text-gray-700' => ! $rr->isOverdue() && ! $rr->isDueSoon()])>{{ $rr->deadline->format('d M') }}</span>
                                         <p class="text-xs text-gray-500">{{ $rr->deadlineLabel() }}</p>
                                     @else
                                         <span class="text-gray-400">—</span>
@@ -139,7 +139,7 @@
                                 <td class="mbui-td text-sm">{{ $rr->assignee?->name ?? '—' }}</td>
                                 <td class="mbui-td whitespace-nowrap text-sm">
                                     {{ $rr->quoteLabel() ?? ($rr->budgetLabel() ? 'Budget '.$rr->budgetLabel() : '—') }}
-                                    @if ($rr->quote_status)<p class="text-xs {{ ['pending' => 'text-amber-600', 'accepted' => 'text-emerald-600', 'declined' => 'text-red-600'][$rr->quote_status] ?? 'text-gray-500' }}">{{ ucfirst($rr->quote_status) }}</p>@endif
+                                    @if ($rr->quote_status)<p class="text-xs {{ ['pending' => 'text-gray-700', 'accepted' => 'text-gray-700', 'declined' => 'text-red-600'][$rr->quote_status] ?? 'text-gray-500' }}">{{ ucfirst($rr->quote_status) }}</p>@endif
                                 </td>
                             </tr>
                         @endforeach
@@ -202,7 +202,7 @@
                                     @class(['rounded-lg border bg-white p-3 shadow-sm transition hover:shadow-md', 'cursor-grab' => $canManage, 'border-red-300' => $rr->isOverdue(), 'border-gray-200' => ! $rr->isOverdue()])>
                                     <div class="flex items-start justify-between gap-2">
                                         <a href="{{ route('admin.research-requests.show', $rr) }}" class="text-sm font-semibold leading-snug text-gray-900 hover:text-indigo-600 [overflow-wrap:anywhere]">
-                                            @if (in_array($rr->id, $unseenIds, true))<span class="mr-1 inline-block h-2 w-2 rounded-full bg-sky-500" title="New activity"></span>@endif{{ \Illuminate\Support\Str::limit($rr->title, 70) }}
+                                            @if (in_array($rr->id, $unseenIds, true))<span class="mr-1 inline-block h-2 w-2 rounded-full bg-gray-500" title="New activity"></span>@endif{{ \Illuminate\Support\Str::limit($rr->title, 70) }}
                                         </a>
                                         @if (in_array($rr->priority, ['urgent', 'high'], true))
                                             <x-mbui.badge :appearance="$rr->priorityAppearance()" class="shrink-0 !px-1.5 !py-0.5">{{ $rr->priorityLabel() }}</x-mbui.badge>
@@ -215,9 +215,9 @@
                                     </div>
                                     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
                                         @if ($rr->deadline)
-                                            <span @class(['inline-flex items-center gap-1', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-amber-600' => $rr->isDueSoon()])><x-research-requests.icon name="clock" class="h-3.5 w-3.5" /> {{ $rr->deadlineLabel() }}</span>
+                                            <span @class(['inline-flex items-center gap-1', 'font-semibold text-red-600' => $rr->isOverdue(), 'font-semibold text-gray-700' => $rr->isDueSoon()])><x-research-requests.icon name="clock" class="h-3.5 w-3.5" /> {{ $rr->deadlineLabel() }}</span>
                                         @endif
-                                        @if ($rr->quote_status === 'pending')<span class="font-semibold text-amber-600">Quote waiting</span>@endif
+                                        @if ($rr->quote_status === 'pending')<span class="font-semibold text-gray-700">Quote waiting</span>@endif
                                         @if ($rr->revision_count)<span class="inline-flex items-center gap-0.5" title="Revisions"><x-research-requests.icon name="revision" class="h-3 w-3" /> {{ $rr->revision_count }}</span>@endif
                                         <span class="ml-auto inline-flex items-center gap-1">
                                             @if ($rr->assignee)

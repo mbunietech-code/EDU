@@ -53,7 +53,7 @@
                                     @if ($user->status === 'suspended')
                                         <form method="POST" action="{{ route('admin.users.activate', $user) }}">
                                             @csrf
-                                            <button type="submit" class="text-sm font-medium text-emerald-600 hover:text-emerald-800">Activate</button>
+                                            <button type="submit" class="text-sm font-medium text-gray-700 hover:text-gray-900">Activate</button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route('admin.users.suspend', $user) }}">

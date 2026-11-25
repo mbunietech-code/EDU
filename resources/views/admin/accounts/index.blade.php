@@ -9,13 +9,13 @@
     @include('admin.partials.catalog-tabs')
 
     @if ($awaiting->isNotEmpty())
-        <div class="mt-6 mbui-card overflow-hidden border-amber-200">
-            <div class="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3">
-                <svg class="h-5 w-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+        <div class="mt-6 mbui-card overflow-hidden border-gray-200">
+            <div class="flex items-center gap-2 border-b border-gray-200 bg-gray-100 px-4 py-3">
+                <svg class="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <h2 class="text-sm font-semibold text-amber-800">Waiting for login details ({{ $awaiting->count() }})</h2>
-                <p class="hidden text-xs text-amber-700 sm:block">Paid customers who got a new account because the stock was empty. Add the login and they are notified.</p>
+                <h2 class="text-sm font-semibold text-gray-900">Waiting for login details ({{ $awaiting->count() }})</h2>
+                <p class="hidden text-xs text-gray-700 sm:block">Paid customers who got a new account because the stock was empty. Add the login and they are notified.</p>
             </div>
             <ul class="divide-y divide-gray-100">
                 @foreach ($awaiting as $waiting)

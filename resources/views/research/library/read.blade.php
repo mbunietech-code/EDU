@@ -19,7 +19,7 @@
                                     @foreach ($chapter->sections as $section)
                                         <li>
                                             <a href="#section-{{ $section->id }}" class="flex items-start gap-1.5 text-xs text-gray-500 hover:text-indigo-600">
-                                                <span x-show="done.includes({{ $section->id }})" class="text-emerald-500">&check;</span>
+                                                <span x-show="done.includes({{ $section->id }})" class="text-gray-700">&check;</span>
                                                 <span>{{ $section->heading }}</span>
                                             </a>
                                         </li>

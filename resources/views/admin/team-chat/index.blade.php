@@ -11,7 +11,7 @@
     </div>
 
     @unless ($ready)
-        <div class="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div class="mt-6 rounded-lg border border-gray-200 bg-gray-100 p-4 text-sm text-gray-900">
             Private chats need database alter <strong>0016_2026_09_29_private_team_chat.sql</strong>. Apply it from Admin → Database.
         </div>
     @endunless
@@ -25,10 +25,10 @@
             @endphp
             <a href="{{ route('admin.team-chat.groups.show', $chat) }}"
                class="flex items-center gap-3 border-b border-gray-100 p-4 transition last:border-0 hover:bg-gray-50">
-                <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ $chat->isDirect() ? 'bg-indigo-600' : 'bg-emerald-600' }} text-sm font-semibold text-white">
+                <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ $chat->isDirect() ? 'bg-indigo-600' : 'bg-gray-900' }} text-sm font-semibold text-white">
                     {{ strtoupper(substr($title, 0, 1)) }}
                     @if ($other)
-                        <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $other->isOnline() ? 'bg-emerald-500' : 'bg-gray-300' }}"></span>
+                        <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $other->isOnline() ? 'bg-gray-500' : 'bg-gray-300' }}"></span>
                     @endif
                 </span>
                 <div class="min-w-0 flex-1">
@@ -78,7 +78,7 @@
                     <button type="submit" class="flex w-full items-center gap-3 p-4 text-left transition hover:bg-gray-50">
                         <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-white">
                             {{ strtoupper(substr($admin->name, 0, 1)) }}
-                            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $admin->isOnline() ? 'bg-emerald-500' : 'bg-gray-300' }}"></span>
+                            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white {{ $admin->isOnline() ? 'bg-gray-500' : 'bg-gray-300' }}"></span>
                         </span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-gray-900">{{ $admin->name }}</p>

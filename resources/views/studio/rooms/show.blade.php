@@ -92,7 +92,7 @@
                         <ul class="mt-3 flex flex-wrap gap-1.5">
                             @foreach ($present->take(30) as $attendance)
                                 <li class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-700">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    <span class="h-1.5 w-1.5 rounded-full bg-gray-500" aria-hidden="true"></span>
                                     {{ $attendance->user->name ?? 'Member' }}@if ($attendance->role === 'host') <span class="text-gray-400">(host)</span>@endif
                                 </li>
                             @endforeach

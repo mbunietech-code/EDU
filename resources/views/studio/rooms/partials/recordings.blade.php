@@ -86,7 +86,7 @@
                             @if ($canCreateLessons && $recording->isReady() && $recording->path && ! $recording->learning_video_id)
                                 <form method="POST" action="{{ route('studio.rooms.recordings.publish', [$room, $recording]) }}">
                                     @csrf
-                                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                                    <button type="submit" class="rounded-md px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100"
                                         title="Create a draft video lesson from this recording (the file is moved, not copied)">Publish as lesson</button>
                                 </form>
                             @endif

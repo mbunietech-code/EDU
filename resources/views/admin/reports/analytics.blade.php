@@ -1,8 +1,8 @@
 <x-layouts.admin title="Analytics" header="Analytics">
 @php
     $typeShort = ['page_view' => 'Views', 'download' => 'Downloads', 'app_open' => 'App opens'];
-    $typeColor = ['page_view' => 'bg-indigo-500', 'download' => 'bg-emerald-500', 'app_open' => 'bg-amber-500'];
-    $typeSoft = ['page_view' => 'bg-indigo-200', 'download' => 'bg-emerald-200', 'app_open' => 'bg-amber-200'];
+    $typeColor = ['page_view' => 'bg-indigo-500', 'download' => 'bg-gray-500', 'app_open' => 'bg-gray-500'];
+    $typeSoft = ['page_view' => 'bg-indigo-200', 'download' => 'bg-gray-200', 'app_open' => 'bg-gray-200'];
     $fmt = fn ($n) => number_format((int) $n);
     $maxBy = [];
     foreach (array_keys($types) as $t) {
@@ -29,8 +29,8 @@
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-gray-900">{{ $win['label'] }}</h3>
                     @if ($key === 'live')
-                        <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                            <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span> live
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-700">
+                            <span class="h-2 w-2 animate-pulse rounded-full bg-gray-500"></span> live
                         </span>
                     @endif
                 </div>

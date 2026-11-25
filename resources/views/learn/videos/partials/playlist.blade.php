@@ -36,7 +36,7 @@
                                 ])>
                                 <span @class([
                                     'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                                    'bg-emerald-100 text-emerald-700' => $lessonDone,
+                                    'bg-gray-100 text-gray-700' => $lessonDone,
                                     'bg-indigo-600 text-white' => ! $lessonDone && $current,
                                     'bg-gray-100 text-gray-600' => ! $lessonDone && ! $current,
                                 ])>

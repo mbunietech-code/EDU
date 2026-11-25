@@ -84,9 +84,9 @@
                         <legend class="flex items-center gap-2 px-1 text-sm font-semibold text-gray-900">
                             {{ $label }}
                             @if ($row['url'])
-                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">link set</span>
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">link set</span>
                             @elseif ($row['path'])
-                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">file uploaded</span>
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">file uploaded</span>
                             @else
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">not set</span>
                             @endif
@@ -150,7 +150,7 @@
                 </label>
 
                 @if ($adminDebug)
-                    <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                    <p class="mt-3 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900">
                         Error details are currently <strong>ON</strong> for admins.
                     </p>
                 @endif

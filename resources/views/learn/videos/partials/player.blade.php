@@ -161,7 +161,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" @click="toggleCompleted()" :disabled="completing" :aria-pressed="completed.toString()"
                     class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold shadow-sm transition disabled:cursor-wait disabled:opacity-60 sm:flex-none"
-                    :class="completed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/30 hover:bg-emerald-100' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50'">
+                    :class="completed ? 'bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-300/30 hover:bg-gray-100' : 'bg-white text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50'">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -180,7 +180,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <p x-show="notice" x-cloak x-text="notice" role="status" aria-live="polite"
-                class="text-sm font-medium" :class="noticeError ? 'text-red-600' : 'text-emerald-700'"></p>
+                class="text-sm font-medium" :class="noticeError ? 'text-red-600' : 'text-gray-700'"></p>
             <p class="ml-auto hidden text-xs text-gray-400 md:block">
                 Shortcuts: <kbd class="font-sans">Space</kbd>/<kbd class="font-sans">K</kbd> play · <kbd class="font-sans">←</kbd>/<kbd class="font-sans">→</kbd> 5 s · <kbd class="font-sans">F</kbd> fullscreen
             </p>

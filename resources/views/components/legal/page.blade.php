@@ -31,10 +31,10 @@
 
         {{-- Header band --}}
         <section class="relative overflow-hidden bg-[#21327F] text-white print:bg-white print:text-gray-900">
-            <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl print:hidden" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gray-500/20 blur-3xl print:hidden" aria-hidden="true"></div>
             <div class="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl print:hidden" aria-hidden="true"></div>
             <div class="mbui-container relative py-12 sm:py-16">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300 print:text-gray-500">Legal</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 print:text-gray-500">Legal</p>
                 <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ $title }}</h1>
                 @if ($intro)
                     <p class="mt-4 max-w-3xl text-base leading-relaxed text-indigo-100 print:text-gray-600">{{ $intro }}</p>

@@ -57,11 +57,11 @@
                         default => route('public.products.index'),
                     };
                 @endphp
-                <div id="renew-failed" class="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="text-sm text-amber-900">
+                <div id="renew-failed" class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="text-sm text-gray-900">
                         <p class="font-semibold">We couldn't renew this order. Please place a new order for {{ $order->product->name }}.</p>
                         <p class="mt-1">Hatukuweza kurenew oda hii. Tafadhali tengeneza oda mpya ya {{ $order->product->name }}.</p>
-                        <p class="mt-1 text-xs text-amber-700">{{ session('renew_failed') }}</p>
+                        <p class="mt-1 text-xs text-gray-700">{{ session('renew_failed') }}</p>
                     </div>
                     <a href="{{ $newOrderUrl }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Create new order</a>
                 </div>
@@ -72,8 +72,8 @@
                     This order was renewed by <a href="{{ route('user.orders.show', $renewedBy) }}" class="font-semibold underline">{{ $renewedBy->order_number }}</a>; your access continues there.
                 </div>
             @elseif ($pendingRenewal)
-                <div id="renew" class="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-sm text-amber-800">Your renewal <strong>{{ $pendingRenewal->order_number }}</strong> is waiting for payment.</p>
+                <div id="renew" class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-gray-900">Your renewal <strong>{{ $pendingRenewal->order_number }}</strong> is waiting for payment.</p>
                     <a href="{{ route('user.payments.create', $pendingRenewal) }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Pay for renewal</a>
                 </div>
             @elseif ($renewPlans->isNotEmpty())
@@ -108,18 +108,18 @@
                     @if (! $order->isConfirmed())
                         <p class="mt-3 text-sm text-gray-600">Once your payment is approved, your product key for {{ $order->tool->name }} will appear here automatically.</p>
                     @else
-                        <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                            <p class="text-sm font-semibold text-emerald-800">Payment approved</p>
+                        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4">
+                            <p class="text-sm font-semibold text-gray-900">Payment approved</p>
                             <div class="mt-3">
-                                <p class="text-xs font-medium uppercase tracking-wide text-emerald-700">Product key</p>
+                                <p class="text-xs font-medium uppercase tracking-wide text-gray-700">Product key</p>
                                 @if ($order->tool->license_key)
-                                    <p class="mt-1 select-all break-all rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-gray-900">{{ $order->tool->license_key }}</p>
+                                    <p class="mt-1 select-all break-all rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-900">{{ $order->tool->license_key }}</p>
                                 @else
                                     <p class="mt-1 text-sm text-gray-500">The key will be available here once the seller releases it.</p>
                                 @endif
                             </div>
                             @if ($order->tool->primaryDownload)
-                                <a href="{{ route('user.orders.download-tool', $order) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                                <a href="{{ route('user.orders.download-tool', $order) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-500">
                                     Download {{ $order->tool->primaryDownload->file_filename }}
                                 </a>
                             @endif
@@ -134,36 +134,36 @@
                     @if (! $order->isConfirmed())
                         <p class="mt-3 text-sm text-gray-600">Your VPN starts automatically as soon as your payment is confirmed. This page updates with your app download and sign-in steps.</p>
                     @elseif ($order->vpn_activated_at)
-                        <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                            <p class="text-sm font-semibold text-emerald-800">VPN active{{ $order->vpn_expires_at ? ' until '.$order->vpn_expires_at->format('d M Y H:i') : '' }}</p>
+                        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4">
+                            <p class="text-sm font-semibold text-gray-900">VPN active{{ $order->vpn_expires_at ? ' until '.$order->vpn_expires_at->format('d M Y H:i') : '' }}</p>
                             <div class="mt-4 flex flex-wrap items-center gap-5">
-                                <img src="{{ rtrim(config('services.mvpn.url'), '/') }}/download/qr.svg" alt="QR code to download Mbunie VPN" class="h-36 w-36 rounded-lg border border-emerald-200 bg-white p-1">
-                                <div class="space-y-2 text-sm text-emerald-900">
+                                <img src="{{ rtrim(config('services.mvpn.url'), '/') }}/download/qr.svg" alt="QR code to download Mbunie VPN" class="h-36 w-36 rounded-lg border border-gray-200 bg-white p-1">
+                                <div class="space-y-2 text-sm text-gray-900">
                                     <p class="font-medium">Get the app</p>
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="{{ config('services.mvpn.download_android') }}" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                                        <a href="{{ config('services.mvpn.download_android') }}" class="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-500">
                                             <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><path d="M17 26a15 13 0 0 1 30 0z"/><rect x="17" y="28" width="30" height="21" rx="3"/><rect x="10" y="28" width="5" height="16" rx="2.5"/><rect x="49" y="28" width="5" height="16" rx="2.5"/><rect x="23" y="46" width="5" height="11" rx="2.5"/><rect x="36" y="46" width="5" height="11" rx="2.5"/></g></svg>
                                             Android
                                         </a>
-                                        <a href="{{ config('services.mvpn.download_windows') }}" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                                        <a href="{{ config('services.mvpn.download_windows') }}" class="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-500">
                                             <svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M6 12.2 27 9.3v20.3H6zM29.4 9 58 5v24.6H29.4zM6 32h21v20.3L6 49.4zM29.4 32H58v26.6l-28.6-4z"/></svg>
                                             Windows
                                         </a>
                                     </div>
-                                    <p class="text-xs text-emerald-700">Scan the QR on your phone to open the download page, or <a href="{{ rtrim(config('services.mvpn.url'), '/') }}/download" class="font-semibold underline">see all platforms</a>.</p>
+                                    <p class="text-xs text-gray-700">Scan the QR on your phone to open the download page, or <a href="{{ rtrim(config('services.mvpn.url'), '/') }}/download" class="font-semibold underline">see all platforms</a>.</p>
                                 </div>
                             </div>
-                            <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-emerald-900">
+                            <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-900">
                                 <li>Install and open Mbunie VPN.</li>
                                 <li>Sign in with this account's email ({{ auth()->user()->email }}); we send you a one-time code.</li>
                                 <li>Tap <strong>Connect</strong>.</li>
                             </ol>
-                            <p class="mt-3 text-sm text-emerald-900">To renew or buy more time, go to <a href="{{ \App\Models\Product::vpnStoreUrl() }}" class="font-semibold underline">vpn.mbuniehub.com</a>.</p>
+                            <p class="mt-3 text-sm text-gray-900">To renew or buy more time, go to <a href="{{ \App\Models\Product::vpnStoreUrl() }}" class="font-semibold underline">vpn.mbuniehub.com</a>.</p>
                         </div>
                     @else
-                        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                            <p class="text-sm font-semibold text-amber-800">Activating your VPN…</p>
-                            <p class="mt-1 text-sm text-amber-700">Your payment is confirmed. We are switching on your VPN and retry automatically every few minutes; nothing else to do. If this takes more than 30 minutes, contact support with order #{{ $order->order_number }}.</p>
+                        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4">
+                            <p class="text-sm font-semibold text-gray-900">Activating your VPN…</p>
+                            <p class="mt-1 text-sm text-gray-700">Your payment is confirmed. We are switching on your VPN and retry automatically every few minutes; nothing else to do. If this takes more than 30 minutes, contact support with order #{{ $order->order_number }}.</p>
                         </div>
                     @endif
                 </x-mbui.card>
@@ -175,27 +175,27 @@
                     @if (! $order->isConfirmed())
                         <p class="mt-3 text-sm text-gray-600">Once your payment is approved, your product key and the software download will be revealed here. Access opens for {{ config('software.access_minutes') }} minutes.</p>
                     @elseif ($order->softwareAccessActive())
-                        <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                            <p class="text-sm font-semibold text-emerald-800">Access active until {{ $order->software_access_expires_at->format('d M Y H:i') }}</p>
+                        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4">
+                            <p class="text-sm font-semibold text-gray-900">Access active until {{ $order->software_access_expires_at->format('d M Y H:i') }}</p>
                             <div class="mt-3">
-                                <p class="text-xs font-medium uppercase tracking-wide text-emerald-700">Product key</p>
+                                <p class="text-xs font-medium uppercase tracking-wide text-gray-700">Product key</p>
                                 @if ($order->product->software_key)
-                                    <p class="mt-1 select-all break-all rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-gray-900">{{ $order->product->software_key }}</p>
+                                    <p class="mt-1 select-all break-all rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-900">{{ $order->product->software_key }}</p>
                                 @else
                                     <p class="mt-1 text-sm text-gray-500">The key will be available here once the seller releases it.</p>
                                 @endif
                             </div>
                             @if ($order->product->software_file)
-                                <a href="{{ route('user.orders.download-software', $order) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                                <a href="{{ route('user.orders.download-software', $order) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-500">
                                     Download {{ $order->product->software_filename ?? 'software' }}
                                 </a>
                             @endif
-                            <p class="mt-3 text-xs text-emerald-700">Download now. Access closes automatically {{ $order->software_access_expires_at->diffForHumans() }}.</p>
+                            <p class="mt-3 text-xs text-gray-700">Download now. Access closes automatically {{ $order->software_access_expires_at->diffForHumans() }}.</p>
                         </div>
                     @elseif ($order->softwareAccessLocked())
-                        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                            <p class="text-sm font-semibold text-amber-800">Access expired</p>
-                            <p class="mt-1 text-sm text-amber-700">The {{ config('software.access_minutes') }}-minute access window has closed. Contact support to re-open your download.</p>
+                        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-100 p-4">
+                            <p class="text-sm font-semibold text-gray-900">Access expired</p>
+                            <p class="mt-1 text-sm text-gray-700">The {{ config('software.access_minutes') }}-minute access window has closed. Contact support to re-open your download.</p>
                         </div>
                     @endif
                 </x-mbui.card>

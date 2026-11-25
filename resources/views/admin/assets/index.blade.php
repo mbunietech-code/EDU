@@ -16,9 +16,9 @@
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">All assets</p>
             <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($counts['all']) }}</p>
         </div>
-        <a href="{{ route('admin.assets.index', ['status' => 'soon']) }}" class="mbui-card block p-4 hover:ring-2 hover:ring-amber-200">
-            <p class="text-xs font-medium uppercase tracking-wide text-amber-700">Ending in {{ \App\Models\CompanyAsset::SOON_DAYS }} days</p>
-            <p class="mt-1 text-2xl font-semibold text-amber-700">{{ number_format($counts['soon']) }}</p>
+        <a href="{{ route('admin.assets.index', ['status' => 'soon']) }}" class="mbui-card block p-4 hover:ring-2 hover:ring-gray-200">
+            <p class="text-xs font-medium uppercase tracking-wide text-gray-700">Ending in {{ \App\Models\CompanyAsset::SOON_DAYS }} days</p>
+            <p class="mt-1 text-2xl font-semibold text-gray-700">{{ number_format($counts['soon']) }}</p>
         </a>
         <a href="{{ route('admin.assets.index', ['status' => 'expired']) }}" class="mbui-card block p-4 hover:ring-2 hover:ring-red-200">
             <p class="text-xs font-medium uppercase tracking-wide text-red-700">Ended</p>
@@ -68,7 +68,7 @@
                         default => 'Never ends',
                     };
                 @endphp
-                <li class="mbui-card p-4 {{ $state === 'expired' ? 'ring-1 ring-red-200' : ($state === 'soon' ? 'ring-1 ring-amber-200' : '') }}">
+                <li class="mbui-card p-4 {{ $state === 'expired' ? 'ring-1 ring-red-200' : ($state === 'soon' ? 'ring-1 ring-gray-200' : '') }}">
                     <div class="flex flex-col gap-3 lg:flex-row lg:items-start">
                         {{-- What --}}
                         <div class="min-w-0 flex-1">
@@ -97,7 +97,7 @@
                             </div>
                             <div>
                                 <dt class="text-xs text-gray-500">Ends</dt>
-                                <dd class="font-medium {{ $state === 'expired' ? 'text-red-700' : ($state === 'soon' ? 'text-amber-700' : 'text-gray-900') }}">{{ $asset->expires_at?->format('d M Y') ?? '-' }}</dd>
+                                <dd class="font-medium {{ $state === 'expired' ? 'text-red-700' : ($state === 'soon' ? 'text-gray-700' : 'text-gray-900') }}">{{ $asset->expires_at?->format('d M Y') ?? '-' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs text-gray-500">Cost</dt>
@@ -126,7 +126,7 @@
                                 <form method="POST" action="{{ route('admin.assets.renew', $asset) }}"
                                     onsubmit="return confirm(@js('Mark '.$asset->name.' as renewed today? Its end date moves on by one '.strtolower($asset->cycleLabel()).' period.'))">
                                     @csrf
-                                    <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-500">Renewed</button>
+                                    <button type="submit" class="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-500">Renewed</button>
                                 </form>
                             @endif
                             <a href="{{ route('admin.assets.edit', $asset) }}" class="rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50">Edit</a>

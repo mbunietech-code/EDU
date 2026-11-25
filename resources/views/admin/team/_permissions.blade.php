@@ -29,7 +29,7 @@
         @endforeach
     </div>
 
-    <p x-show="role === 'super_admin'" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+    <p x-show="role === 'super_admin'" class="rounded-lg bg-gray-100 p-3 text-sm text-gray-900">
         Super admins have full access to everything, including this Team page and the Database page.
     </p>
 </div>

@@ -47,7 +47,7 @@
                             <div class="min-w-0">
                                 <a href="{{ route('learn.instructors.show', $instructor) }}" class="block truncate font-medium text-gray-900 hover:text-indigo-600">{{ $instructor->name }}</a>
                                 <p class="truncate text-xs text-gray-500">{{ $instructor->email }}
-                                    @if (! $instructor->isActive()) · <span class="text-amber-700">{{ ucfirst($instructor->status) }}</span>@endif
+                                    @if (! $instructor->isActive()) · <span class="text-gray-700">{{ ucfirst($instructor->status) }}</span>@endif
                                 </p>
                             </div>
                         </div>

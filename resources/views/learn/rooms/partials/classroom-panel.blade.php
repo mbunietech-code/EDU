@@ -50,12 +50,12 @@
                     <span x-show="unread.qa > 0" x-cloak class="absolute -right-1 -top-1 min-w-[1.1rem] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[1.1rem] text-white" x-text="unread.qa > 99 ? '99+' : unread.qa" aria-hidden="true"></span>
                 @elseif ($key === 'polls')
                     <span x-show="unread.polls > 0" x-cloak class="absolute -right-1 -top-1 min-w-[1.1rem] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[1.1rem] text-white" x-text="unread.polls" aria-hidden="true"></span>
-                    <span x-show="!unread.polls && openPoll" x-cloak class="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                    <span x-show="!unread.polls && openPoll" x-cloak class="absolute right-1 top-1 h-2 w-2 rounded-full bg-gray-500" aria-hidden="true"></span>
                 @elseif ($key === 'rooms')
-                    <span x-show="breakouts.open" x-cloak class="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                    <span x-show="breakouts.open" x-cloak class="absolute right-1 top-1 h-2 w-2 rounded-full bg-gray-500" aria-hidden="true"></span>
                 @elseif ($key === 'people')
-                    <span x-show="waitingGuests.length > 0" x-cloak class="absolute -right-1 -top-1 rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-4 text-gray-950" x-text="'🚪' + waitingGuests.length" aria-hidden="true"></span>
-                    <span x-show="!waitingGuests.length && counts.hands > 0" x-cloak class="absolute -right-1 -top-1 rounded-full bg-amber-400 px-1 text-[10px] font-semibold leading-4 text-gray-950" x-text="'✋' + counts.hands" aria-hidden="true"></span>
+                    <span x-show="waitingGuests.length > 0" x-cloak class="absolute -right-1 -top-1 rounded-full bg-gray-500 px-1 text-[10px] font-semibold leading-4 text-gray-950" x-text="'🚪' + waitingGuests.length" aria-hidden="true"></span>
+                    <span x-show="!waitingGuests.length && counts.hands > 0" x-cloak class="absolute -right-1 -top-1 rounded-full bg-gray-500 px-1 text-[10px] font-semibold leading-4 text-gray-950" x-text="'✋' + counts.hands" aria-hidden="true"></span>
                 @endif
 
                 {{-- Name on hover (mouse) or keyboard focus --}}
@@ -84,16 +84,16 @@
     {{-- Chat --}}
     <section id="panel-chat" role="tabpanel" aria-labelledby="panel-tab-chat" x-show="tab === 'chat'" class="flex min-h-0 flex-1 flex-col">
         <template x-if="announcements.length">
-            <div class="max-h-40 shrink-0 overflow-y-auto border-b border-gray-800 bg-amber-500/10 px-3 py-2" aria-label="Pinned announcements">
-                <p class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-amber-300">
+            <div class="max-h-40 shrink-0 overflow-y-auto border-b border-gray-800 bg-gray-500/10 px-3 py-2" aria-label="Pinned announcements">
+                <p class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
                     @include('learn.rooms.partials.icon', ['name' => 'megaphone', 'class' => 'h-4 w-4'])
                     Announcements
                 </p>
                 <ul class="mt-1 space-y-1.5" role="list">
                     <template x-for="a in announcements" :key="'a' + a.id">
-                        <li class="text-sm text-amber-100">
-                            <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">@include('learn.rooms.partials.classroom-linked-text', ['text' => 'a.body', 'linkClass' => 'font-medium text-amber-50 underline underline-offset-2 hover:text-white'])</p>
-                            <p class="text-[11px] text-amber-300/80"><span x-text="a.user.name"></span> · <span x-text="formatTime(a.created_at)"></span></p>
+                        <li class="text-sm text-gray-500">
+                            <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">@include('learn.rooms.partials.classroom-linked-text', ['text' => 'a.body', 'linkClass' => 'font-medium text-gray-500 underline underline-offset-2 hover:text-white'])</p>
+                            <p class="text-[11px] text-gray-500/80"><span x-text="a.user.name"></span> · <span x-text="formatTime(a.created_at)"></span></p>
                         </li>
                     </template>
                 </ul>
@@ -141,7 +141,7 @@
                     <div class="mb-1 flex shrink-0 items-center" :class="isMine(m) ? 'flex-row-reverse' : ''">
                         <button type="button" x-show="!m.is_deleted && m.body" @click="copyMessage(m)"
                             class="rounded p-1 opacity-100 hover:bg-gray-800 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
-                            :class="copiedId === m.id ? 'text-emerald-400 lg:opacity-100' : 'text-gray-500 hover:text-gray-200'"
+                            :class="copiedId === m.id ? 'text-gray-500 lg:opacity-100' : 'text-gray-500 hover:text-gray-200'"
                             :aria-label="copiedId === m.id ? 'Message copied' : 'Copy message'" :title="copiedId === m.id ? 'Copied' : 'Copy'">
                             <span x-show="copiedId !== m.id">@include('learn.rooms.partials.icon', ['name' => 'copy', 'class' => 'h-4 w-4'])</span>
                             <span x-show="copiedId === m.id" x-cloak>@include('learn.rooms.partials.icon', ['name' => 'check', 'class' => 'h-4 w-4'])</span>
@@ -165,7 +165,7 @@
                             @keydown="onComposerKey($event, 'chat')"
                             :placeholder="announceMode ? 'Write an announcement for everyone…' : 'Write a message…'"
                             class="block min-h-[2.5rem] w-full resize-none rounded-lg border-0 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-inset ring-gray-700 focus:ring-2 focus:ring-indigo-500"
-                            :class="announceMode && 'ring-amber-500'"></textarea>
+                            :class="announceMode && 'ring-gray-300'"></textarea>
                         <button type="submit" :disabled="sending.chat || !drafts.chat.trim()"
                             class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50"
                             :aria-label="announceMode ? 'Post announcement' : 'Send message'">
@@ -174,7 +174,7 @@
                     </div>
                     <template x-if="isManager && urls.studio">
                         <label class="mt-2 inline-flex items-center gap-2 text-xs text-gray-300">
-                            <input type="checkbox" x-model="announceMode" class="rounded border-gray-600 bg-gray-800 text-amber-500 focus:ring-amber-500">
+                            <input type="checkbox" x-model="announceMode" class="rounded border-gray-600 bg-gray-800 text-gray-700 focus:ring-gray-300">
                             Post as an announcement (pinned and notified)
                         </label>
                     </template>
@@ -232,19 +232,19 @@
                     <p class="flex flex-wrap items-baseline gap-x-1.5 text-xs">
                         <span class="font-semibold text-gray-100" x-text="q.user.name"></span>
                         <span class="text-gray-500" x-text="formatTime(q.created_at)"></span>
-                        <span x-show="q.is_answered" class="rounded bg-emerald-600/20 px-1.5 text-[10px] font-semibold uppercase text-emerald-300">Answered</span>
+                        <span x-show="q.is_answered" class="rounded bg-gray-900/20 px-1.5 text-[10px] font-semibold uppercase text-gray-500">Answered</span>
                     </p>
                     <p x-show="!q.is_deleted" class="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm text-gray-100">@include('learn.rooms.partials.classroom-linked-text', ['text' => 'q.body', 'linkClass' => 'text-indigo-300 underline underline-offset-2 hover:text-indigo-200'])</p>
                     <p x-show="q.is_deleted" class="mt-1 text-sm italic text-gray-500">Question removed</p>
                     <div class="mt-2 flex flex-wrap gap-2" x-show="!q.is_deleted || q.can_answer || q.can_delete">
                         <button type="button" x-show="q.can_answer" @click="answer(q)" :disabled="busy.message === q.id"
-                            class="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60">
+                            class="inline-flex items-center gap-1 rounded-md bg-gray-900 px-2 py-1 text-xs font-semibold text-white hover:bg-gray-500 disabled:opacity-60">
                             @include('learn.rooms.partials.icon', ['name' => 'check-circle', 'class' => 'h-4 w-4'])
                             Mark answered
                         </button>
                         <button type="button" x-show="!q.is_deleted && q.body" @click="copyMessage(q)"
                             class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ring-gray-700"
-                            :class="copiedId === q.id ? 'text-emerald-400' : 'text-gray-300 hover:text-white'"
+                            :class="copiedId === q.id ? 'text-gray-500' : 'text-gray-300 hover:text-white'"
                             :aria-label="copiedId === q.id ? 'Question copied' : 'Copy question'">
                             <span x-show="copiedId !== q.id">@include('learn.rooms.partials.icon', ['name' => 'copy', 'class' => 'h-4 w-4'])</span>
                             <span x-show="copiedId === q.id" x-cloak>@include('learn.rooms.partials.icon', ['name' => 'check', 'class' => 'h-4 w-4'])</span>
@@ -298,7 +298,7 @@
                     <div class="flex items-center gap-1.5">
                         <button type="button" @click="pollDraft.correct = pollDraft.correct === i ? null : i"
                             class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md ring-1 transition"
-                            :class="pollDraft.correct === i ? 'bg-emerald-600 text-white ring-emerald-500' : 'text-gray-500 ring-gray-700 hover:text-gray-200'"
+                            :class="pollDraft.correct === i ? 'bg-gray-900 text-white ring-gray-300' : 'text-gray-500 ring-gray-700 hover:text-gray-200'"
                             :aria-pressed="(pollDraft.correct === i).toString()"
                             :aria-label="'Mark option ' + (i + 1) + ' as the right answer'"
                             :title="pollDraft.correct === i ? 'Right answer (quiz)' : 'Mark as the right answer to make this a quiz'">
@@ -336,7 +336,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <p class="text-sm font-medium text-gray-100" x-text="poll.question"></p>
                         <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase"
-                            :class="poll.is_open ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gray-700 text-gray-400'"
+                            :class="poll.is_open ? 'bg-gray-500/20 text-gray-500' : 'bg-gray-700 text-gray-400'"
                             x-text="(poll.is_quiz ? 'Quiz' : 'Poll') + (poll.is_open ? ' · open' : ' · closed')"></span>
                     </div>
 
@@ -345,15 +345,15 @@
                             <button type="button" @click="vote(poll, i)"
                                 :disabled="isManager || !poll.is_open || poll.my_vote !== null || pollBusy !== null"
                                 class="relative block w-full overflow-hidden rounded-md px-2.5 py-2 text-left text-sm ring-1 transition enabled:hover:ring-indigo-400"
-                                :class="poll.my_vote === i ? 'ring-indigo-500' : (poll.correct_option === i ? 'ring-emerald-500' : 'ring-gray-700')"
+                                :class="poll.my_vote === i ? 'ring-indigo-500' : (poll.correct_option === i ? 'ring-gray-300' : 'ring-gray-700')"
                                 :aria-pressed="(poll.my_vote === i).toString()">
                                 {{-- Result bar (managers, or everyone once closed) --}}
                                 <span x-show="poll.results" class="absolute inset-y-0 left-0 transition-all"
-                                    :class="poll.correct_option === i ? 'bg-emerald-600/30' : 'bg-indigo-600/25'"
+                                    :class="poll.correct_option === i ? 'bg-gray-900/30' : 'bg-indigo-600/25'"
                                     :style="'width:' + pollPercent(poll, i) + '%'"></span>
                                 <span class="relative flex items-center justify-between gap-2">
                                     <span class="flex min-w-0 items-center gap-1.5 text-gray-100">
-                                        <span x-show="poll.correct_option === i" class="shrink-0 text-emerald-400" aria-label="Right answer">✓</span>
+                                        <span x-show="poll.correct_option === i" class="shrink-0 text-gray-500" aria-label="Right answer">✓</span>
                                         <span class="truncate" x-text="opt"></span>
                                         <span x-show="poll.my_vote === i" class="shrink-0 text-[11px] text-indigo-300">(your answer)</span>
                                     </span>
@@ -371,7 +371,7 @@
                                 <span x-text="poll.my_vote !== null ? ' · Thanks! Results show when the host closes the poll.' : ' · Tap your answer'"></span>
                             </template>
                             <template x-if="!isManager && !poll.is_open && poll.is_quiz && poll.my_vote !== null">
-                                <span :class="poll.my_vote === poll.correct_option ? 'text-emerald-400' : 'text-amber-300'"
+                                <span :class="poll.my_vote === poll.correct_option ? 'text-gray-500' : 'text-gray-500'"
                                     x-text="poll.my_vote === poll.correct_option ? ' · You got it right 🎉' : ' · Not quite this time'"></span>
                             </template>
                         </span>
@@ -457,17 +457,17 @@
             <template x-if="isManager && room.status === 'live'">
                 <div class="flex items-center gap-1">
                     <button type="button" x-show="counts.hands > 0" @click="lowerAllHands()" :disabled="busy.mod"
-                        class="rounded-md px-2 py-1 font-medium text-amber-300 hover:bg-gray-800 hover:text-amber-200 disabled:opacity-50">Lower hands</button>
+                        class="rounded-md px-2 py-1 font-medium text-gray-500 hover:bg-gray-800 hover:text-gray-500 disabled:opacity-50">Lower hands</button>
                 </div>
             </template>
         </div>
         {{-- Waiting room (host): guests at the door --}}
         <template x-if="isManager && waitingGuests.length">
-            <div class="shrink-0 border-b border-gray-800 bg-amber-500/10 px-3 py-2">
+            <div class="shrink-0 border-b border-gray-800 bg-gray-500/10 px-3 py-2">
                 <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-semibold text-amber-200">🚪 Waiting to join (<span x-text="waitingGuests.length"></span>)</p>
+                    <p class="text-xs font-semibold text-gray-500">🚪 Waiting to join (<span x-text="waitingGuests.length"></span>)</p>
                     <button type="button" x-show="waitingGuests.length > 1" @click="admitAllGuests()" :disabled="guestBusy !== null"
-                        class="rounded-md px-2 py-0.5 text-xs font-medium text-emerald-300 hover:bg-gray-800 disabled:opacity-50">Admit all</button>
+                        class="rounded-md px-2 py-0.5 text-xs font-medium text-gray-500 hover:bg-gray-800 disabled:opacity-50">Admit all</button>
                 </div>
                 <ul class="mt-1 space-y-1" role="list">
                     <template x-for="g in waitingGuests" :key="g.user_id">
@@ -475,7 +475,7 @@
                             <span class="min-w-0 truncate text-sm text-gray-100"><span x-text="g.name"></span> <span class="text-xs text-gray-500">(guest)</span></span>
                             <span class="flex shrink-0 gap-1">
                                 <button type="button" @click="admitGuest(g)" :disabled="guestBusy !== null"
-                                    class="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">Admit</button>
+                                    class="rounded-md bg-gray-900 px-2 py-0.5 text-xs font-semibold text-white hover:bg-gray-500 disabled:opacity-50">Admit</button>
                                 <button type="button" @click="denyGuest(g)" :disabled="guestBusy !== null"
                                     class="rounded-md bg-gray-700 px-2 py-0.5 text-xs text-gray-200 hover:bg-gray-600 disabled:opacity-50">Deny</button>
                             </span>
@@ -493,7 +493,7 @@
                     <div class="flex items-center gap-3">
                         <div class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-700 text-sm font-semibold text-gray-200" aria-hidden="true">
                             <span x-text="(p.name || '?').trim().charAt(0).toUpperCase()"></span>
-                            <span x-show="tileState(p.identity) && tileState(p.identity).speaking" class="absolute inset-0 rounded-full ring-2 ring-emerald-400"></span>
+                            <span x-show="tileState(p.identity) && tileState(p.identity).speaking" class="absolute inset-0 rounded-full ring-2 ring-gray-300"></span>
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium text-gray-100">
@@ -501,12 +501,12 @@
                                 <span x-show="p.is_me" class="font-normal text-gray-400">(you)</span>
                                 <span x-show="p.is_guest" class="ml-1 rounded bg-gray-700 px-1 text-[10px] font-medium text-gray-300">Guest</span>
                             </p>
-                            <p class="text-xs" :class="p.hand_raised_at ? 'text-amber-300' : (p.role === 'host' ? 'text-indigo-300' : 'text-gray-500')"
+                            <p class="text-xs" :class="p.hand_raised_at ? 'text-gray-500' : (p.role === 'host' ? 'text-indigo-300' : 'text-gray-500')"
                                 x-text="p.hand_raised_at ? '✋ Hand raised' + (counts.hands > 1 ? ' · #' + handPosition(p.identity) : '')
                                     : (p.role === 'host' ? 'Host' : (tileState(p.identity) ? 'In the video call' : 'Watching the class page'))"></p>
                         </div>
                         <button type="button" x-show="isManager && p.hand_raised_at && !p.is_me" @click="lowerHand(p)" :disabled="busy.mod"
-                            class="shrink-0 rounded-md bg-amber-500/15 px-2 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/25 disabled:opacity-50"
+                            class="shrink-0 rounded-md bg-gray-500/15 px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-500/25 disabled:opacity-50"
                             :aria-label="'Lower ' + p.name + '’s hand'">Lower</button>
                         {{-- Live state from the SFU. Hosts tap a mic / camera that is on to turn it off, or one that is off to ask the person to turn it on. --}}
                         <div class="flex shrink-0 items-center gap-0.5 text-gray-400">
@@ -519,7 +519,7 @@
                                 @click="tileState(p.identity) && tileState(p.identity).cam ? muteParticipant(p, 'video') : askToTurnOn(p, 'video')"
                                 :disabled="busy.mod || !tileState(p.identity) || !inCall"
                                 class="rounded p-1 disabled:cursor-default"
-                                :class="tileState(p.identity) && tileState(p.identity).cam ? 'text-gray-100 enabled:hover:bg-red-500/20 enabled:hover:text-red-300' : 'text-gray-600 enabled:hover:bg-emerald-500/20 enabled:hover:text-emerald-300'"
+                                :class="tileState(p.identity) && tileState(p.identity).cam ? 'text-gray-100 enabled:hover:bg-red-500/20 enabled:hover:text-red-300' : 'text-gray-600 enabled:hover:bg-gray-500/20 enabled:hover:text-gray-500'"
                                 :title="tileState(p.identity) && tileState(p.identity).cam ? 'Turn off ' + p.name + '’s camera' : (tileState(p.identity) && inCall ? 'Ask ' + p.name + ' to turn on their camera' : 'Camera off')"
                                 :aria-label="tileState(p.identity) && tileState(p.identity).cam ? 'Turn off ' + p.name + '’s camera' : (tileState(p.identity) && inCall ? 'Ask ' + p.name + ' to turn on their camera' : p.name + '’s camera is off')">
                                 <span x-show="tileState(p.identity) && tileState(p.identity).cam">@include('learn.rooms.partials.icon', ['name' => 'camera', 'class' => 'h-4 w-4'])</span>
@@ -537,7 +537,7 @@
                                 @click="tileState(p.identity) && tileState(p.identity).mic ? muteParticipant(p, 'audio') : askToTurnOn(p, 'audio')"
                                 :disabled="busy.mod || !tileState(p.identity) || !inCall"
                                 class="rounded p-1 disabled:cursor-default"
-                                :class="tileState(p.identity) && tileState(p.identity).mic ? 'text-gray-100 enabled:hover:bg-red-500/20 enabled:hover:text-red-300' : 'text-red-400 enabled:hover:bg-emerald-500/20 enabled:hover:text-emerald-300'"
+                                :class="tileState(p.identity) && tileState(p.identity).mic ? 'text-gray-100 enabled:hover:bg-red-500/20 enabled:hover:text-red-300' : 'text-red-400 enabled:hover:bg-gray-500/20 enabled:hover:text-gray-500'"
                                 :title="tileState(p.identity) && tileState(p.identity).mic ? 'Mute ' + p.name : (tileState(p.identity) && inCall ? 'Ask ' + p.name + ' to unmute' : 'Microphone off')"
                                 :aria-label="tileState(p.identity) && tileState(p.identity).mic ? 'Mute ' + p.name : (tileState(p.identity) && inCall ? 'Ask ' + p.name + ' to unmute' : p.name + '’s microphone is off')">
                                 <span x-show="tileState(p.identity) && tileState(p.identity).mic">@include('learn.rooms.partials.icon', ['name' => 'mic', 'class' => 'h-4 w-4'])</span>
@@ -577,7 +577,7 @@
                                                 @click="setParticipantRight(p, '{{ $key }}', !p.permissions.{{ $key }})"
                                                 :aria-label="'{{ $label }} for ' + p.name"
                                                 class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition disabled:opacity-50"
-                                                :class="p.permissions.{{ $key }} ? 'bg-emerald-500' : 'bg-gray-600'">
+                                                :class="p.permissions.{{ $key }} ? 'bg-gray-500' : 'bg-gray-600'">
                                                 <span class="inline-block h-4 w-4 rounded-full bg-white shadow transition" :class="p.permissions.{{ $key }} ? 'translate-x-4' : 'translate-x-0.5'"></span>
                                             </button>
                                         </div>

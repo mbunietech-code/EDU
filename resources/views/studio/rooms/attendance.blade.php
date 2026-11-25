@@ -99,7 +99,7 @@
                                 <td class="mbui-td whitespace-nowrap text-sm text-gray-700">{{ $fmt($a->first_joined_at) }}</td>
                                 <td class="mbui-td whitespace-nowrap text-sm text-gray-700">
                                     @if ($a->isPresent())
-                                        <span class="inline-flex items-center gap-1 text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>In the call</span>
+                                        <span class="inline-flex items-center gap-1 text-gray-700"><span class="h-1.5 w-1.5 rounded-full bg-gray-500" aria-hidden="true"></span>In the call</span>
                                     @elseif ($a->left_at)
                                         Left {{ $fmt($a->left_at) }}
                                     @else

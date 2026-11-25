@@ -110,13 +110,13 @@
                 <ul class="mt-4 space-y-2 text-sm text-gray-700">
                     @foreach ([...$provider['issues'], ...$provider['warnings']] as $issue)
                         <li class="flex gap-2">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-gray-700" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
                             <span>{{ $issue }}</span>
                         </li>
                     @endforeach
                 </ul>
             @else
-                <p class="mt-4 text-sm text-emerald-700">No configuration issues found.</p>
+                <p class="mt-4 text-sm text-gray-700">No configuration issues found.</p>
             @endif
             @can('rooms.view')
                 <a href="{{ route('admin.learning.live.index') }}" class="mbui-anchor mt-4 inline-block text-sm">Live sessions &amp; server check &rarr;</a>
