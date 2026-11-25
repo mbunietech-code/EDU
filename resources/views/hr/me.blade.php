@@ -20,7 +20,7 @@
                     @elseif (! $today->check_out)
                         <x-hr.btn class="w-full" variant="secondary" name="action" value="out" icon="clock">Check out</x-hr.btn>
                     @else
-                        <p class="text-center text-sm text-emerald-700">Day complete <x-hr.badge :status="$today->status" /></p>
+                        <p class="text-center text-sm text-gray-700">Day complete <x-hr.badge :status="$today->status" /></p>
                     @endif
                 </form>
                 <p class="mt-2 text-xs text-gray-400">No location is recorded.</p>

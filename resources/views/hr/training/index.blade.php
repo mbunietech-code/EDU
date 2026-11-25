@@ -6,7 +6,7 @@
         @endif
     </x-hr.page-head>
     @php $expiring = $certs->filter(fn ($c) => $c->expires_on && $c->expires_on->between(today(), today()->addDays(60))); @endphp
-    @if ($expiring->isNotEmpty())<div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $expiring->count() }} certificate(s) expiring within 60 days. Assign renewal training.</div>@endif
+    @if ($expiring->isNotEmpty())<div class="mb-4 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">{{ $expiring->count() }} certificate(s) expiring within 60 days. Assign renewal training.</div>@endif
     <x-hr.tabs :active="$tab" :tabs="['programs' => 'Programs & courses', 'enrollments' => 'Enrolments', 'skills' => 'Skills matrix', 'certificates' => 'Certificates']" />
     @if ($tab === 'programs')
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

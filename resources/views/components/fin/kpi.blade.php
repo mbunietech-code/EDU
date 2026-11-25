@@ -2,9 +2,9 @@
 @php
     $tones = [
         'default' => 'text-gray-900',
-        'good' => 'text-emerald-700',
+        'good' => 'text-gray-700',
         'bad' => 'text-red-700',
-        'warn' => 'text-amber-700',
+        'warn' => 'text-gray-700',
     ];
     $tag = $href ? 'a' : 'div';
 @endphp

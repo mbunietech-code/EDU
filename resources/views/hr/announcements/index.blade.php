@@ -32,7 +32,7 @@
                         @elseif (! $mine)
                             <form method="POST" action="{{ route('hr.announcements.read', $a) }}">@csrf<x-hr.btn size="sm" variant="secondary">Mark as read</x-hr.btn></form>
                         @else
-                            <span class="text-xs text-emerald-700">{{ $mine->acknowledged_at ? 'Acknowledged '.$mine->acknowledged_at->format('d M Y') : 'Read '.$mine->read_at?->format('d M Y') }}</span>
+                            <span class="text-xs text-gray-700">{{ $mine->acknowledged_at ? 'Acknowledged '.$mine->acknowledged_at->format('d M Y') : 'Read '.$mine->read_at?->format('d M Y') }}</span>
                         @endif
                     </div>
                 @endif

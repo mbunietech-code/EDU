@@ -136,7 +136,7 @@
                         'Closed periods reject postings; reopening is logged as an exception.',
                         'Bank account numbers are encrypted at rest and masked on screen.',
                     ] as $rule)
-                        <li class="flex gap-2"><x-fin.icon name="tick" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{{ $rule }}</li>
+                        <li class="flex gap-2"><x-fin.icon name="tick" class="mt-0.5 h-4 w-4 shrink-0 text-gray-700" />{{ $rule }}</li>
                     @endforeach
                 </ul>
             </x-fin.card>
@@ -146,7 +146,7 @@
                         <thead><tr><th>Permission</th>@foreach (config('finance.roles') as $r)<th class="text-center">{{ $r['label'] }}</th>@endforeach</tr></thead>
                         <tbody>
                         @foreach (config('finance.permissions') as $key => $label)
-                            <tr><td class="whitespace-normal text-xs">{{ $label }}</td>@foreach (config('finance.roles') as $r)<td class="text-center">@if (in_array($key, $r['permissions']))<x-fin.icon name="tick" class="mx-auto h-4 w-4 text-emerald-600" />@else<span class="text-gray-300">—</span>@endif</td>@endforeach</tr>
+                            <tr><td class="whitespace-normal text-xs">{{ $label }}</td>@foreach (config('finance.roles') as $r)<td class="text-center">@if (in_array($key, $r['permissions']))<x-fin.icon name="tick" class="mx-auto h-4 w-4 text-gray-700" />@else<span class="text-gray-300">—</span>@endif</td>@endforeach</tr>
                         @endforeach
                         </tbody>
                     </table>

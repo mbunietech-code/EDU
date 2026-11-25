@@ -65,7 +65,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3"><x-dm.field label="Interested in" name="interest" placeholder="Course or product" /><x-dm.field label="Expected value (TZS)" name="value" type="number" min="0" /><x-dm.field label="Owner" name="assigned_to" :options="$team" blank="Me" /></div>
             <x-dm.field label="Next follow-up" name="next_follow_up_on" type="date" />
             <x-dm.field label="Notes" name="notes" type="textarea" />
-            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <div class="rounded-lg border border-gray-200 bg-gray-100 p-3">
                 <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" value="1" required class="mt-0.5 rounded border-gray-300 text-indigo-600"><span>The person agreed to be contacted by MbunieHub about this inquiry.</span></label>
                 <input name="consent_source" placeholder="How consent was given (e.g. WhatsApp message 24 Nov)" class="mt-2 block w-full rounded-lg border-gray-300 text-xs" aria-label="Consent source">
             </div>

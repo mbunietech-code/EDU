@@ -14,7 +14,7 @@
             @forelse ($goals as $g)
                 <div class="flex flex-col gap-2 border-b border-gray-100 px-5 py-4 last:border-0 sm:flex-row sm:items-center">
                     <div class="min-w-0 flex-1"><p class="text-sm font-medium">{{ $g->title }}</p><p class="text-xs text-gray-500">{{ $g->staff?->fullName() }} · {{ $g->kpi }} · weight {{ $g->weight }}% · due {{ hr_date($g->due_on) }}</p>
-                        <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $g->status === 'off_track' ? 'bg-red-500' : ($g->status === 'at_risk' ? 'bg-amber-500' : 'bg-indigo-500') }}" style="width: {{ $g->progress }}%"></div></div></div>
+                        <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $g->status === 'off_track' ? 'bg-red-500' : ($g->status === 'at_risk' ? 'bg-gray-500' : 'bg-indigo-500') }}" style="width: {{ $g->progress }}%"></div></div></div>
                     <form method="POST" action="{{ route('hr.performance.goals.update', $g) }}" class="flex items-center gap-2">@csrf
                         <input type="number" name="progress" min="0" max="100" value="{{ $g->progress }}" class="w-20 rounded-lg border-gray-300 text-xs" aria-label="Progress %">
                         <select name="status" class="rounded-lg border-gray-300 text-xs" aria-label="Status">@foreach (['on_track' => 'On track', 'at_risk' => 'At risk', 'off_track' => 'Off track', 'done' => 'Done'] as $k => $v)<option value="{{ $k }}" @selected($g->status === $k)>{{ $v }}</option>@endforeach</select>

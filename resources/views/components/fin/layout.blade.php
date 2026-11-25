@@ -54,7 +54,7 @@
                     <x-fin.icon :name="$m['icon']" class="h-5 w-5 shrink-0 {{ $active ? 'text-white' : 'text-gray-400 group-hover:text-gray-200' }}" />
                     <span class="truncate">{{ $m['label'] }}</span>
                     @if ($m['key'] === 'approvals' && $pendingCount)
-                        <span class="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-gray-900">{{ $pendingCount }}</span>
+                        <span class="ml-auto rounded-full bg-gray-500 px-2 py-0.5 text-[11px] font-bold text-gray-900">{{ $pendingCount }}</span>
                     @endif
                 </a>
             @endforeach
@@ -146,7 +146,7 @@
                         <x-fin.icon name="check" />
                         <span class="hidden xl:inline">Approvals</span>
                         @if ($pendingCount)
-                            <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-white xl:static xl:ml-0.5">{{ $pendingCount }}</span>
+                            <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-500 px-1 text-[11px] font-bold text-white xl:static xl:ml-0.5">{{ $pendingCount }}</span>
                         @endif
                     </a>
 
@@ -165,7 +165,7 @@
                             <div class="max-h-96 overflow-y-auto p-1.5">
                                 @forelse ($alerts as $a)
                                     <a href="{{ $a['url'] }}" class="flex gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50">
-                                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ ['danger' => 'bg-red-500', 'warning' => 'bg-amber-500', 'info' => 'bg-indigo-500'][$a['level']] ?? 'bg-gray-400' }}"></span>
+                                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ ['danger' => 'bg-red-500', 'warning' => 'bg-gray-500', 'info' => 'bg-indigo-500'][$a['level']] ?? 'bg-gray-400' }}"></span>
                                         <span class="min-w-0">
                                             <span class="block text-sm font-medium text-gray-900">{{ $a['title'] }}</span>
                                             <span class="block text-xs text-gray-500">{{ $a['detail'] }}</span>
@@ -212,7 +212,7 @@
         </header>
 
         @if (\App\Finance\Support\FinanceSettings::get('demo_data') === '1')
-            <div class="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800 sm:px-6">
+            <div class="border-b border-gray-200 bg-gray-100 px-4 py-2 text-center text-xs font-medium text-gray-900 sm:px-6">
                 Local test copy with DEMO data (records marked “DEMO”). Not the live MbunieHub database. No money, email or SMS leaves this system.
             </div>
         @endif

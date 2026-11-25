@@ -31,7 +31,7 @@
                            style="min-height:4.5rem" class="border-b border-r border-gray-200 p-1.5 transition hover:bg-gray-50 {{ $inMonth ? 'bg-white' : 'bg-gray-50 text-gray-400' }}">
                             <span class="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs {{ $day->isToday() ? 'bg-gray-900 font-semibold text-white' : '' }}">{{ $day->day }}</span>
                             @foreach ($dayEvents->take(2) as $e)
-                                <span class="mt-0.5 block truncate rounded px-1 py-0.5 text-xs leading-tight {{ $e->visibility === 'admins' ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900' }}" title="{{ $e->title }}">{{ $e->timeLabel() ? $e->timeLabel().' ' : '' }}{{ $e->title }}</span>
+                                <span class="mt-0.5 block truncate rounded px-1 py-0.5 text-xs leading-tight {{ $e->visibility === 'admins' ? 'bg-gray-100 text-gray-900' : 'bg-gray-100 text-gray-900' }}" title="{{ $e->title }}">{{ $e->timeLabel() ? $e->timeLabel().' ' : '' }}{{ $e->title }}</span>
                             @endforeach
                             @if ($dayEvents->count() > 2)
                                 <span class="mt-0.5 block text-xs text-gray-500">+{{ $dayEvents->count() - 2 }} more</span>
@@ -40,8 +40,8 @@
                     @endfor
                 </div>
                 <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-200"></span>Only me</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-200"></span>All admins</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gray-200"></span>Only me</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gray-200"></span>All admins</span>
                     <span>Click a day to add an event on it.</span>
                 </p>
             </div>

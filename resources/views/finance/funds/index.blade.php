@@ -51,8 +51,8 @@
                         </td>
                         <td class="px-4 py-2 text-right tabular-nums">{{ fin_amount($r['set_aside']) }}</td>
                         <td class="px-4 py-2 text-right tabular-nums">{{ fin_amount($r['costs']) }}<span class="text-xs text-gray-400"> ({{ $r['purchases'] }})</span></td>
-                        <td class="px-4 py-2 text-right tabular-nums {{ $r['fund'] < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ fin_amount($r['fund']) }}</td>
-                        <td class="px-4 py-2 text-right tabular-nums {{ $r['topup'] > 0 ? 'font-semibold text-amber-700' : 'text-gray-400' }}">{{ $r['topup'] > 0 ? fin_amount($r['topup']) : '·' }}</td>
+                        <td class="px-4 py-2 text-right tabular-nums {{ $r['fund'] < 0 ? 'text-red-700' : 'text-gray-700' }}">{{ fin_amount($r['fund']) }}</td>
+                        <td class="px-4 py-2 text-right tabular-nums {{ $r['topup'] > 0 ? 'font-semibold text-gray-700' : 'text-gray-400' }}">{{ $r['topup'] > 0 ? fin_amount($r['topup']) : '·' }}</td>
                         <td class="px-4 py-2 text-right tabular-nums {{ $r['profit'] < 0 ? 'text-red-700' : '' }}">{{ fin_amount($r['profit']) }}</td>
                     </tr>
                 @empty

@@ -31,7 +31,7 @@
         <x-dm.card title="What I can do" flush>
             <ul class="divide-y divide-gray-100 text-sm">
                 @foreach (config('digital.permissions') as $k => $label)
-                    <li class="flex items-center gap-2 px-5 py-2"><x-dm.icon :name="$user->dmCan($k) ? 'tick' : 'x'" class="h-4 w-4 {{ $user->dmCan($k) ? 'text-emerald-600' : 'text-gray-300' }}" /><span class="{{ $user->dmCan($k) ? '' : 'text-gray-400' }}">{{ $label }}</span></li>
+                    <li class="flex items-center gap-2 px-5 py-2"><x-dm.icon :name="$user->dmCan($k) ? 'tick' : 'x'" class="h-4 w-4 {{ $user->dmCan($k) ? 'text-gray-700' : 'text-gray-300' }}" /><span class="{{ $user->dmCan($k) ? '' : 'text-gray-400' }}">{{ $label }}</span></li>
                 @endforeach
             </ul>
         </x-dm.card>

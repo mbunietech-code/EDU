@@ -5,7 +5,7 @@
     </x-dm.page-head>
     <div class="mb-5 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs text-gray-600" x-data="{ copied: false }">
         <strong>Sources:</strong> recorded metrics (manual entry / CSV from platform insights), approved spend, leads. <strong>Currency:</strong> TZS. <strong>Limitations:</strong> no live platform API; attribution and ROI are estimates.
-        <button type="button" class="fin-link ml-2" @click="navigator.clipboard?.writeText(location.href); copied = true">Share link</button><span x-show="copied" x-cloak class="ml-1 text-emerald-700">copied (viewers need report access)</span>
+        <button type="button" class="fin-link ml-2" @click="navigator.clipboard?.writeText(location.href); copied = true">Share link</button><span x-show="copied" x-cloak class="ml-1 text-gray-700">copied (viewers need report access)</span>
     </div>
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
         @foreach (['reach' => 'Reach', 'impressions' => 'Impressions', 'engagements' => 'Engagements', 'clicks' => 'Clicks', 'conversions' => 'Conversions'] as $k => $l)

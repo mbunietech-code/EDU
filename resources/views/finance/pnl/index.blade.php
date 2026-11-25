@@ -54,7 +54,7 @@
                                 <td class="pl-8"><a class="fin-link" href="{{ route('fin.ledger.accounts.show', ['account' => $r['account']->id, 'from' => $from, 'to' => $to]) }}">{{ $r['account']->label() }}</a></td>
                                 <td class="num">{{ fin_amount($r['amount']) }}</td>
                                 <td class="num text-gray-500">{{ fin_amount($p) }}</td>
-                                <td class="num text-xs {{ $r['amount'] - $p > 0 ? ($key === 'revenue' ? 'text-emerald-700' : 'text-red-700') : 'text-gray-500' }}">{{ ($r['amount'] - $p) >= 0 ? '+' : '' }}{{ fin_short($r['amount'] - $p) }}</td>
+                                <td class="num text-xs {{ $r['amount'] - $p > 0 ? ($key === 'revenue' ? 'text-gray-700' : 'text-red-700') : 'text-gray-500' }}">{{ ($r['amount'] - $p) >= 0 ? '+' : '' }}{{ fin_short($r['amount'] - $p) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="pl-8 text-gray-400">Nothing posted</td></tr>
@@ -76,7 +76,7 @@
                 <x-fin.chart type="doughnut" height="h-56" :labels="$costs->map(fn ($r) => $r['account']->name)->values()->all()" :datasets="[['label' => 'Cost', 'data' => $costs->pluck('amount')->values()->all()]]" />
             </x-fin.card>
             <x-fin.card title="Margin trend" subtitle="Net margin %, last 6 months">
-                <x-fin.chart type="line" height="h-48" :money="false" :labels="array_column($trend, 'label')" :datasets="[['label' => 'Net margin %', 'data' => $margins, 'color' => '#10b981']]" />
+                <x-fin.chart type="line" height="h-48" :money="false" :labels="array_column($trend, 'label')" :datasets="[['label' => 'Net margin %', 'data' => $margins, 'color' => '#4b5563']]" />
             </x-fin.card>
         </div>
     </div>

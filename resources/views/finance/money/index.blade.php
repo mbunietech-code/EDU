@@ -68,7 +68,7 @@
                                 <td>{{ $t->moneyAccount?->name ?? '—' }}</td>
                                 <td class="max-w-xs truncate">{{ $t->entry->memo }}</td>
                                 <td><a class="fin-link" href="{{ route('fin.ledger.journals.show', $t->entry) }}">{{ $t->entry->number }}</a></td>
-                                <td class="num text-emerald-700">{{ (float) $t->debit ? fin_amount($t->debit) : '' }}</td>
+                                <td class="num text-gray-700">{{ (float) $t->debit ? fin_amount($t->debit) : '' }}</td>
                                 <td class="num text-red-700">{{ (float) $t->credit ? fin_amount($t->credit) : '' }}</td>
                             </tr>
                         @endforeach

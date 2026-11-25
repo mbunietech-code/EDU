@@ -15,10 +15,10 @@
     <x-fin.card title="Collection pipeline" subtitle="Receivables by how late they are" class="mt-6">
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
             @foreach ($pipeline as $label => $v)
-                <div class="rounded-lg border {{ $loop->first ? 'border-gray-200' : ($loop->index >= 3 ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40') }} px-4 py-3">
+                <div class="rounded-lg border {{ $loop->first ? 'border-gray-200' : ($loop->index >= 3 ? 'border-red-200 bg-red-50/40' : 'border-gray-200 bg-gray-100/40') }} px-4 py-3">
                     <p class="text-xs font-medium text-gray-500">{{ $label }}</p>
                     <p class="mt-1 text-base font-semibold tabular-nums">{{ fin_short($v) }}</p>
-                    <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $loop->first ? 'bg-indigo-500' : ($loop->index >= 3 ? 'bg-red-500' : 'bg-amber-500') }}" style="width: {{ $aging['total'] > 0 ? round($v / $aging['total'] * 100) : 0 }}%"></div></div>
+                    <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $loop->first ? 'bg-indigo-500' : ($loop->index >= 3 ? 'bg-red-500' : 'bg-gray-500') }}" style="width: {{ $aging['total'] > 0 ? round($v / $aging['total'] * 100) : 0 }}%"></div></div>
                 </div>
             @endforeach
         </div>

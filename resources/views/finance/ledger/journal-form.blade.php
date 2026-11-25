@@ -38,7 +38,7 @@
                 <div class="flex items-center gap-4 text-sm">
                     <span>Debit <strong class="tabular-nums" x-text="fmt(debit())"></strong></span>
                     <span>Credit <strong class="tabular-nums" x-text="fmt(credit())"></strong></span>
-                    <span :class="balanced() ? 'text-emerald-700' : 'text-red-700'" class="font-semibold" x-text="balanced() ? 'Balanced' : 'Difference ' + fmt(Math.abs(debit() - credit()))"></span>
+                    <span :class="balanced() ? 'text-gray-700' : 'text-red-700'" class="font-semibold" x-text="balanced() ? 'Balanced' : 'Difference ' + fmt(Math.abs(debit() - credit()))"></span>
                 </div>
             </div>
         </x-fin.card>

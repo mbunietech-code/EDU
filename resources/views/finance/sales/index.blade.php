@@ -20,7 +20,7 @@
             <x-fin.chart type="bar" height="h-56" :labels="array_column($trend, 'label')" :datasets="[['label' => 'Revenue', 'data' => array_column($trend, 'revenue'), 'color' => '#4f46e5']]" />
         </x-fin.card>
         <x-fin.card title="Collection status" subtitle="Invoices by payment state">
-            <x-fin.chart type="doughnut" height="h-56" :money="false" :labels="array_keys($collection)" :datasets="[['label' => 'Invoices', 'data' => array_values($collection), 'backgroundColor' => ['#10b981', '#0ea5e9', '#4f46e5', '#ef4444']]]" />
+            <x-fin.chart type="doughnut" height="h-56" :money="false" :labels="array_keys($collection)" :datasets="[['label' => 'Invoices', 'data' => array_values($collection), 'backgroundColor' => ['#4b5563', '#9ca3af', '#4f46e5', '#ef4444']]]" />
         </x-fin.card>
     </div>
 

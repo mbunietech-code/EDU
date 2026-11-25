@@ -6,8 +6,8 @@
         @endif
     </x-hr.page-head>
     @php
-        $colors = ['leave' => 'bg-sky-50 text-sky-800', 'interview' => 'bg-indigo-50 text-indigo-800', 'contract' => 'bg-red-50 text-red-800', 'holiday' => 'bg-emerald-50 text-emerald-800',
-            'probation' => 'bg-amber-50 text-amber-800', 'birthday' => 'bg-gray-100 text-gray-700', 'review' => 'bg-amber-50 text-amber-800'];
+        $colors = ['leave' => 'bg-gray-100 text-gray-900', 'interview' => 'bg-indigo-50 text-indigo-800', 'contract' => 'bg-red-50 text-red-800', 'holiday' => 'bg-gray-100 text-gray-900',
+            'probation' => 'bg-gray-100 text-gray-900', 'birthday' => 'bg-gray-100 text-gray-700', 'review' => 'bg-gray-100 text-gray-900'];
     @endphp
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <x-hr.btn variant="secondary" size="sm" icon="chevron-right" class="rotate-180" :href="route('hr.calendar', ['month' => $month->copy()->subMonth()->format('Y-m'), 'type' => $type])" aria-label="Previous month"></x-hr.btn>

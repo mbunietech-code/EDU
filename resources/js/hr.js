@@ -9,8 +9,8 @@ Chart.register(BarController, LineController, DoughnutController, BarElement, Li
 
 const fmt = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
-// Brand palette: indigo primary, flat secondary tones. No gradients.
-const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#64748b', '#14b8a6', '#a3a3a3'];
+// Flat palette: indigo primary, then grays. No gradients, no green or orange.
+const palette = ['#4f46e5', '#9ca3af', '#4b5563', '#6b7280', '#ef4444', '#64748b', '#374151', '#a3a3a3'];
 
 function initCharts(root = document) {
     root.querySelectorAll('canvas[data-chart]').forEach((el) => {

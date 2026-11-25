@@ -4,7 +4,7 @@
         'primary' => 'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-indigo-600',
         'secondary' => 'bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50',
         'danger' => 'bg-red-600 text-white hover:bg-red-700',
-        'success' => 'bg-emerald-600 text-white hover:bg-emerald-700',
+        'success' => 'bg-gray-900 text-white hover:bg-gray-900',
         'ghost' => 'text-gray-600 hover:bg-gray-100',
         'soft' => 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100',
     ][$variant] ?? '';

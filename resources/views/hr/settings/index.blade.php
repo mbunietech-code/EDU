@@ -10,7 +10,7 @@
         <x-hr.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>User</th><th>Linked person</th><th>HR role</th><th>Passcode</th><th class="text-right">Change</th></tr></thead><tbody>
             @foreach ($users as $u)
                 <tr><td>{{ $u->name }}<p class="text-xs text-gray-500">{{ $u->email }}</p></td><td>{{ $u->person?->fullName() ?? '—' }}</td><td>{{ $u->hrRoleLabel() }}</td>
-                    <td>@if (\App\Hr\Http\Middleware\EnsureHrUnlocked::required($u))@php $has = (bool) \App\Hr\Support\HrSettings::get(\App\Hr\Http\Controllers\PasscodeController::keyFor($u)); @endphp<span class="text-xs {{ $has ? 'text-emerald-700' : 'text-amber-700' }}">{{ $has ? 'Set' : 'Not set yet' }}</span>@if ($has && $u->id !== auth()->id())<form method="POST" action="{{ route('hr.passcode.reset', $u) }}" class="mt-1" data-confirm="Clear {{ $u->name }}'s passcode? They will choose a new one at next entry.">@csrf<button class="text-xs text-gray-500 hover:text-red-600">Reset</button></form>@endif@else<span class="text-xs text-gray-400">Not needed</span>@endif</td>
+                    <td>@if (\App\Hr\Http\Middleware\EnsureHrUnlocked::required($u))@php $has = (bool) \App\Hr\Support\HrSettings::get(\App\Hr\Http\Controllers\PasscodeController::keyFor($u)); @endphp<span class="text-xs {{ $has ? 'text-gray-700' : 'text-gray-700' }}">{{ $has ? 'Set' : 'Not set yet' }}</span>@if ($has && $u->id !== auth()->id())<form method="POST" action="{{ route('hr.passcode.reset', $u) }}" class="mt-1" data-confirm="Clear {{ $u->name }}'s passcode? They will choose a new one at next entry.">@csrf<button class="text-xs text-gray-500 hover:text-red-600">Reset</button></form>@endif@else<span class="text-xs text-gray-400">Not needed</span>@endif</td>
                     <td class="text-right">
                         @if ($u->isSuperAdmin())<span class="text-xs text-gray-500">Managed on the main site</span>
                         @elseif ($u->id === auth()->id())<span class="text-xs text-gray-500">Your own account</span>
@@ -95,7 +95,7 @@
             <x-hr.btn variant="secondary" size="sm" icon="shield" :href="route('hr.settings.index', ['tab' => 'audit', 'verify' => 1])">Verify chain</x-hr.btn>
             <x-hr.btn variant="secondary" size="sm" icon="download" :href="route('hr.settings.audit.export')">Export CSV</x-hr.btn></form>
         @if ($broken !== null)
-            <div class="mb-4 rounded-xl border px-4 py-3 text-sm {{ $broken === 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-red-200 bg-red-50 text-red-900' }}">{{ $broken === 0 ? 'Audit chain intact: no record has been changed or removed.' : 'Audit chain broken at record #'.$broken.'. Investigate immediately.' }}</div>
+            <div class="mb-4 rounded-xl border px-4 py-3 text-sm {{ $broken === 0 ? 'border-gray-200 bg-gray-100 text-gray-900' : 'border-red-200 bg-red-50 text-red-900' }}">{{ $broken === 0 ? 'Audit chain intact: no record has been changed or removed.' : 'Audit chain broken at record #'.$broken.'. Investigate immediately.' }}</div>
         @endif
         <x-hr.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>#</th><th>Time</th><th>User</th><th>Event</th><th>Summary</th></tr></thead><tbody>
             @forelse ($logs as $l)<tr><td>{{ $l->id }}</td><td class="whitespace-nowrap">{{ $l->created_at?->format('d M Y H:i') }}</td><td>{{ $l->user_name ?? 'system' }}</td><td><code class="text-xs">{{ $l->event }}</code></td><td>{{ $l->summary }}</td></tr>

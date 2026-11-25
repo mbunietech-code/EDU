@@ -48,7 +48,7 @@
                             <td><a class="fin-link" href="{{ route('fin.ledger.journals.show', $l->entry) }}">{{ $l->entry->number }}</a></td>
                             <td class="max-w-sm truncate">{{ $l->entry->memo }}</td>
                             <td>{{ $l->entry->reference ?? '—' }}</td>
-                            <td class="num text-emerald-700">{{ (float) $l->debit ? fin_amount($l->debit) : '' }}</td>
+                            <td class="num text-gray-700">{{ (float) $l->debit ? fin_amount($l->debit) : '' }}</td>
                             <td class="num text-red-700">{{ (float) $l->credit ? fin_amount($l->credit) : '' }}</td>
                         </tr>
                     @endforeach

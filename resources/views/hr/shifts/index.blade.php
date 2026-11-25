@@ -22,7 +22,7 @@
                             <td class="text-center">
                                 @if ($canPlan)
                                     <form method="POST" action="{{ route('hr.shifts.assign') }}">@csrf<input type="hidden" name="staff_id" value="{{ $p->id }}"><input type="hidden" name="date" value="{{ $d->toDateString() }}">
-                                        <select name="shift_template_id" onchange="if(this.value==='OFF'||this.value==='PROJ'){this.name='label'};this.form.submit()" class="w-20 rounded border-gray-300 py-0.5 text-xs {{ $onLeave ? 'bg-sky-50' : '' }}" aria-label="Shift for {{ $p->first_name }} {{ $d->format('D') }}">
+                                        <select name="shift_template_id" onchange="if(this.value==='OFF'||this.value==='PROJ'){this.name='label'};this.form.submit()" class="w-20 rounded border-gray-300 py-0.5 text-xs {{ $onLeave ? 'bg-gray-100' : '' }}" aria-label="Shift for {{ $p->first_name }} {{ $d->format('D') }}">
                                             <option value="">{{ $s?->label ?? ($onLeave ? 'LEAVE' : '—') }}</option>
                                             @foreach ($templates as $t)<option value="{{ $t->id }}">{{ $t->code }}</option>@endforeach
                                             <option value="OFF">OFF</option><option value="PROJ">PROJ</option>

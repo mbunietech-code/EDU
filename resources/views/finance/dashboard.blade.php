@@ -32,7 +32,7 @@
             <x-fin.chart type="bar" height="h-72" :labels="array_column($trend, 'label')" :datasets="[
                 ['label' => 'Revenue', 'data' => array_column($trend, 'revenue'), 'color' => '#4f46e5'],
                 ['label' => 'Expenses', 'data' => array_column($trend, 'expenses'), 'color' => '#94a3b8'],
-                ['label' => 'Closing cash', 'data' => array_column($trend, 'cash'), 'type' => 'line', 'color' => '#10b981'],
+                ['label' => 'Closing cash', 'data' => array_column($trend, 'cash'), 'type' => 'line', 'color' => '#4b5563'],
             ]" />
         </x-fin.card>
 

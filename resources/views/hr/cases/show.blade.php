@@ -5,7 +5,7 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
             <x-hr.card title="Summary"><p class="whitespace-pre-line text-sm text-gray-700">{{ $case->summary }}</p>
-                @if ($case->resolution)<p class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900"><strong>Resolution:</strong> {{ $case->resolution }}</p>@endif</x-hr.card>
+                @if ($case->resolution)<p class="mt-4 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900"><strong>Resolution:</strong> {{ $case->resolution }}</p>@endif</x-hr.card>
             <x-hr.card title="Case notes" flush>
                 @if ($case->status !== 'closed')<form method="POST" action="{{ route('hr.cases.notes', $case) }}" class="flex gap-2 border-b border-gray-100 p-5">@csrf<textarea name="note" required rows="2" class="flex-1 rounded-lg border-gray-300 text-sm" placeholder="Add a note (encrypted)" aria-label="Note"></textarea><x-hr.btn>Add</x-hr.btn></form>@endif
                 @forelse ($case->notes as $n)<div class="border-b border-gray-100 px-5 py-3 text-sm last:border-0"><p class="text-xs text-gray-500">{{ $n->created_at->format('d M Y H:i') }} · {{ $n->user?->name }}</p><p class="mt-1 whitespace-pre-line">{{ $n->note }}</p></div>@empty<p class="px-5 py-4 text-sm text-gray-500">No notes yet.</p>@endforelse

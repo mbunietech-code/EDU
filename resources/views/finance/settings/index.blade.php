@@ -12,7 +12,7 @@
 
     @if ($tab === 'audit')
         @if ($brokenAt !== null)
-            <div class="mb-5 rounded-xl border px-4 py-3 text-sm {{ $brokenAt === 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800' }}">
+            <div class="mb-5 rounded-xl border px-4 py-3 text-sm {{ $brokenAt === 0 ? 'border-gray-200 bg-gray-100 text-gray-900' : 'border-red-200 bg-red-50 text-red-800' }}">
                 {{ $brokenAt === 0 ? 'Integrity check passed: every audit entry matches its hash and chain.' : 'Integrity check FAILED at entry #'.$brokenAt.'. The audit log was altered outside the application.' }}
             </div>
         @endif
@@ -60,7 +60,7 @@
                             <td>{{ $u->name }}<span class="block text-xs text-gray-500">{{ $u->email }}</span></td>
                             <td>{{ $u->role ?? ($u->is_admin ? 'admin' : 'user') }}</td>
                             <td><x-fin.badge :status="$u->hasFinanceAccess() ? 'active' : 'inactive'" :label="$u->financeRoleLabel()" /></td>
-                            <td>@if ($u->hasFinanceAccess())@php $has = (bool) \App\Finance\Support\FinanceSettings::get(\App\Finance\Http\Controllers\PasscodeController::keyFor($u)); @endphp<span class="text-xs {{ $has ? 'text-emerald-700' : 'text-amber-700' }}">{{ $has ? 'Set' : 'Not set yet' }}</span>@if ($has && $u->id !== auth()->id() && auth()->user()->isSuperAdmin())<form method="POST" action="{{ route('fin.passcode.reset', $u) }}" class="mt-1" data-confirm="Clear {{ $u->name }}'s passcode? They will choose a new one at next entry.">@csrf<button class="text-xs text-gray-500 hover:text-red-600">Reset</button></form>@endif@else<span class="text-xs text-gray-400">Not needed</span>@endif</td>
+                            <td>@if ($u->hasFinanceAccess())@php $has = (bool) \App\Finance\Support\FinanceSettings::get(\App\Finance\Http\Controllers\PasscodeController::keyFor($u)); @endphp<span class="text-xs {{ $has ? 'text-gray-700' : 'text-gray-700' }}">{{ $has ? 'Set' : 'Not set yet' }}</span>@if ($has && $u->id !== auth()->id() && auth()->user()->isSuperAdmin())<form method="POST" action="{{ route('fin.passcode.reset', $u) }}" class="mt-1" data-confirm="Clear {{ $u->name }}'s passcode? They will choose a new one at next entry.">@csrf<button class="text-xs text-gray-500 hover:text-red-600">Reset</button></form>@endif@else<span class="text-xs text-gray-400">Not needed</span>@endif</td>
                             <td>
                                 @if ($u->isSuperAdmin())
                                     <span class="text-xs text-gray-400">Managed on the main site</span>

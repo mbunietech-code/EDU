@@ -37,10 +37,10 @@
                                     <td class="num">{{ fin_amount($r['annual']) }}</td>
                                     <td class="num">{{ fin_amount($r['ytd_budget']) }}</td>
                                     <td class="num">{{ fin_amount($r['actual']) }}</td>
-                                    <td class="num font-medium {{ $r['account']->type === 'expense' && $r['variance'] < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ fin_amount($r['variance']) }}</td>
+                                    <td class="num font-medium {{ $r['account']->type === 'expense' && $r['variance'] < 0 ? 'text-red-700' : 'text-gray-700' }}">{{ fin_amount($r['variance']) }}</td>
                                     <td class="w-32">
                                         @if ($r['used_pct'] !== null)
-                                            <div class="flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $r['used_pct'] > 100 ? 'bg-red-500' : ($r['used_pct'] > 80 ? 'bg-amber-500' : 'bg-indigo-500') }}" style="width: {{ min(100, $r['used_pct']) }}%"></div></div><span class="text-xs tabular-nums text-gray-500">{{ $r['used_pct'] }}%</span></div>
+                                            <div class="flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $r['used_pct'] > 100 ? 'bg-red-500' : ($r['used_pct'] > 80 ? 'bg-gray-500' : 'bg-indigo-500') }}" style="width: {{ min(100, $r['used_pct']) }}%"></div></div><span class="text-xs tabular-nums text-gray-500">{{ $r['used_pct'] }}%</span></div>
                                         @else <span class="text-xs text-gray-400">Not budgeted</span> @endif
                                     </td>
                                 </tr>
@@ -58,7 +58,7 @@
     @elseif ($tab === 'forecast')
         <x-fin.card title="Cash forecast" :subtitle="'Starting cash '.fin_money($forecast['opening'])" flush>
             <div class="p-5"><x-fin.chart type="bar" height="h-64" :labels="array_column($forecast['months'], 'month')" :datasets="[
-                ['label' => 'Expected in', 'data' => array_column($forecast['months'], 'inflow'), 'color' => '#10b981'],
+                ['label' => 'Expected in', 'data' => array_column($forecast['months'], 'inflow'), 'color' => '#4b5563'],
                 ['label' => 'Expected out', 'data' => array_column($forecast['months'], 'outflow'), 'color' => '#94a3b8'],
                 ['label' => 'Closing cash', 'data' => array_column($forecast['months'], 'closing'), 'type' => 'line', 'color' => '#4f46e5'],
             ]" /></div>
@@ -67,7 +67,7 @@
                     <thead><tr><th>Month</th><th class="num">Customer receipts</th><th class="num">Supplier bills</th><th class="num">Recurring</th><th class="num">Payroll (avg)</th><th class="num">Closing cash</th></tr></thead>
                     <tbody>
                     @foreach ($forecast['months'] as $m)
-                        <tr><td>{{ $m['month'] }}</td><td class="num text-emerald-700">{{ fin_amount($m['inflow']) }}</td><td class="num">{{ fin_amount($m['bills']) }}</td><td class="num">{{ fin_amount($m['recurring']) }}</td><td class="num">{{ fin_amount($m['payroll']) }}</td><td class="num font-semibold {{ $m['closing'] < 0 ? 'text-red-700' : '' }}">{{ fin_amount($m['closing']) }}</td></tr>
+                        <tr><td>{{ $m['month'] }}</td><td class="num text-gray-700">{{ fin_amount($m['inflow']) }}</td><td class="num">{{ fin_amount($m['bills']) }}</td><td class="num">{{ fin_amount($m['recurring']) }}</td><td class="num">{{ fin_amount($m['payroll']) }}</td><td class="num font-semibold {{ $m['closing'] < 0 ? 'text-red-700' : '' }}">{{ fin_amount($m['closing']) }}</td></tr>
                     @endforeach
                     </tbody>
                 </table>
@@ -92,7 +92,7 @@
                             <tbody>@foreach ($list as $b)<tr><td><a class="fin-link" href="{{ route('fin.budgets.show', $b) }}">{{ $b->name }}</a></td><td>{{ $b->fiscal_year }}</td><td>{{ $b->department?->name ?? 'Company-wide' }}</td><td>v{{ $b->version }}</td><td>{{ $b->creator?->name }}</td><td><x-fin.badge :status="$b->status" /></td><td class="num">{{ fin_amount($b->total) }}</td></tr>@endforeach</tbody>
                         @elseif ($tab === 'revisions')
                             <thead><tr><th>Date</th><th>Budget</th><th>Account</th><th>Month</th><th>Reason</th><th>By</th><th>Status</th><th class="num">Change</th></tr></thead>
-                            <tbody>@foreach ($list as $r)<tr><td>{{ $r->created_at->format('d M Y') }}</td><td><a class="fin-link" href="{{ route('fin.budgets.show', $r->budget) }}">{{ $r->budget->name }}</a></td><td>{{ $r->account?->name }}</td><td>{{ $r->month ?? 'Rest of year' }}</td><td class="max-w-xs truncate">{{ $r->reason }}</td><td>{{ $r->requester?->name }}</td><td><x-fin.badge :status="$r->status" /></td><td class="num {{ $r->change_amount < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ $r->change_amount > 0 ? '+' : '' }}{{ fin_amount($r->change_amount) }}</td></tr>@endforeach</tbody>
+                            <tbody>@foreach ($list as $r)<tr><td>{{ $r->created_at->format('d M Y') }}</td><td><a class="fin-link" href="{{ route('fin.budgets.show', $r->budget) }}">{{ $r->budget->name }}</a></td><td>{{ $r->account?->name }}</td><td>{{ $r->month ?? 'Rest of year' }}</td><td class="max-w-xs truncate">{{ $r->reason }}</td><td>{{ $r->requester?->name }}</td><td><x-fin.badge :status="$r->status" /></td><td class="num {{ $r->change_amount < 0 ? 'text-red-700' : 'text-gray-700' }}">{{ $r->change_amount > 0 ? '+' : '' }}{{ fin_amount($r->change_amount) }}</td></tr>@endforeach</tbody>
                         @else
                             <thead><tr><th>Request</th><th>From</th><th>Title</th><th>Needed by</th><th>Requested by</th><th>Status</th><th class="num">Amount</th></tr></thead>
                             <tbody>@foreach ($list as $r)<tr><td>{{ $r->number }}<span class="block text-xs text-gray-500">{{ $r->source_reference }}</span></td><td>{{ \App\Finance\Models\BudgetRequest::SYSTEMS[$r->source_system] ?? $r->source_system }}</td><td class="max-w-xs truncate">{{ $r->title }}</td><td>{{ fin_date($r->needed_by) }}</td><td>{{ $r->requested_by_name ?? '—' }}</td><td>@if ($p = $r->pendingApproval())<a href="{{ route('fin.approvals.show', $p) }}"><x-fin.badge :status="$r->status" /></a>@else<x-fin.badge :status="$r->status" />@endif</td><td class="num">{{ fin_amount($r->amount) }}</td></tr>@endforeach</tbody>

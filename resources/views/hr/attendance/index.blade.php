@@ -41,7 +41,7 @@
                     <tr><td>{{ $p->fullName() }}</td>
                         @for ($i = 0; $i < 7; $i++)
                             @php $a = $logs[$weekStart->copy()->addDays($i)->toDateString()] ?? null; @endphp
-                            <td class="text-center text-xs">@if ($a)<span class="rounded px-1.5 py-0.5 {{ ['present' => 'bg-emerald-50 text-emerald-700', 'late' => 'bg-amber-50 text-amber-800', 'leave' => 'bg-sky-50 text-sky-700', 'absent' => 'bg-red-50 text-red-700'][$a->status] ?? 'bg-gray-100' }}">{{ $a->check_in ? substr($a->check_in, 0, 5) : ucfirst($a->status) }}</span>@else<span class="text-gray-300">—</span>@endif</td>
+                            <td class="text-center text-xs">@if ($a)<span class="rounded px-1.5 py-0.5 {{ ['present' => 'bg-gray-100 text-gray-700', 'late' => 'bg-gray-100 text-gray-900', 'leave' => 'bg-gray-100 text-gray-700', 'absent' => 'bg-red-50 text-red-700'][$a->status] ?? 'bg-gray-100' }}">{{ $a->check_in ? substr($a->check_in, 0, 5) : ucfirst($a->status) }}</span>@else<span class="text-gray-300">—</span>@endif</td>
                         @endfor
                     </tr>
                 @endforeach

@@ -249,7 +249,7 @@
                         <svg x-show="copiedId !== m.id" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
                         </svg>
-                        <span x-show="copiedId === m.id" x-cloak class="text-[10px] font-medium text-emerald-600">Copied</span>
+                        <span x-show="copiedId === m.id" x-cloak class="text-[10px] font-medium text-gray-700">Copied</span>
                     </button>
                     <button type="button" class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-indigo-600" x-show="m.editable" @click="startEdit(m)" title="Edit">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -270,7 +270,7 @@
     @if ($isAdmin)
         <div x-show="handler" x-cloak class="shrink-0 border-t border-gray-100 pt-2">
             <p class="rounded-lg px-3 py-2 text-xs font-medium"
-               :class="handler && handler.mine ? 'bg-gray-100 text-gray-700' : 'border border-amber-300 bg-amber-50 text-amber-900'">
+               :class="handler && handler.mine ? 'bg-gray-100 text-gray-700' : 'border border-gray-300 bg-gray-100 text-gray-900'">
                 <template x-if="handler && handler.mine"><span>You are serving this customer (since <span x-text="handler.since"></span>).</span></template>
                 <template x-if="handler && !handler.mine"><span><strong x-text="handler.name"></strong> is serving this customer (since <span x-text="handler.since"></span>). Please do not interrupt the conversation.</span></template>
             </p>

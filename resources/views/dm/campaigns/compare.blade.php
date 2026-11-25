@@ -12,7 +12,7 @@
         <x-dm.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>Metric</th>@foreach ($list as $c)<th class="num">{{ $c->name }}</th>@endforeach</tr></thead><tbody>
             @foreach (['reach' => 'Reach', 'impressions' => 'Impressions', 'engagements' => 'Engagements', 'clicks' => 'Clicks', 'conversions' => 'Conversions', 'leads' => 'Leads', 'won' => 'Converted leads'] as $k => $l)
                 @php $best = $list->max(fn ($c) => $results[$c->id][$k]); @endphp
-                <tr><td>{{ $l }}</td>@foreach ($list as $c)<td class="num {{ $best > 0 && $results[$c->id][$k] === $best ? 'font-semibold text-emerald-700' : '' }}">{{ number_format($results[$c->id][$k]) }}</td>@endforeach</tr>
+                <tr><td>{{ $l }}</td>@foreach ($list as $c)<td class="num {{ $best > 0 && $results[$c->id][$k] === $best ? 'font-semibold text-gray-700' : '' }}">{{ number_format($results[$c->id][$k]) }}</td>@endforeach</tr>
             @endforeach
             <tr><td>Spend (approved)</td>@foreach ($list as $c)<td class="num">{{ dm_money($results[$c->id]['spend']) }}</td>@endforeach</tr>
             <tr><td>Cost per lead</td>@foreach ($list as $c)<td class="num">{{ $results[$c->id]['cpl'] ? dm_money($results[$c->id]['cpl']) : '—' }}</td>@endforeach</tr>
@@ -20,7 +20,7 @@
             <tr><td>Status</td>@foreach ($list as $c)<td class="num"><x-dm.badge :status="$c->status" :label="str_replace('_', ' ', $c->status)" /></td>@endforeach</tr>
         </tbody></table></div></x-dm.card>
         <x-dm.card title="Leads and clicks" class="mt-6">
-            <x-dm.chart type="bar" :money="false" :labels="$list->pluck('name')->all()" :datasets="[['label' => 'Clicks', 'data' => $list->map(fn ($c) => $results[$c->id]['clicks'])->all(), 'color' => '#4f46e5'], ['label' => 'Leads', 'data' => $list->map(fn ($c) => $results[$c->id]['leads'])->all(), 'color' => '#0ea5e9']]" />
+            <x-dm.chart type="bar" :money="false" :labels="$list->pluck('name')->all()" :datasets="[['label' => 'Clicks', 'data' => $list->map(fn ($c) => $results[$c->id]['clicks'])->all(), 'color' => '#4f46e5'], ['label' => 'Leads', 'data' => $list->map(fn ($c) => $results[$c->id]['leads'])->all(), 'color' => '#9ca3af']]" />
         </x-dm.card>
     @endif
 </x-dm.layout>

@@ -32,7 +32,7 @@
             <ul class="divide-y divide-gray-100">
                 @foreach ($perms as $p)
                     <li class="flex items-center gap-3 px-5 py-3 text-sm">
-                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $p['on'] ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-400' }}">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $p['on'] ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-400' }}">
                             <x-fin.icon :name="$p['on'] ? 'tick' : 'x'" class="h-3.5 w-3.5" />
                         </span>
                         <span class="flex-1 {{ $p['on'] ? 'text-gray-900' : 'text-gray-500' }}">{{ $p['label'] }}</span>

@@ -16,7 +16,7 @@
     <x-fin.card title="Payables aging" class="mt-6">
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
             @foreach ($aging['buckets'] as $b => $v)
-                <div class="rounded-lg border {{ $b === 'current' ? 'border-gray-200' : ($b === '90+' || $b === '61-90' ? 'border-red-200 bg-red-50/40' : 'border-amber-200 bg-amber-50/40') }} px-4 py-3">
+                <div class="rounded-lg border {{ $b === 'current' ? 'border-gray-200' : ($b === '90+' || $b === '61-90' ? 'border-red-200 bg-red-50/40' : 'border-gray-200 bg-gray-100/40') }} px-4 py-3">
                     <p class="text-xs font-medium text-gray-500">{{ $b === 'current' ? 'Not yet due' : $b.' days late' }}</p>
                     <p class="mt-1 text-base font-semibold tabular-nums text-gray-900">{{ fin_short($v) }}</p>
                 </div>

@@ -33,7 +33,7 @@
                             <td>{{ fin_date($s->period_start) }} – {{ fin_date($s->period_end) }}</td>
                             <td class="max-w-[12rem] truncate text-xs text-gray-500">{{ $s->source_file }}</td>
                             <td class="num">{{ $s->lines_count }}</td>
-                            <td class="num {{ $s->open_count ? 'text-amber-700' : '' }}">{{ $s->open_count }}</td>
+                            <td class="num {{ $s->open_count ? 'text-gray-700' : '' }}">{{ $s->open_count }}</td>
                             <td><x-fin.badge :status="$s->status" /></td>
                             <td class="num">{{ fin_amount($s->closing_balance) }}</td>
                         </tr>

@@ -30,7 +30,7 @@
         <x-hr.card title="Permissions" flush>
             <ul class="divide-y divide-gray-100 text-sm">
                 @foreach (config('hr.permissions') as $k => $label)
-                    <li class="flex items-center gap-2 px-5 py-2"><x-hr.icon :name="$user->hrCan($k) ? 'tick' : 'x'" class="h-4 w-4 {{ $user->hrCan($k) ? 'text-emerald-600' : 'text-gray-300' }}" /><span class="{{ $user->hrCan($k) ? '' : 'text-gray-400' }}">{{ $label }}</span></li>
+                    <li class="flex items-center gap-2 px-5 py-2"><x-hr.icon :name="$user->hrCan($k) ? 'tick' : 'x'" class="h-4 w-4 {{ $user->hrCan($k) ? 'text-gray-700' : 'text-gray-300' }}" /><span class="{{ $user->hrCan($k) ? '' : 'text-gray-400' }}">{{ $label }}</span></li>
                 @endforeach
             </ul>
         </x-hr.card>

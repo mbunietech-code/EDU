@@ -11,7 +11,7 @@
                     <p class="border-b border-gray-100 bg-gray-50 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-gray-500">{{ $label }}</p>
                     @foreach ($groups[$area] as $t)
                         <div class="flex items-center gap-3 border-b border-gray-100 px-5 py-3 last:border-0">
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full {{ $t->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400' }}"><x-hr.icon name="tick" class="h-3.5 w-3.5" /></span>
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full {{ $t->status === 'completed' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-400' }}"><x-hr.icon name="tick" class="h-3.5 w-3.5" /></span>
                             <div class="min-w-0 flex-1"><p class="text-sm {{ $t->status === 'completed' ? 'text-gray-500 line-through' : '' }}">{{ $t->title }}</p>
                                 <p class="text-xs text-gray-500">{{ $t->mandatory ? 'Mandatory' : 'Optional' }}{{ $t->completed_at ? ' · done by '.($t->completer?->name ?? '—').' on '.$t->completed_at->format('d M Y') : '' }}</p></div>
                             @if ($t->status !== 'completed' && $c->status === 'open')<form method="POST" action="{{ route('hr.offboarding.task', $t) }}">@csrf<x-hr.btn size="sm" variant="secondary">Mark done</x-hr.btn></form>@endif
@@ -43,7 +43,7 @@
                     </form>
                 </x-hr.card>
             @else
-                <x-hr.card title="Completed"><p class="text-sm text-gray-600">Closed {{ $c->completed_at?->format('d M Y H:i') }}.</p>@if ($c->exception_note)<p class="mt-2 text-sm text-amber-800">Exception: {{ $c->exception_note }}</p>@endif</x-hr.card>
+                <x-hr.card title="Completed"><p class="text-sm text-gray-600">Closed {{ $c->completed_at?->format('d M Y H:i') }}.</p>@if ($c->exception_note)<p class="mt-2 text-sm text-gray-900">Exception: {{ $c->exception_note }}</p>@endif</x-hr.card>
             @endif
         </div>
     </div>

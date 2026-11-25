@@ -25,7 +25,7 @@
         <x-dm.card flush>
             @forelse ($items as $n)
                 <a href="{{ route('dm.notifications.open', $n->id) }}" class="flex gap-3 border-b border-gray-100 px-5 py-3 last:border-0 {{ $n->read_at ? 'hover:bg-gray-50' : 'bg-indigo-50/40 hover:bg-indigo-50' }}">
-                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->severity === 'critical' ? 'bg-red-600' : ($n->severity === 'warning' ? 'bg-amber-500' : 'bg-indigo-500') }}"></span>
+                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->severity === 'critical' ? 'bg-red-600' : ($n->severity === 'warning' ? 'bg-gray-500' : 'bg-indigo-500') }}"></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm {{ $n->read_at ? '' : 'font-semibold' }}">{{ $n->title }}</span>@if ($n->body)<span class="block text-xs text-gray-600">{{ $n->body }}</span>@endif
                         <span class="block text-xs text-gray-500">{{ \App\Digital\Services\NotificationService::TYPES[$n->type] ?? $n->type }} · {{ $n->created_at->diffForHumans() }}</span></span>
                     @if ($n->severity === 'critical')<x-dm.badge status="failed" label="Critical" />@endif

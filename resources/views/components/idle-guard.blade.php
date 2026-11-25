@@ -5,7 +5,7 @@
 @endphp
 @if ($guarded)
     <div x-data="idleGuard()" x-init="start()" x-show="warn" x-cloak role="alertdialog" aria-live="assertive"
-         class="fixed inset-x-0 bottom-4 z-[100] mx-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-amber-300 bg-white p-4 shadow-lg">
+         class="fixed inset-x-0 bottom-4 z-[100] mx-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-gray-300 bg-white p-4 shadow-lg">
         <p class="text-sm font-semibold text-gray-900">{{ $sw ? 'Bado upo?' : 'Are you still there?' }}</p>
         <p class="mt-1 text-sm text-gray-600">
             {{ $sw ? 'Utatolewa kwenye mfumo baada ya' : 'You will be signed out in' }}

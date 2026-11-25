@@ -10,7 +10,7 @@
         <x-fin.kpi label="Filed this year" :value="$filed" hint="With filing reference recorded" />
         <x-fin.kpi label="Pending / alerts" :value="$dueSoon.' due within 14 days'" :tone="$dueSoon ? 'bad' : 'default'" />
     </div>
-    <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">Rates and due dates are settings, not legal advice. Confirm Tanzania tax and statutory rules with a qualified local accountant before production use (blueprint p.23 rule 04). Filing happens on the TRA / NSSF / WCF portals; this module keeps the schedule, approval and evidence.</p>
+    <p class="mt-4 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-xs text-gray-900">Rates and due dates are settings, not legal advice. Confirm Tanzania tax and statutory rules with a qualified local accountant before production use (blueprint p.23 rule 04). Filing happens on the TRA / NSSF / WCF portals; this module keeps the schedule, approval and evidence.</p>
 
     <div class="mt-6">
         <x-fin.tabs :active="$tab" :tabs="['calendar' => 'Due-date calendar', 'obligations' => 'Tax register', 'register' => 'VAT detail', 'withholding' => 'Withholding', 'codes' => 'Tax codes']" />

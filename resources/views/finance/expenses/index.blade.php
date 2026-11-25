@@ -150,7 +150,7 @@
                         <thead><tr><th>Expense</th><th>Category</th><th>Frequency</th><th>Next due</th><th>From</th><th>Status</th><th class="num">Amount</th></tr></thead>
                         <tbody>
                         @foreach ($recurring as $r)
-                            <tr><td>{{ $r->label }}</td><td>{{ $r->category?->name }}</td><td>{{ \App\Finance\Models\RecurringExpense::FREQUENCIES[$r->frequency] ?? $r->frequency }}</td><td class="{{ $r->isDue() ? 'font-medium text-amber-700' : '' }}">{{ fin_date($r->next_due_on) }}</td><td>{{ $r->moneyAccount?->name }}</td><td><x-fin.badge :status="$r->is_active ? 'active' : 'inactive'" /></td><td class="num">{{ fin_amount($r->amount) }}</td></tr>
+                            <tr><td>{{ $r->label }}</td><td>{{ $r->category?->name }}</td><td>{{ \App\Finance\Models\RecurringExpense::FREQUENCIES[$r->frequency] ?? $r->frequency }}</td><td class="{{ $r->isDue() ? 'font-medium text-gray-700' : '' }}">{{ fin_date($r->next_due_on) }}</td><td>{{ $r->moneyAccount?->name }}</td><td><x-fin.badge :status="$r->is_active ? 'active' : 'inactive'" /></td><td class="num">{{ fin_amount($r->amount) }}</td></tr>
                         @endforeach
                         </tbody>
                     </table>

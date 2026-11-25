@@ -17,7 +17,7 @@
                     @if ($entry->notes)<div class="sm:col-span-2"><dt>Notes</dt><dd class="whitespace-pre-line">{{ $entry->notes }}</dd></div>@endif
                 </dl>
                 @if ($entry->status === 'legacy')
-                    <p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Recorded in the main site before the ledger existed. Post it from Audit Trail & Settings → Historic records.</p>
+                    <p class="mt-4 rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-900">Recorded in the main site before the ledger existed. Post it from Audit Trail & Settings → Historic records.</p>
                 @endif
             </x-fin.card>
 

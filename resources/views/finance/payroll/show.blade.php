@@ -15,7 +15,7 @@
     </x-fin.page-head>
 
     @if ($period->status === 'returned' && $period->return_reason)
-        <div class="mb-6 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">Returned to HR: {{ $period->return_reason }}</div>
+        <div class="mb-6 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">Returned to HR: {{ $period->return_reason }}</div>
     @endif
     @if ($issues)
         <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

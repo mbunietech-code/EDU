@@ -63,7 +63,7 @@
                     <div class="flex items-center justify-between gap-3">
                         <p class="truncate text-sm font-semibold text-gray-900">{{ $conversation->user->name }}</p>
                         <span class="shrink-0 text-xs text-gray-400">
-                            @if ($conversation->activeHandler())<span class="mr-2 rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800">Served by {{ $conversation->activeHandler()->name }}</span>@endif
+                            @if ($conversation->activeHandler())<span class="mr-2 rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-700">Served by {{ $conversation->activeHandler()->name }}</span>@endif
                             {{ $conversation->latestMessage?->created_at->diffForHumans() ?? '-' }}
                         </span>
                     </div>

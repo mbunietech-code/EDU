@@ -29,10 +29,10 @@
             <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach (['reach' => 'Reach', 'engagements' => 'Engagements', 'clicks' => 'Clicks', 'conversions' => 'Conversions'] as $k => $l)
                     <div><p class="text-xs text-gray-500">{{ $l }}</p><p class="text-lg font-semibold">{{ dm_num($totals[$k]) }}</p>
-                        @if (($c = $chg($k)) !== null)<p class="text-xs {{ $c >= 0 ? 'text-emerald-700' : 'text-red-700' }}">{{ $c >= 0 ? '+' : '' }}{{ $c }}% vs previous</p>@else<p class="text-xs text-gray-400">no earlier data</p>@endif</div>
+                        @if (($c = $chg($k)) !== null)<p class="text-xs {{ $c >= 0 ? 'text-gray-700' : 'text-red-700' }}">{{ $c >= 0 ? '+' : '' }}{{ $c }}% vs previous</p>@else<p class="text-xs text-gray-400">no earlier data</p>@endif</div>
                 @endforeach
             </div>
-            <x-dm.chart type="line" :money="false" :labels="array_keys($trend)" :datasets="[['label' => 'Engagements', 'data' => array_values($trend), 'color' => '#4f46e5'], ['label' => 'Reach', 'data' => array_values($reachTrend), 'color' => '#0ea5e9']]" />
+            <x-dm.chart type="line" :money="false" :labels="array_keys($trend)" :datasets="[['label' => 'Engagements', 'data' => array_values($trend), 'color' => '#4f46e5'], ['label' => 'Reach', 'data' => array_values($reachTrend), 'color' => '#9ca3af']]" />
             <p class="mt-2 text-xs text-gray-500">Figures are entered or imported from platform insights. Live sync needs approved platform APIs.</p>
         </x-dm.card>
         <x-dm.card title="Upcoming posts" flush>

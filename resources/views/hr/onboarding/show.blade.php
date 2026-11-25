@@ -7,7 +7,7 @@
         <x-hr.card title="New joiner checklist" class="lg:col-span-2" flush>
             @foreach ($o->tasks as $t)
                 <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-5 py-3 last:border-0">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-full {{ $t->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400' }}"><x-hr.icon name="tick" class="h-3.5 w-3.5" /></span>
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full {{ $t->status === 'completed' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-400' }}"><x-hr.icon name="tick" class="h-3.5 w-3.5" /></span>
                     <span class="min-w-0 flex-1 text-sm"><span class="font-medium">{{ $t->title }}</span>@if ($t->mandatory)<span class="ml-1 text-xs text-red-600">required</span>@endif<span class="block text-xs text-gray-500">{{ strtoupper($t->owner) }} · due {{ hr_date($t->due_on) }}{{ $t->completer ? ' · done by '.$t->completer->name : '' }}</span></span>
                     @if ($o->status === 'in_progress')
                         <form method="POST" action="{{ route('hr.onboarding.task', $t) }}">@csrf

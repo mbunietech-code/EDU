@@ -43,7 +43,7 @@
                         @foreach ($budget->revisions as $r)
                             <li class="flex items-center justify-between gap-3 px-5 py-3">
                                 <span class="min-w-0"><span class="font-medium">{{ $r->account?->name }}</span> · {{ $r->month ? 'month '.$r->month : 'rest of year' }}<span class="block truncate text-xs text-gray-500">{{ $r->reason }} · {{ $r->requester?->name }}</span></span>
-                                <span class="flex shrink-0 items-center gap-2"><span class="tabular-nums {{ $r->change_amount < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ $r->change_amount > 0 ? '+' : '' }}{{ fin_amount($r->change_amount) }}</span>@if ($p = $r->pendingApproval())<a href="{{ route('fin.approvals.show', $p) }}"><x-fin.badge :status="$r->status" /></a>@else<x-fin.badge :status="$r->status" />@endif</span>
+                                <span class="flex shrink-0 items-center gap-2"><span class="tabular-nums {{ $r->change_amount < 0 ? 'text-red-700' : 'text-gray-700' }}">{{ $r->change_amount > 0 ? '+' : '' }}{{ fin_amount($r->change_amount) }}</span>@if ($p = $r->pendingApproval())<a href="{{ route('fin.approvals.show', $p) }}"><x-fin.badge :status="$r->status" /></a>@else<x-fin.badge :status="$r->status" />@endif</span>
                             </li>
                         @endforeach
                     </ul>

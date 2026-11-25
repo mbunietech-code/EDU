@@ -2,7 +2,7 @@
     <x-dm.page-head no="14" title="Brand & digital assets" subtitle="Brand guidelines, media library, templates and licences. Separate from staff IT equipment (that lives in HR).">
         @if (dm_can('digital.content.create'))<x-dm.btn icon="upload" type="button" x-data x-on:click="$dispatch('open-modal', 'upload')">Upload</x-dm.btn>@endif
     </x-dm.page-head>
-    @if ($expiring)<div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $expiring }} asset licence(s) expire within 30 days. Renew them or stop using the files.</div>@endif
+    @if ($expiring)<div class="mb-4 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">{{ $expiring }} asset licence(s) expire within 30 days. Renew them or stop using the files.</div>@endif
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
         <x-dm.card title="Folders" flush>
             <a href="{{ route('dm.assets.index') }}" class="flex justify-between border-b border-gray-100 px-5 py-2.5 text-sm {{ ! $folder && ! $archived ? 'font-semibold text-indigo-700' : 'hover:bg-gray-50' }}"><span>All files</span><span>{{ $folders->sum() }}</span></a>

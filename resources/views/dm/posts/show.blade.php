@@ -6,7 +6,7 @@
         @if (in_array($post->status, ['draft', 'changes_requested']))<form method="POST" action="{{ route('dm.posts.submit', $post) }}">@csrf<x-dm.btn icon="check">Submit for review</x-dm.btn></form>@endif
     </x-dm.page-head>
     @if ($post->status === 'failed')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"><strong>Not published.</strong> {{ $post->failure_reason }} (attempt {{ $post->attempts + 1 }})</div>@endif
-    @if ($post->status === 'changes_requested' && ($last = $history->firstWhere('status', 'changes_requested')))<div class="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900"><strong>Changes requested by {{ $last->decider?->name }}:</strong> {{ $last->comment }}</div>@endif
+    @if ($post->status === 'changes_requested' && ($last = $history->firstWhere('status', 'changes_requested')))<div class="mb-4 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900"><strong>Changes requested by {{ $last->decider?->name }}:</strong> {{ $last->comment }}</div>@endif
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
             <x-dm.card title="Channel preview">
@@ -29,7 +29,7 @@
                     <div class="flex gap-3 border-b border-gray-100 px-5 py-2.5 text-sm last:border-0"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500"></span><span class="flex-1">{{ $t->summary }}<span class="block text-xs text-gray-500">{{ $t->user_name }} · {{ $t->created_at?->format('d M Y H:i') }}</span></span></div>
                 @endforeach
                 @foreach ($history->where('status', '!=', 'pending') as $h)
-                    <div class="flex gap-3 border-b border-gray-100 px-5 py-2.5 text-sm last:border-0"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500"></span><span class="flex-1">Review: {{ str_replace('_', ' ', $h->status) }}{{ $h->self_approved ? ' (self-approved, logged)' : '' }}{{ $h->comment ? ' · '.$h->comment : '' }}<span class="block text-xs text-gray-500">{{ $h->decider?->name }} · {{ $h->decided_at?->format('d M Y H:i') }}</span></span></div>
+                    <div class="flex gap-3 border-b border-gray-100 px-5 py-2.5 text-sm last:border-0"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gray-500"></span><span class="flex-1">Review: {{ str_replace('_', ' ', $h->status) }}{{ $h->self_approved ? ' (self-approved, logged)' : '' }}{{ $h->comment ? ' · '.$h->comment : '' }}<span class="block text-xs text-gray-500">{{ $h->decider?->name }} · {{ $h->decided_at?->format('d M Y H:i') }}</span></span></div>
                 @endforeach
             </x-dm.card>
             <x-dm.card title="Versions" flush>
@@ -41,7 +41,7 @@
         <div class="space-y-6">
             <x-dm.card title="Publishing checklist">
                 <ul class="space-y-2 text-sm">
-                    @foreach ($checklist as $label => $ok)<li class="flex items-start gap-2"><x-dm.icon :name="$ok ? 'tick' : 'x'" class="mt-0.5 h-4 w-4 shrink-0 {{ $ok ? 'text-emerald-600' : 'text-gray-300' }}" /><span class="{{ $ok ? '' : 'text-gray-500' }}">{{ $label }}</span></li>@endforeach
+                    @foreach ($checklist as $label => $ok)<li class="flex items-start gap-2"><x-dm.icon :name="$ok ? 'tick' : 'x'" class="mt-0.5 h-4 w-4 shrink-0 {{ $ok ? 'text-gray-700' : 'text-gray-300' }}" /><span class="{{ $ok ? '' : 'text-gray-500' }}">{{ $label }}</span></li>@endforeach
                 </ul>
                 <p class="mt-3 text-xs text-gray-500">{{ $post->scheduled_at ? 'Time: '.$post->scheduled_at->format('D d M Y, H:i') : 'No time set' }}{{ $post->approver ? ' · approved by '.$post->approver->name.($post->self_approved ? ' (self)' : '') : '' }}</p>
             </x-dm.card>

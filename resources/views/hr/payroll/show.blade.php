@@ -16,7 +16,7 @@
             <li class="flex items-center gap-2"><span class="rounded-full px-3 py-1 font-medium {{ $cur !== false && array_search($k, $order) <= $cur ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-500' }}">{{ $l }}</span>@if (! $loop->last)<x-hr.icon name="chevron-right" class="h-3 w-3 text-gray-300" />@endif</li>
         @endforeach
     </ol>
-    @if ($period->return_reason)<div class="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">Returned: {{ $period->return_reason }}</div>@endif
+    @if ($period->return_reason)<div class="mb-4 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">Returned: {{ $period->return_reason }}</div>@endif
     @if ($issues && $editable)<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"><p class="font-semibold">Fix before approval:</p><ul class="list-disc pl-5">@foreach (array_slice($issues, 0, 8) as $i)<li>{{ $i }}</li>@endforeach</ul></div>@endif
     @if ($period->finance_sync_message)<p class="mb-4 text-xs text-gray-500">Finance: {{ $period->finance_sync_message }}</p>@endif
     @if (! $canSalary)

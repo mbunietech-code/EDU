@@ -42,7 +42,7 @@
                     @if ($open->checklist)
                         <ul class="mt-3 space-y-1">
                             @foreach ($open->checklist as $i => $item)
-                                <li><form method="POST" action="{{ route('dm.tasks.check', $open) }}">@csrf<input type="hidden" name="item" value="{{ $i }}"><button class="flex items-center gap-2 text-left text-sm"><span class="flex h-4 w-4 items-center justify-center rounded border {{ $item['done'] ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300' }}">@if ($item['done'])<x-dm.icon name="tick" class="h-3 w-3" />@endif</span><span class="{{ $item['done'] ? 'text-gray-400 line-through' : '' }}">{{ $item['text'] }}</span></button></form></li>
+                                <li><form method="POST" action="{{ route('dm.tasks.check', $open) }}">@csrf<input type="hidden" name="item" value="{{ $i }}"><button class="flex items-center gap-2 text-left text-sm"><span class="flex h-4 w-4 items-center justify-center rounded border {{ $item['done'] ? 'border-gray-300 bg-gray-900 text-white' : 'border-gray-300' }}">@if ($item['done'])<x-dm.icon name="tick" class="h-3 w-3" />@endif</span><span class="{{ $item['done'] ? 'text-gray-400 line-through' : '' }}">{{ $item['text'] }}</span></button></form></li>
                             @endforeach
                         </ul>
                     @endif

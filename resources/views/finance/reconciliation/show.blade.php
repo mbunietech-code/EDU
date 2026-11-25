@@ -31,7 +31,7 @@
                             <div class="flex flex-wrap items-center gap-3">
                                 <span class="w-24 shrink-0 text-sm text-gray-600">{{ fin_date($l->txn_date) }}</span>
                                 <span class="min-w-0 flex-1 truncate text-sm text-gray-900">{{ $l->description }}<span class="block text-xs text-gray-500">{{ $l->reference }}</span></span>
-                                <span class="w-32 text-right text-sm font-semibold tabular-nums {{ $l->amount < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ $l->amount > 0 ? '+' : '' }}{{ fin_amount($l->amount) }}</span>
+                                <span class="w-32 text-right text-sm font-semibold tabular-nums {{ $l->amount < 0 ? 'text-red-700' : 'text-gray-700' }}">{{ $l->amount > 0 ? '+' : '' }}{{ fin_amount($l->amount) }}</span>
                                 <x-fin.badge :status="$l->status" />
                                 @if ($isOpen && $l->status !== 'matched')
                                     <button type="button" @click="open = !open" class="fin-link text-xs">Resolve</button>
@@ -88,7 +88,7 @@
                     @foreach ($candidates as $c)
                         <li class="flex items-center justify-between gap-2 px-5 py-2.5">
                             <span class="min-w-0"><a class="fin-link" href="{{ route('fin.ledger.journals.show', $c->journal_entry_id) }}">{{ $c->number }}</a><span class="block truncate text-xs text-gray-500">{{ fin_date($c->entry_date) }} · {{ $c->memo }}</span></span>
-                            <span class="shrink-0 tabular-nums {{ (float) $c->credit > 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ (float) $c->credit > 0 ? '-'.fin_amount($c->credit) : '+'.fin_amount($c->debit) }}</span>
+                            <span class="shrink-0 tabular-nums {{ (float) $c->credit > 0 ? 'text-red-700' : 'text-gray-700' }}">{{ (float) $c->credit > 0 ? '-'.fin_amount($c->credit) : '+'.fin_amount($c->debit) }}</span>
                         </li>
                     @endforeach
                 </ul>

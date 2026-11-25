@@ -6,13 +6,13 @@
         $current = $policies->map(fn ($p) => $p->versions->firstWhere('status', 'current'))->filter();
         $toAck = $me ? $current->filter(fn ($v) => $v->requires_ack && ! in_array($v->id, $myAcks)) : collect();
     @endphp
-    @if ($toAck->isNotEmpty())<div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">You have {{ $toAck->count() }} policy acknowledgement(s) outstanding.</div>@endif
+    @if ($toAck->isNotEmpty())<div class="mb-4 rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900">You have {{ $toAck->count() }} policy acknowledgement(s) outstanding.</div>@endif
     <x-hr.tabs :active="$tab" :tabs="$manage ? ['library' => 'Policy library', 'compliance' => 'Acknowledgement status'] : ['library' => 'Policy library']" />
     @if ($tab === 'compliance' && $manage)
         <x-hr.card flush><div class="fin-scroll"><table class="fin-table"><thead><tr><th>Policy</th><th>Current version</th><th>Effective</th><th class="num">Acknowledged</th><th>Coverage</th></tr></thead><tbody>
             @forelse ($policies as $p)@php $v = $p->versions->firstWhere('status', 'current'); $pct = $v && $active ? round($v->acks_count / $active * 100) : 0; @endphp
                 <tr><td>{{ $p->code }} · {{ $p->title }}</td><td>{{ $v ? 'v'.$v->version : 'Not published' }}</td><td>{{ hr_date($v?->effective_on) }}</td><td class="num">{{ $v ? $v->acks_count.'/'.$active : '—' }}</td>
-                    <td>@if ($v && $v->requires_ack)<div class="flex items-center gap-2"><div class="h-1.5 w-28 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $pct < 80 ? 'bg-amber-500' : 'bg-emerald-500' }}" style="width: {{ $pct }}%"></div></div><span class="text-xs">{{ $pct }}%</span></div>@else<span class="text-xs text-gray-500">No acknowledgement needed</span>@endif</td></tr>
+                    <td>@if ($v && $v->requires_ack)<div class="flex items-center gap-2"><div class="h-1.5 w-28 rounded-full bg-gray-100"><div class="h-1.5 rounded-full {{ $pct < 80 ? 'bg-gray-500' : 'bg-gray-500' }}" style="width: {{ $pct }}%"></div></div><span class="text-xs">{{ $pct }}%</span></div>@else<span class="text-xs text-gray-500">No acknowledgement needed</span>@endif</td></tr>
             @empty<tr><td colspan="5" class="text-gray-500">No policies.</td></tr>@endforelse
         </tbody></table></div></x-hr.card>
     @else

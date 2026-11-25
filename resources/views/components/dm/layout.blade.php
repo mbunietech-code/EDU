@@ -62,7 +62,7 @@
                                 <x-dm.icon :name="$m['icon']" class="h-5 w-5 shrink-0 {{ $active ? 'text-white' : 'text-gray-400 group-hover:text-gray-200' }}" />
                                 <span class="truncate" :class="collapsed && 'lg:hidden'">{{ dm_t($m['label']) }}</span>
                                 @if ($count)
-                                    <span class="ml-auto rounded-full {{ $m['key'] === 'approvals' ? 'bg-amber-400 text-gray-900' : 'bg-gray-700 text-gray-100' }} px-2 py-0.5 text-[11px] font-bold" :class="collapsed && 'lg:hidden'">{{ $count }}</span>
+                                    <span class="ml-auto rounded-full {{ $m['key'] === 'approvals' ? 'bg-gray-500 text-gray-900' : 'bg-gray-700 text-gray-100' }} px-2 py-0.5 text-[11px] font-bold" :class="collapsed && 'lg:hidden'">{{ $count }}</span>
                                 @endif
                             </a>
                         @endforeach
@@ -132,7 +132,7 @@
                     {{-- 05 approvals, 06 my tasks --}}
                     @if (dm_can('digital.content.create'))
                         <a href="{{ route('dm.approvals.index') }}" class="relative rounded-lg p-2 text-gray-600 hover:bg-gray-100" title="{{ dm_t('Approvals') }}" aria-label="Approvals">
-                            <x-dm.icon name="check" />@if ($badges['approvals'])<span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">{{ $badges['approvals'] }}</span>@endif
+                            <x-dm.icon name="check" />@if ($badges['approvals'])<span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gray-500 px-1 text-[10px] font-bold text-white">{{ $badges['approvals'] }}</span>@endif
                         </a>
                         <a href="{{ route('dm.tasks.index', ['scope' => 'mine']) }}" class="relative hidden rounded-lg p-2 text-gray-600 hover:bg-gray-100 sm:inline-flex" title="{{ dm_t('My tasks') }}" aria-label="My tasks">
                             <x-dm.icon name="tasks" />@if ($badges['tasks'])<span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white">{{ $badges['tasks'] }}</span>@endif
@@ -144,7 +144,7 @@
                         <div x-show="open" x-transition x-cloak class="absolute right-0 mt-2 w-80 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
                             <div class="flex items-center justify-between px-3 py-2"><p class="text-sm font-semibold text-gray-900">{{ dm_t('Notifications') }}</p><a href="{{ route('dm.notifications') }}" class="fin-link text-xs">All</a></div>
                             @forelse ($badges['alerts'] as $a)
-                                <a href="{{ $a['url'] }}" class="flex gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $a['level'] === 'critical' ? 'bg-red-600' : ($a['level'] === 'warning' ? 'bg-amber-500' : 'bg-indigo-500') }}"></span><span class="text-sm text-gray-800">{{ $a['title'] }}</span></a>
+                                <a href="{{ $a['url'] }}" class="flex gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $a['level'] === 'critical' ? 'bg-red-600' : ($a['level'] === 'warning' ? 'bg-gray-500' : 'bg-indigo-500') }}"></span><span class="text-sm text-gray-800">{{ $a['title'] }}</span></a>
                             @empty
                                 <p class="px-3 py-5 text-center text-sm text-gray-500">Nothing new.</p>
                             @endforelse
@@ -188,7 +188,7 @@
             </div>
         </header>
         @if (\App\Digital\Support\DmSettings::get('demo_data') === '1')
-            <div class="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800">Local test copy with DEMO campaigns, posts and leads. Nothing is posted to social media; no email, SMS or payment is sent.</div>
+            <div class="border-b border-gray-200 bg-gray-100 px-4 py-2 text-center text-xs font-medium text-gray-900">Local test copy with DEMO campaigns, posts and leads. Nothing is posted to social media; no email, SMS or payment is sent.</div>
         @endif
         <main class="px-4 py-6 sm:px-6 lg:px-8">
             <x-dm.flash />

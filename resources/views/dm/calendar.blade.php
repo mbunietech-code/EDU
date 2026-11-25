@@ -9,8 +9,8 @@
         $next = $view === 'week' ? $anchor->copy()->addWeek() : $anchor->copy()->addMonthNoOverflow();
         $byDay = $posts->groupBy(fn ($p) => $p->scheduled_at->toDateString());
         $evByDay = $events->groupBy(fn ($e) => $e->date->toDateString());
-        $chip = ['draft' => 'bg-gray-100 text-gray-700', 'in_review' => 'bg-indigo-50 text-indigo-700', 'changes_requested' => 'bg-orange-50 text-orange-700', 'approved' => 'bg-emerald-50 text-emerald-700',
-            'scheduled' => 'bg-amber-50 text-amber-800', 'published' => 'bg-emerald-600 text-white', 'failed' => 'bg-red-50 text-red-700'];
+        $chip = ['draft' => 'bg-gray-100 text-gray-700', 'in_review' => 'bg-indigo-50 text-indigo-700', 'changes_requested' => 'bg-gray-100 text-gray-700', 'approved' => 'bg-gray-100 text-gray-700',
+            'scheduled' => 'bg-gray-100 text-gray-900', 'published' => 'bg-gray-900 text-white', 'failed' => 'bg-red-50 text-red-700'];
     @endphp
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ request()->fullUrlWithQuery(['date' => $prev->toDateString()]) }}" class="rounded-lg border border-gray-300 bg-white p-2 hover:bg-gray-50" aria-label="Previous"><x-dm.icon name="chevron-right" class="h-4 w-4 rotate-180" /></a>

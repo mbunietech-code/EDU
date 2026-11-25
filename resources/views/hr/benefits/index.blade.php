@@ -22,7 +22,7 @@
     @elseif ($tab === 'matrix')
         <x-hr.card title="Eligibility matrix" subtitle="Enrolment is refused for worker types not listed on a plan." flush>
             <div class="fin-scroll"><table class="fin-table"><thead><tr><th>Benefit</th>@foreach (config('hr.worker_types') as $w)<th class="text-center">{{ $w }}</th>@endforeach</tr></thead><tbody>
-                @foreach ($plans as $p)<tr><td>{{ $p->name }}</td>@foreach (array_keys(config('hr.worker_types')) as $k)<td class="text-center">@if (! $p->worker_types || in_array($k, $p->worker_types))<x-hr.icon name="tick" class="mx-auto h-4 w-4 text-emerald-600" />@else<span class="text-gray-300">—</span>@endif</td>@endforeach</tr>@endforeach
+                @foreach ($plans as $p)<tr><td>{{ $p->name }}</td>@foreach (array_keys(config('hr.worker_types')) as $k)<td class="text-center">@if (! $p->worker_types || in_array($k, $p->worker_types))<x-hr.icon name="tick" class="mx-auto h-4 w-4 text-gray-700" />@else<span class="text-gray-300">—</span>@endif</td>@endforeach</tr>@endforeach
             </tbody></table></div>
         </x-hr.card>
     @else
