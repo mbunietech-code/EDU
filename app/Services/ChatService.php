@@ -12,6 +12,9 @@ class ChatService
     /** After this many minutes a message can no longer be deleted by anyone: it stays as evidence. */
     public const DELETE_WINDOW_MINUTES = 5;
 
+    /** After this many minutes a message can no longer be edited by anyone. */
+    public const EDIT_WINDOW_MINUTES = 15;
+
     public function __construct(protected NotificationService $notifications)
     {
     }
@@ -73,9 +76,18 @@ class ChatService
      */
     public function edit(ChatMessage $message, bool $asAdmin, string $body): ChatMessage
     {
-        // Editing is switched off: a message stays exactly as it was sent, so every
-        // conversation is an accurate record. Send a new message to correct something.
-        abort(422, 'Messages cannot be edited. Send a new message to correct something.');
+        abort_unless((bool) $message->is_from_admin === $asAdmin, 403);
+        abort_if($message->is_deleted, 422, 'This message was deleted.');
+        abort_unless($message->type === 'text', 422, 'Only text messages can be edited.');
+        abort_if(
+            $message->created_at->lt(now()->subMinutes(self::EDIT_WINDOW_MINUTES)),
+            422,
+            'Messages can only be edited within '.self::EDIT_WINDOW_MINUTES.' minutes of sending. After that they are kept as a record.',
+        );
+
+        $message->update(['body' => $body, 'edited_at' => now()]);
+
+        return $message;
     }
 
     /**
@@ -143,6 +155,8 @@ class ChatService
 
     protected function isEditable(ChatMessage $message): bool
     {
-        return false; // messages are never edited after sending (evidence)
+        return ! $message->is_deleted
+            && $message->type === 'text'
+            && $message->created_at->gte(now()->subMinutes(self::EDIT_WINDOW_MINUTES));
     }
 }
