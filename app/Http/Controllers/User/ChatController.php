@@ -82,7 +82,7 @@ class ChatController extends Controller
                 fn (ChatMessage $message) => $this->chatService->payload($conversation, $message, 'user.chat.attachment', false)
             ),
             'otherOnline' => User::anyAdminOnline(),
-        ]);
+        ] + $this->chatService->presence($conversation, false));
     }
 
     public function update(Conversation $conversation, ChatMessage $message, Request $request)

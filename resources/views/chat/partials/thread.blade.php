@@ -12,6 +12,8 @@
             sendUrl: sendUrl,
             fetchUrl: fetchUrl,
             otherOnline: otherOnline,
+            handler: ((window.__chatMeta || {})[conversationId] || {}).handler || null,
+            attended: !!((window.__chatMeta || {})[conversationId] || {}).attended,
             editingId: null,
             editDraft: '',
             copiedId: null,
@@ -111,6 +113,8 @@
                     if (typeof data.otherOnline === 'boolean') {
                         this.otherOnline = data.otherOnline;
                     }
+                    if ('handler' in data) { this.handler = data.handler; }
+                    if ('attended' in data) { this.attended = !!data.attended; }
                     if (data.messages && data.messages.length) {
                         this.messages = this.messages.concat(data.messages);
                         this.scrollBottom();
@@ -153,6 +157,15 @@
                         body: urlEncoded ? data.toString() : data,
                     });
                     const result = await res.json();
+                    if (res.status === 409 && result.conflict) {
+                        // Someone else is serving this customer: only go on if the person confirms.
+                        if (confirm(result.message + '\n\nSend anyway and take over this conversation?')) {
+                            data.append('takeover', '1');
+                            return this.post(data, urlEncoded);
+                        }
+                        if (urlEncoded && data.get('body')) { this.draft = data.get('body'); }
+                        return;
+                    }
                     if (result.message) {
                         this.messages.push(result.message);
                         this.scrollBottom();
@@ -254,6 +267,20 @@
         </template>
     </div>
 
+    @if ($isAdmin)
+        <div x-show="handler" x-cloak class="shrink-0 border-t border-gray-100 pt-2">
+            <p class="rounded-lg px-3 py-2 text-xs font-medium"
+               :class="handler && handler.mine ? 'bg-gray-100 text-gray-700' : 'border border-amber-300 bg-amber-50 text-amber-900'">
+                <template x-if="handler && handler.mine"><span>You are serving this customer (since <span x-text="handler.since"></span>).</span></template>
+                <template x-if="handler && !handler.mine"><span><strong x-text="handler.name"></strong> is serving this customer (since <span x-text="handler.since"></span>). Please do not interrupt the conversation.</span></template>
+            </p>
+        </div>
+    @else
+        <div x-show="attended" x-cloak class="shrink-0 border-t border-gray-100 pt-2">
+            <p class="rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700">A support agent is attending to you now.</p>
+        </div>
+    @endif
+
     <div class="flex shrink-0 items-end gap-2 border-t border-gray-100 bg-white/90 pb-2 pt-3 backdrop-blur">
         <label class="cursor-pointer rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-indigo-600" title="Attach image / video">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -286,4 +313,5 @@
     </div>
 </div>
 
-<script>window.__chatThread = window.__chatThread || {}; window.__chatThread[{{ $conversation->id }}] = @json($payload);</script>
+<script>window.__chatThread = window.__chatThread || {}; window.__chatThread[{{ $conversation->id }}] = @json($payload);
+window.__chatMeta = window.__chatMeta || {}; window.__chatMeta[{{ $conversation->id }}] = @json(app(\App\Services\ChatService::class)->presence($conversation, (bool) $isAdmin));</script>

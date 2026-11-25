@@ -15,7 +15,29 @@ class Conversation extends Model
 
     protected $fillable = [
         'user_id',
+        'handled_by',
+        'handled_at',
     ];
+
+    protected $casts = ['handled_at' => 'datetime'];
+
+    /** A staff member counts as "serving" a customer for this long after their last reply. */
+    public const HANDLER_MINUTES = 10;
+
+    public function handler(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'handled_by');
+    }
+
+    /** The staff member who replied within the last HANDLER_MINUTES, if any. */
+    public function activeHandler(): ?User
+    {
+        if (! $this->handled_by || ! $this->handled_at || $this->handled_at->lt(now()->subMinutes(self::HANDLER_MINUTES))) {
+            return null;
+        }
+
+        return $this->handler;
+    }
 
     public function user(): BelongsTo
     {

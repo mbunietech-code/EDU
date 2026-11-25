@@ -13,6 +13,7 @@ class ChatMessage extends Model
     protected $fillable = [
         'conversation_id',
         'is_from_admin',
+        'sender_id',
         'type',
         'body',
         'file_path',

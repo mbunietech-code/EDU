@@ -16,6 +16,7 @@
                 </span>
                 <div>
                     <p class="text-sm font-semibold text-gray-900">{{ config('app.name', 'MbunieEduHub') }} Support</p>
+                    <p class="text-xs text-gray-500">You are chatting with our support team.</p>
                     <p class="text-xs flex items-center gap-1" :class="otherOnline ? 'text-emerald-600' : 'text-gray-400'">
                         <span class="h-2 w-2 rounded-full" :class="otherOnline ? 'bg-emerald-500' : 'bg-gray-300'"></span>
                         <span x-text="otherOnline ? 'Online' : 'Offline'"></span>

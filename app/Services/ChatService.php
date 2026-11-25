@@ -42,8 +42,20 @@ class ChatService
 
         $validated = $request->validate($rules);
 
+        // Another staff member is already serving this customer: ask before cutting in.
+        if ($fromAdmin && ! $request->boolean('takeover')) {
+            $current = $conversation->activeHandler();
+            if ($current && (int) $current->id !== (int) auth()->id()) {
+                abort(response()->json([
+                    'conflict' => true,
+                    'message' => $current->name.' is serving this customer right now. Please do not interrupt their conversation.',
+                ], 409));
+            }
+        }
+
         $message = $conversation->messages()->create([
             'is_from_admin' => $fromAdmin,
+            'sender_id' => $fromAdmin ? auth()->id() : null,
             'type' => $type,
             'body' => $validated['body'] ?? null,
         ]);
@@ -58,6 +70,9 @@ class ChatService
         }
 
         $conversation->touch();
+        if ($fromAdmin && auth()->id()) {
+            $conversation->forceFill(['handled_by' => auth()->id(), 'handled_at' => now()])->save();
+        }
 
         if ($fromAdmin) {
             $this->notifications->notifyUserNewChatMessage($conversation);
@@ -144,6 +159,26 @@ class ChatService
             'mine' => $mine,
             'editable' => $mine && $this->isEditable($message),
             'deletable' => $mine && $this->isDeletable($message),
+        ];
+    }
+
+    /**
+     * Who is serving this conversation, for the chat page. Staff see the name; the customer only learns
+     * that someone from support is attending to them (never a name or a title).
+     *
+     * @return array{handler: ?array{name: string, mine: bool, since: string}, attended: bool}
+     */
+    public function presence(Conversation $conversation, bool $viewerIsAdmin): array
+    {
+        $current = $conversation->activeHandler();
+
+        return [
+            'attended' => (bool) $current,
+            'handler' => ($viewerIsAdmin && $current) ? [
+                'name' => $current->name,
+                'mine' => (int) $current->id === (int) auth()->id(),
+                'since' => $conversation->handled_at->format('H:i'),
+            ] : null,
         ];
     }
 

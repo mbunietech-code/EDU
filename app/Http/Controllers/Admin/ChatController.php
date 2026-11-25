@@ -31,7 +31,7 @@ class ChatController extends Controller
         $conversations = Conversation::query()
             ->adminInbox($search, $period)
             ->inboxStatus($status)
-            ->with(['user', 'latestMessage'])
+            ->with(['user', 'latestMessage', 'handler:id,name'])
             ->withCount(['messages as unread' => fn ($query) => $query->where('is_from_admin', false)->where('is_read', false)])
             ->latest('updated_at')
             ->paginate(20)
@@ -113,7 +113,7 @@ class ChatController extends Controller
                 fn (ChatMessage $message) => $this->chatService->payload($conversation, $message, 'admin.chat.attachment', true)
             ),
             'otherOnline' => $conversation->user->isOnline(),
-        ]);
+        ] + $this->chatService->presence($conversation, true));
     }
 
     public function update(Conversation $conversation, ChatMessage $message, Request $request)
