@@ -10,6 +10,9 @@ class ChatService
 {
     public const EDIT_WINDOW_MINUTES = 30;
 
+    /** After this many minutes a message can no longer be deleted by anyone: it stays as evidence. */
+    public const DELETE_WINDOW_MINUTES = 5;
+
     public function __construct(protected NotificationService $notifications)
     {
     }
@@ -88,12 +91,18 @@ class ChatService
     /**
      * Tombstone a message — the row stays (for the other side's history
      * scroll position) but its content is gone and it renders as
-     * "This message was deleted". Any time, no window.
+     * "This message was deleted". Only within DELETE_WINDOW_MINUTES of sending.
      */
     public function delete(ChatMessage $message, bool $asAdmin): ChatMessage
     {
-        // Customers delete their own messages; admins may remove any message.
-        abort_unless($asAdmin || ! $message->is_from_admin, 403);
+        // Each side deletes only its own messages, and only for a few minutes after sending.
+        // Later, the conversation is kept exactly as written so it can be used as evidence.
+        abort_unless((bool) $message->is_from_admin === $asAdmin, 403);
+        abort_if(
+            ! $this->isDeletable($message),
+            422,
+            'Messages can only be deleted within '.self::DELETE_WINDOW_MINUTES.' minutes of sending. After that they are kept as a record.',
+        );
 
         if ($message->file_path) {
             \Illuminate\Support\Facades\Storage::disk('private')->delete($message->file_path);
@@ -132,8 +141,14 @@ class ChatService
             'auto' => (bool) $message->is_auto,
             'mine' => $mine,
             'editable' => $mine && $this->isEditable($message),
-            'deletable' => $mine || $viewerIsAdmin,
+            'deletable' => $mine && $this->isDeletable($message),
         ];
+    }
+
+    protected function isDeletable(ChatMessage $message): bool
+    {
+        return ! $message->is_deleted
+            && $message->created_at->gte(now()->subMinutes(self::DELETE_WINDOW_MINUTES));
     }
 
     protected function isEditable(ChatMessage $message): bool
