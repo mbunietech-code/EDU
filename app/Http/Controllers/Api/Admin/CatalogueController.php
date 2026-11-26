@@ -384,7 +384,7 @@ class CatalogueController extends Controller
             'country' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'deadline' => ['nullable', 'date'],
-            'apply_url' => ['nullable', 'url', 'max:500'],
+            'apply_url' => ['nullable', 'url', 'max:2048'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'is_featured' => ['boolean'],
             'sort_order' => ['nullable', 'integer'],
