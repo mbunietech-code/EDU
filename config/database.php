@@ -15,7 +15,8 @@ $hostIsLocal = $host && (
     || str_ends_with((string) $host, '.local')
 );
 
-$isProduction = $host ? ! $hostIsLocal : PHP_OS_FAMILY !== 'Windows';
+// APP_ENV=local always means the local database, even when opened through a tunnel (ngrok) address.
+$isProduction = env('APP_ENV') === 'local' ? false : ($host ? ! $hostIsLocal : PHP_OS_FAMILY !== 'Windows');
 
 $dbCredentials = [
     'host' => env('DB_HOST', env($isProduction ? 'HOSTINGER_DB_HOST' : 'LOCAL_DB_HOST', '127.0.0.1')),
