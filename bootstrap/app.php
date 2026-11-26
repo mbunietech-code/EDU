@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Behind a local tunnel (ngrok) the browser uses https: trust that proxy only when told to.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: explode(',', $proxies));
+        }
+
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             '2fa' => TwoFactorMiddleware::class,
