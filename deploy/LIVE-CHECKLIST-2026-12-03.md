@@ -67,19 +67,25 @@ The only genuinely new tables for this release are covered by
 1. **Backup** live database and `storage/` + `.env`.
 2. Fix `schema_alters` (blocker A).
 3. Confirm keys on `users` / `orders` (blocker B).
-4. Apply alters 0047–0057 (Admin → Database). 0057 must run **before** the new chat
+4. Apply alters 0047–0059 (Admin → Database). 0057 must run **before** the new chat
    code is live, otherwise the chat page queries missing tables.
-5. Upload the code (translation, status badges, remote support, 3-minute delete,
+5. Seed the Finance chart of accounts once (safe to re-run):
+   ```bash
+   php artisan db:seed --class=FinanceMasterSeeder --force
+   ```
+   Without it, “Link to ledger” fails with
+   `Posting account “Cash and bank (header)” is not set up`.
+6. Upload the code (translation, status badges, remote support, 3-minute delete,
    customer renewal, profile edits, etc.).
-6. Set env keys:
+7. Set env keys:
    ```env
    REMOTE_SUPPORT_ENABLED=true
    REMOTE_SUPPORT_SESSION_MINUTES=30
    MESHCENTRAL_URL=            # after the VPS is ready
    MESHCENTRAL_ASSISTANT_URL=
    ```
-7. `php artisan optimize:clear` (and restart the queue if it runs).
-8. Smoke test: `/`, `/login`, `/admin`, `/admin/users`, `/admin/messages`,
+8. `php artisan optimize:clear` (and restart the queue if it runs).
+9. Smoke test: `/`, `/login`, `/admin`, `/admin/users`, `/admin/messages`,
    `/admin/messages/{id}`, `/admin/finance`, `/hr`, `/digital`, `/my-orders`.
 
 ## Alipay data correction (finance, not schema)
@@ -96,18 +102,35 @@ UPDATE finance_money_accounts
 SET currency = 'CNY',
     opening_balance = 107711.34,          -- 267.98 × 401.937969 (03 Dec 2026)
     opening_date = '2026-12-03',
-    notes = 'CNY 267.98 at 401.937969 TZS/CNY (03 Dec 2026). Opening balance only; ledger reconciliation pending.'
+    notes = 'CNY 267.98 at 401.937969 TZS/CNY (03 Dec 2026). Opening balance only. Ledger reconciliation pending.'
 WHERE id = 1;
 ```
 
-### Ledger gap on Alipay
+(On live this was applied by `0058_2026_12_03_alipay_cny_balance.sql`. Never put a
+`;` inside the quoted note: the alter runner splits on every semicolon.)
 
-- Ledger balance: **TZS 1,237,999.30**
-- Real wallet: **CNY 267.98 ≈ TZS 107,711.34**
-- There are **39 `finance_money_transfers`** rows marked `posted` with
-  `journal_entry_id = NULL`; **none** has a journal entry.
-- Net effect of posting them on Alipay: **−TZS 1,158,000**, leaving ≈ TZS 79,999.30.
-- Remaining difference to the real balance: **TZS 27,712.04** (needs a category).
+### Live finance go-live (done 2026-12-03)
 
-Do not post these automatically. Open Finance → Transfers and approve/post the real
-ones, then reconcile the remaining difference against owner drawings/expenses.
+- Ran `FinanceMasterSeeder` (chart of accounts, tax codes, currencies, approval rule).
+- Applied `0059_2026_12_03_zero_other_wallet_openings.sql`: every non-Alipay
+  account opening balance is 0 (the old Vodacom 62,151 was stale).
+- Linked all four money accounts to the ledger:
+  - Alipay → GL 1101, ledger **TZS 107,711.34**
+  - WeChat Pay → GL 1102, TZS 0
+  - MIX by YAS → GL 1103, TZS 0
+  - Vodacom → GL 1104, TZS 0
+- Money accounts total on live: **TZS 107,711.34**.
+
+### Old transfers — do not post yet
+
+The dry-run copy (which still had the old sales ledger) showed Alipay at
+**TZS 1,237,999.30**. Live never had the money accounts linked, so its ledger starts
+clean at **TZS 107,711.34** — the real float.
+
+There are **39 `finance_money_transfers`** rows in the old production table marked
+`posted` with `journal_entry_id = NULL` (none has a journal entry). Posting them now
+would push Alipay negative, because the sales/receipts that funded those transfers are
+not in the new ledger.
+
+Leave them unposted until the old sales history is imported, then post the real
+transfers and reconcile any remainder against owner drawings/expenses.
