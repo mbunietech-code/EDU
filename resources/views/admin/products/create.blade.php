@@ -30,6 +30,12 @@
                     <x-input-error :messages="$errors->get('price')" class="mt-2" />
                 </div>
                 <div>
+                    <x-input-label for="cost_price" value="Wholesale cost (TZS)" />
+                    <x-text-input id="cost_price" class="mbui-input mt-1" type="number" step="0.01" min="0" name="cost_price" :value="old('cost_price', 0)" required />
+                    <p class="mt-1 text-xs text-gray-500">Example: sale 10,000 with cost 8,000 returns 8,000 to capital and leaves 2,000 profit.</p>
+                    <x-input-error :messages="$errors->get('cost_price')" class="mt-2" />
+                </div>
+                <div>
                     <x-input-label for="status" value="Status" />
                     <select id="status" name="status" class="mbui-input mt-1">
                         @foreach (['draft', 'published', 'archived'] as $status)

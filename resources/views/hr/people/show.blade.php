@@ -4,6 +4,18 @@
         @if (hr_can('hr.people.manage'))
             <x-hr.btn variant="secondary" icon="pencil" :href="route('hr.people.edit', $person)">Edit</x-hr.btn>
             <x-hr.btn variant="secondary" type="button" x-data x-on:click="$dispatch('open-modal', 'status')">Change status</x-hr.btn>
+            @if ($person->user)
+                <form method="POST" action="{{ route('hr.people.unlink', $person) }}" onsubmit="return confirm('Unlink this HR record from {{ addslashes($person->user->name) }}? Both records stay.')">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50">Unlink team account</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('hr.people.destroy', $person) }}" onsubmit="return confirm('Delete {{ addslashes($person->fullName()) }} from the HR directory? This keeps payroll and leave history out of view but does not delete any login account.')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50">Delete person</button>
+                </form>
+            @endif
         @endif
         @if (hr_can('hr.payroll.prepare') && hr_can('hr.salary.view'))
             <x-hr.btn variant="secondary" icon="payroll" type="button" x-data x-on:click="$dispatch('open-modal', 'salary')">Salary change</x-hr.btn>

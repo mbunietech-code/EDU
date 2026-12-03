@@ -9,11 +9,17 @@ use Illuminate\Http\Request;
 class ChatService
 {
 
-    /** After this many minutes a message can no longer be deleted by anyone: it stays as evidence. */
-    public const DELETE_WINDOW_MINUTES = 5;
+    /** A customer may retract a message for 3 minutes only; after that it stays as evidence. */
+    public const CUSTOMER_DELETE_WINDOW_MINUTES = 3;
 
-    /** After this many minutes a message can no longer be edited by anyone. */
-    public const EDIT_WINDOW_MINUTES = 15;
+    /** Staff keep the existing 5-minute delete window for their own messages. */
+    public const ADMIN_DELETE_WINDOW_MINUTES = 5;
+
+    /** A customer may edit a message for the same 3 minutes, so old text cannot be rewritten later. */
+    public const CUSTOMER_EDIT_WINDOW_MINUTES = 3;
+
+    /** Staff keep the existing 15-minute edit window. */
+    public const ADMIN_EDIT_WINDOW_MINUTES = 15;
 
     public function __construct(protected NotificationService $notifications)
     {
@@ -94,10 +100,11 @@ class ChatService
         abort_unless((bool) $message->is_from_admin === $asAdmin, 403);
         abort_if($message->is_deleted, 422, 'This message was deleted.');
         abort_unless($message->type === 'text', 422, 'Only text messages can be edited.');
+        $window = $this->editWindow($asAdmin);
         abort_if(
-            $message->created_at->lt(now()->subMinutes(self::EDIT_WINDOW_MINUTES)),
+            $message->created_at->lt(now()->subMinutes($window)),
             422,
-            'Messages can only be edited within '.self::EDIT_WINDOW_MINUTES.' minutes of sending. After that they are kept as a record.',
+            'Messages can only be edited within '.$window.' minutes of sending. After that they are kept as a record.',
         );
 
         $message->update(['body' => $body, 'edited_at' => now()]);
@@ -108,17 +115,18 @@ class ChatService
     /**
      * Tombstone a message — the row stays (for the other side's history
      * scroll position) but its content is gone and it renders as
-     * "This message was deleted". Only within DELETE_WINDOW_MINUTES of sending.
+     * "This message was deleted". Only within the sender's own window of sending.
      */
     public function delete(ChatMessage $message, bool $asAdmin): ChatMessage
     {
         // Each side deletes only its own messages, and only for a few minutes after sending.
-        // Later, the conversation is kept exactly as written so it can be used as evidence.
+        // Customers get 3 minutes (evidence for disputes); staff keep 5.
         abort_unless((bool) $message->is_from_admin === $asAdmin, 403);
+        $window = $this->deleteWindow($asAdmin);
         abort_if(
-            ! $this->isDeletable($message),
+            ! $this->isDeletable($message, $asAdmin),
             422,
-            'Messages can only be deleted within '.self::DELETE_WINDOW_MINUTES.' minutes of sending. After that they are kept as a record.',
+            'Messages can only be deleted within '.$window.' minutes of sending. After that they are kept as a record.',
         );
 
         if ($message->file_path) {
@@ -157,8 +165,8 @@ class ChatService
             'edited' => (bool) $message->edited_at,
             'auto' => (bool) $message->is_auto,
             'mine' => $mine,
-            'editable' => $mine && $this->isEditable($message),
-            'deletable' => $mine && $this->isDeletable($message),
+            'editable' => $mine && $this->isEditable($message, $viewerIsAdmin),
+            'deletable' => $mine && $this->isDeletable($message, $viewerIsAdmin),
         ];
     }
 
@@ -201,16 +209,26 @@ class ChatService
         $query->update(['read_at' => now()]);
     }
 
-    protected function isDeletable(ChatMessage $message): bool
+    protected function isDeletable(ChatMessage $message, bool $asAdmin): bool
     {
         return ! $message->is_deleted
-            && $message->created_at->gte(now()->subMinutes(self::DELETE_WINDOW_MINUTES));
+            && $message->created_at->gte(now()->subMinutes($this->deleteWindow($asAdmin)));
     }
 
-    protected function isEditable(ChatMessage $message): bool
+    protected function isEditable(ChatMessage $message, bool $asAdmin): bool
     {
         return ! $message->is_deleted
             && $message->type === 'text'
-            && $message->created_at->gte(now()->subMinutes(self::EDIT_WINDOW_MINUTES));
+            && $message->created_at->gte(now()->subMinutes($this->editWindow($asAdmin)));
+    }
+
+    private function deleteWindow(bool $asAdmin): int
+    {
+        return $asAdmin ? self::ADMIN_DELETE_WINDOW_MINUTES : self::CUSTOMER_DELETE_WINDOW_MINUTES;
+    }
+
+    private function editWindow(bool $asAdmin): int
+    {
+        return $asAdmin ? self::ADMIN_EDIT_WINDOW_MINUTES : self::CUSTOMER_EDIT_WINDOW_MINUTES;
     }
 }

@@ -21,6 +21,7 @@ use App\Hr\Services\ApprovalService;
 use App\Hr\Services\LeaveService;
 use App\Hr\Services\Navigator;
 use App\Hr\Services\OperationsService;
+use App\Hr\Services\PeopleService;
 use App\Hr\Services\TimeService;
 use App\Hr\Support\Audit;
 use App\Models\User;
@@ -215,7 +216,8 @@ class CoreController extends Controller
 
     public function locale(Request $request)
     {
-        $request->session()->put('ui_locale', $request->input('locale') === 'sw' ? 'sw' : 'en');
+        $locale = (string) $request->input('locale');
+        $request->session()->put('ui_locale', in_array($locale, ['en', 'sw', 'zh'], true) ? $locale : 'en');
 
         return back();
     }
@@ -251,6 +253,27 @@ class CoreController extends Controller
         $onboarding = Onboarding::with('tasks')->where('staff_id', $p->id)->where('status', 'in_progress')->first();
 
         return view('hr.me', compact('p', 'today', 'balances', 'shift', 'payslips', 'requests', 'announcements', 'onboarding') + ['leave' => $leave]);
+    }
+
+    public function updateMyDetails(Request $request, PeopleService $people)
+    {
+        $p = $request->user()->person;
+        abort_unless($p, 403, 'Your login is not linked to an HR record yet. Ask HR to link it.');
+
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:40'],
+            'alternative_phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'region' => ['nullable', 'string', 'max:80'],
+            'district' => ['nullable', 'string', 'max:80'],
+            'emergency_contact' => ['nullable', 'string', 'max:120'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $people->updateSelf($p, $data);
+
+        return back()->with('success', 'Your details were updated. Name, position, salary and bank changes still go through HR.');
     }
 
     public function clock(Request $request, TimeService $time)

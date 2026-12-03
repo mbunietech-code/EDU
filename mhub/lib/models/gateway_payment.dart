@@ -5,6 +5,7 @@ class PaymentOptions {
     required this.amountLabel,
     required this.mobile,
     required this.manual,
+    this.channels,
     this.card,
     this.payPal,
     this.active,
@@ -12,6 +13,10 @@ class PaymentOptions {
 
   final int orderId;
   final String amountLabel;
+
+  /// Every way to pay in the admin's priority order. Null from servers
+  /// older than the channels update: then mobile / card / payPal are used.
+  final List<PaymentChannelOption>? channels;
   final List<MobileGatewayOption> mobile;
   final ChargeOffer? card;
   final ChargeOffer? payPal;
@@ -23,6 +28,9 @@ class PaymentOptions {
   factory PaymentOptions.fromJson(Map<String, dynamic> j) => PaymentOptions(
         orderId: (j['order_id'] as num).toInt(),
         amountLabel: j['amount_label'] as String? ?? '',
+        channels: (j['channels'] as List?)
+            ?.map((e) => PaymentChannelOption.fromJson(e as Map<String, dynamic>))
+            .toList(),
         mobile: ((j['mobile'] as List?) ?? const [])
             .map((e) => MobileGatewayOption.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -30,6 +38,64 @@ class PaymentOptions {
         payPal: j['paypal'] == null ? null : ChargeOffer.fromJson(j['paypal'] as Map<String, dynamic>),
         manual: j['manual'] as bool? ?? false,
         active: j['active'] == null ? null : GatewayPayment.fromJson(j['active'] as Map<String, dynamic>),
+      );
+}
+
+/// One way to pay (M-Pesa via ClickPesa, card via PesaPal, ...).
+class PaymentChannelOption {
+  const PaymentChannelOption({
+    required this.code,
+    required this.name,
+    required this.kind,
+    required this.flow,
+    required this.needsPhone,
+    required this.needsName,
+    this.gatewayLabel,
+    this.amount,
+    this.currency,
+  });
+
+  final String code;
+  final String name;
+
+  /// mobile | card | bank | wallet | manual
+  final String kind;
+
+  /// push (PIN prompt) | hosted (PesaPal form) | card | paypal | manual
+  final String flow;
+  final bool needsPhone;
+  final bool needsName;
+  final String? gatewayLabel;
+  final double? amount;
+  final String? currency;
+
+  bool get isManual => flow == 'manual';
+  bool get isPush => flow == 'push';
+
+  /// Opens the provider's form in the in-app browser.
+  bool get opensPage => flow == 'hosted' || flow == 'card' || flow == 'paypal';
+
+  /// "TZS 45,000" / "USD 18.00".
+  String? get chargeLabel {
+    final a = amount;
+    if (a == null || currency == null) return null;
+    if (currency == 'TZS') {
+      final whole = a.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+      return 'TZS $whole';
+    }
+    return '$currency ${a.toStringAsFixed(2)}';
+  }
+
+  factory PaymentChannelOption.fromJson(Map<String, dynamic> j) => PaymentChannelOption(
+        code: j['code'] as String,
+        name: j['name'] as String? ?? '',
+        kind: j['kind'] as String? ?? 'mobile',
+        flow: j['flow'] as String? ?? 'push',
+        needsPhone: j['needs_phone'] as bool? ?? false,
+        needsName: j['needs_name'] as bool? ?? false,
+        gatewayLabel: j['gateway_label'] as String?,
+        amount: (j['amount'] as num?)?.toDouble(),
+        currency: j['currency'] as String?,
       );
 }
 

@@ -31,6 +31,12 @@ return [
         ],
     ],
 
+    // Inbound Finance API used by HR and Digital Marketing (X-Finance-Key).
+    'finance' => [
+        'url' => env('FINANCE_API_URL', env('APP_URL').'/api/finance/v1'),
+        'key' => env('FINANCE_API_KEY'),
+    ],
+
     /*
     | Firebase Cloud Messaging — push notifications for the MHub app.
     | credentials: path to the service-account JSON (Project settings ->

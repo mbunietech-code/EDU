@@ -97,6 +97,10 @@ Route::view('/terms', 'public.legal.terms')->name('public.terms');
 Route::view('/privacy', 'public.legal.privacy')->name('public.privacy');
 Route::view('/account/delete', 'public.legal.account-deletion')->name('public.account-deletion');
 
+// One language choice (English / Kiswahili) for the whole site — public pages,
+// the customer dashboard and the admin console. Stored in the session.
+Route::post('/locale', \App\Http\Controllers\UiLocaleController::class)->name('ui.locale');
+
 Route::get('/scholarships', [PublicScholarshipController::class, 'index'])->name('public.scholarships.index');
 Route::get('/scholarships/{scholarship:slug}', [PublicScholarshipController::class, 'show'])->name('public.scholarships.show');
 
@@ -184,6 +188,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/messages/{conversation}/{message}', [UserChatController::class, 'destroy'])->name('user.chat.destroy');
     Route::get('/messages/{conversation}/file/{message}', [UserChatController::class, 'attachment'])->name('user.chat.attachment');
 
+    // Remote support: the customer opens the one-time link, allows control, or ends it.
+    Route::get('/remote-support/{token}', [\App\Http\Controllers\RemoteSupportController::class, 'show'])
+        ->middleware('throttle:60,1')->name('remote-support.show');
+    Route::post('/remote-support/{token}/allow', [\App\Http\Controllers\RemoteSupportController::class, 'allow'])
+        ->middleware('throttle:10,1')->name('remote-support.allow');
+    Route::post('/remote-support/{token}/end', [\App\Http\Controllers\RemoteSupportController::class, 'endByCustomer'])
+        ->middleware('throttle:10,1')->name('remote-support.end');
+
     Route::get('/my-subscriptions', [SubscriptionController::class, 'index'])->name('user.subscriptions.index');
     Route::get('/my-subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('user.subscriptions.show');
 
@@ -195,6 +207,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('user.profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('user.profile.update');
+Route::patch('/profile/hr', [ProfileController::class, 'updateHr'])->name('user.profile.hr');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('user.profile.password');
     // Settings live on the profile page now; old links still land there.
     Route::redirect('/settings', '/profile')->name('user.settings');
@@ -294,6 +307,7 @@ Route::prefix('admin')
             Route::post('users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
             Route::post('users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
             Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        Route::post('users/{user}/email', [AdminUserController::class, 'sendEmail'])->name('users.email');
         });
 
         // --- Company assets (what Mbunie pays for and when it ends) ---------
@@ -328,6 +342,7 @@ Route::prefix('admin')
             Route::get('team/{user}/edit', [AdminTeamController::class, 'edit'])->name('team.edit');
             Route::put('team/{user}', [AdminTeamController::class, 'update'])->name('team.update');
             Route::delete('team/{user}', [AdminTeamController::class, 'destroy'])->name('team.destroy');
+        Route::post('team/{user}/unlink-hr', [AdminTeamController::class, 'unlinkHr'])->name('team.unlink-hr');
         });
 
         // --- Database (schema changes & backup) — super admin only -------
@@ -500,6 +515,10 @@ Route::prefix('admin')
             Route::get('messages/{conversation}', [AdminChatController::class, 'show'])->name('chat.show');
             Route::get('messages/{conversation}/fetch', [AdminChatController::class, 'fetch'])->name('chat.fetch');
             Route::get('messages/{conversation}/file/{message}', [AdminChatController::class, 'attachment'])->name('chat.attachment');
+            Route::post('messages/{conversation}/remote-support', [\App\Http\Controllers\RemoteSupportController::class, 'store'])
+                ->name('chat.remote-support.store');
+            Route::post('remote-support/{remoteSupportSession}/end', [\App\Http\Controllers\RemoteSupportController::class, 'end'])
+                ->name('chat.remote-support.end');
         });
         Route::middleware('can:chat.manage')->group(function () {
             Route::post('messages/create', [AdminChatController::class, 'start'])->name('chat.start');

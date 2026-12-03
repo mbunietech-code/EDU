@@ -1,25 +1,36 @@
 @props(['action'])
-{{-- Language switch for the top bar: Tanzania flag = Kiswahili, UK flag = English. One choice for Finance, HR and Digital Marketing. --}}
-@php $sw = app()->getLocale() === 'sw'; @endphp
-<form method="POST" action="{{ $action }}" class="flex items-center gap-1 px-1" role="group" aria-label="Language">
-    @csrf
-    <button type="submit" name="locale" value="en" title="English" aria-label="English" aria-pressed="{{ $sw ? 'false' : 'true' }}"
-            class="rounded-md p-0.5 {{ $sw ? 'opacity-60 hover:opacity-100' : 'ring-2 ring-gray-900' }}">
-        <svg viewBox="0 0 60 40" class="block h-4 w-6 rounded-sm" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="60" height="40" fill="#012169"/>
-            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
-            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/>
-            <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="13"/>
-            <path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="8"/>
+{{-- Language menu for the top bar: shows the current country flag; clicking it lists every language to choose from. --}}
+@php
+    $locale = in_array(app()->getLocale(), ['sw', 'zh'], true) ? app()->getLocale() : 'en';
+    $languages = ['en' => 'English', 'sw' => 'Kiswahili', 'zh' => '中文'];
+@endphp
+<div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+    <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+            aria-haspopup="true" aria-label="Language" title="Language"
+            class="flex items-center gap-1 rounded-md p-1 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900">
+        <x-flag :code="$locale" />
+        <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
         </svg>
     </button>
-    <button type="submit" name="locale" value="sw" title="Kiswahili" aria-label="Kiswahili" aria-pressed="{{ $sw ? 'true' : 'false' }}"
-            class="rounded-md p-0.5 {{ $sw ? 'ring-2 ring-gray-900' : 'opacity-60 hover:opacity-100' }}">
-        <svg viewBox="0 0 30 20" class="block h-4 w-6 rounded-sm" aria-hidden="true">
-            <rect width="30" height="20" fill="#1eb53a"/>
-            <polygon points="0,20 30,0 30,20" fill="#00a3dd"/>
-            <line x1="0" y1="20" x2="30" y2="0" stroke="#fcd116" stroke-width="7"/>
-            <line x1="0" y1="20" x2="30" y2="0" stroke="#000000" stroke-width="4.4"/>
-        </svg>
-    </button>
-</form>
+
+    <template x-if="open">
+        <div class="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+            <form method="POST" action="{{ $action }}">
+                @csrf
+                @foreach ($languages as $code => $label)
+                    <button type="submit" name="locale" value="{{ $code }}"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm {{ $code === $locale ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50' }}">
+                        <x-flag :code="$code" />
+                        <span class="flex-1">{{ $label }}</span>
+                        @if ($code === $locale)
+                            <svg class="h-4 w-4 text-green-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                            </svg>
+                        @endif
+                    </button>
+                @endforeach
+            </form>
+        </div>
+    </template>
+</div>

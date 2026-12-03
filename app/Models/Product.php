@@ -16,6 +16,7 @@ class Product extends Model
         'description',
         'features',
         'price',
+        'cost_price',
         'image',
         'status',
         'type',
@@ -30,6 +31,8 @@ class Product extends Model
 
     protected $casts = [
         'features' => 'array',
+        'price' => 'decimal:2',
+        'cost_price' => 'decimal:2',
         'is_featured' => 'boolean',
         'type' => 'string',
     ];

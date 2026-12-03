@@ -2,6 +2,9 @@
 
 use Illuminate\Http\Request;
 
+// Deprecations from PHP itself must go to the log, not the page.
+ini_set('display_errors', '0');
+
 define('LARAVEL_START', microtime(true));
 
 // Determine if the application is in maintenance mode...

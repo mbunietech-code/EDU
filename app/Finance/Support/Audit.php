@@ -45,7 +45,7 @@ final class Audit
             $log->save();
 
             return $log;
-        });
+        }, 5);
     }
 
     /** Records a blocked or suspicious action for the Internal Controls page. */

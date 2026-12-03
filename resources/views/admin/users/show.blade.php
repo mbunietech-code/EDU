@@ -47,6 +47,27 @@
         </x-mbui.card>
     @endif
 
+    @if (auth()->user()->can('users.manage'))
+        <x-mbui.card class="mt-6">
+            <h2 class="text-base font-semibold text-gray-900">Send email</h2>
+            <p class="mt-1 text-sm text-gray-500">Send a direct email to {{ $user->email }}. Mail settings are under Admin → Settings → Mail.</p>
+            <form method="POST" action="{{ route('admin.users.email', $user) }}" class="mt-4 space-y-3">
+                @csrf
+                <div>
+                    <x-input-label for="email-subject" value="Subject" />
+                    <x-text-input id="email-subject" class="mbui-input mt-1" type="text" name="subject" :value="old('subject')" required maxlength="150" />
+                    <x-input-error :messages="$errors->get('subject')" class="mt-2" />
+                </div>
+                <div>
+                    <x-input-label for="email-message" value="Message" />
+                    <textarea id="email-message" name="message" rows="5" required maxlength="5000" class="mbui-input mt-1">{{ old('message') }}</textarea>
+                    <x-input-error :messages="$errors->get('message')" class="mt-2" />
+                </div>
+                <x-mbui.button type="submit">Send email</x-mbui.button>
+            </form>
+        </x-mbui.card>
+    @endif
+
     @can('learning.manage')
         <x-mbui.card class="mt-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

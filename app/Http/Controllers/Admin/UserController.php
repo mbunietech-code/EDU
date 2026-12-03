@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\DeletionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -37,6 +38,34 @@ class UserController extends Controller
         $user->load(['orders.product', 'orders.plan', 'orders.tool', 'subscriptions.product', 'subscriptions.plan', 'payments']);
 
         return view('admin.users.show', compact('user'));
+    }
+
+    /** Send a direct one-off email to this customer from the admin panel. */
+    public function sendEmail(Request $request, User $user)
+    {
+        abort_if($user->isGuest(), 404);
+
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:150'],
+            'message' => ['required', 'string', 'max:5000'],
+        ]);
+
+        try {
+            Mail::raw($data['message'], function ($mail) use ($user, $data) {
+                $mail->to($user->email)->subject($data['subject']);
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Email was not sent: '.$e->getMessage());
+        }
+
+        \App\Models\ActivityLog::log('user_email_sent', 'User', $user->id, [
+            'email' => $user->email,
+            'subject' => $data['subject'],
+        ]);
+
+        return back()->with('success', 'Email sent to '.$user->email.'.');
     }
 
     /** Correct a user's name or email (e.g. a typo, or they lost the old address). */

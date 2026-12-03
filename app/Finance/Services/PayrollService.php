@@ -38,7 +38,7 @@ class PayrollService
     {
         $month = Carbon::parse($payload['period_month'])->startOfMonth();
         $existing = PayrollPeriod::whereDate('period_month', $month->toDateString())->first();
-        if ($existing && ! in_array($existing->status, ['draft', 'returned'], true)) {
+        if ($existing && ! in_array($existing->status, ['draft', 'returned', 'hr_approved'], true)) {
             throw new FinanceException("Payroll for {$month->format('F Y')} is already with Finance ({$existing->statusLabel()}).");
         }
         $items = $payload['items'] ?? [];

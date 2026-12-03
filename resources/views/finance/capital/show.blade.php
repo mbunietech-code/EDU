@@ -11,6 +11,7 @@
                     <div><dt>Date</dt><dd>{{ fin_date($entry->received_at ?? $entry->created_at) }}</dd></div>
                     <div><dt>Money account</dt><dd>{{ $entry->moneyAccount?->name ?? '—' }}</dd></div>
                     <div><dt>Owner / lender</dt><dd>{{ $entry->owner_name ?? $entry->source }}</dd></div>
+                    <div><dt>Control number</dt><dd>{{ $entry->control_number ?? '-' }}</dd></div>
                     <div><dt>Reference</dt><dd>{{ $entry->reference ?? '—' }}</dd></div>
                     <div><dt>Recorded by</dt><dd>{{ $entry->creator?->name ?? '—' }} · {{ $entry->created_at?->format('d M Y H:i') }}</dd></div>
                     @if ($entry->approver)<div><dt>Approved by</dt><dd>{{ $entry->approver->name }} · {{ $entry->approved_at?->format('d M Y H:i') }}</dd></div>@endif
@@ -20,6 +21,26 @@
                     <p class="mt-4 rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-900">Recorded in the main site before the ledger existed. Post it from Audit Trail & Settings → Historic records.</p>
                 @endif
             </x-fin.card>
+
+            @if (fin_can('finance.prepare'))
+                <x-fin.card title="Owner and control number" subtitle="Used to group this director's credit, repayments and outstanding balance.">
+                    <form method="POST" action="{{ route('fin.capital.update', $entry) }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        @csrf
+                        @method('PUT')
+                        <x-fin.field label="Description" name="label" :value="$entry->label" required />
+                        <x-fin.field label="Owner / lender" name="owner_name" :value="$entry->owner_name ?? $entry->source" />
+                        <x-fin.field label="Control number" name="control_number" :value="$entry->control_number"
+                            hint="The reference this director uses when depositing, e.g. 5001." />
+                        <x-fin.field label="Reference" name="reference" :value="$entry->reference" />
+                        <div class="sm:col-span-2">
+                            <x-fin.field label="Notes" name="notes" type="textarea" :value="$entry->notes" />
+                        </div>
+                        <div class="flex justify-end sm:col-span-2">
+                            <x-fin.btn variant="secondary" icon="check">Save details</x-fin.btn>
+                        </div>
+                    </form>
+                </x-fin.card>
+            @endif
 
             @if ($entry->journal)
                 <x-fin.card title="Ledger posting" :subtitle="$entry->journal->number" flush>

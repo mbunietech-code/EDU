@@ -438,6 +438,7 @@
                     <h1 class="text-lg font-semibold text-gray-900">{{ $header ?? $title }}</h1>
                 </div>
                 <div class="flex items-center gap-3">
+                    <x-lang-switch :action="route('ui.locale')" />
                     {{-- Calendar: events and reminders. The dot shows how many are on today. --}}
                     @php($calendarToday = \App\Models\CalendarEvent::todayCountFor(auth()->user()))
                     <a href="{{ route('admin.calendar.index') }}" title="Calendar" aria-label="Calendar"

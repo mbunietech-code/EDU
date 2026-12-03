@@ -16,6 +16,55 @@
             </form>
         </div>
 
+        @php $hrPerson = auth()->user()->person; @endphp
+        @if ($hrPerson)
+            <div class="mbui-card p-6 lg:col-span-2">
+                <h2 class="mbui-section-label">HR contact details</h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    These are your own HR details. You can update them here without opening HR. Name, position, salary and bank changes still go through HR.
+                </p>
+                <form method="POST" action="{{ route('user.profile.hr') }}" class="mt-4 grid gap-4 sm:grid-cols-2">
+                    @csrf
+                    @method('PATCH')
+                    <div>
+                        <x-input-label for="hr_phone" value="Phone" />
+                        <x-text-input id="hr_phone" class="mbui-input mt-1" type="text" name="phone" :value="old('phone', $hrPerson->phone)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_alt_phone" value="Alternative phone" />
+                        <x-text-input id="hr_alt_phone" class="mbui-input mt-1" type="text" name="alternative_phone" :value="old('alternative_phone', $hrPerson->alternative_phone)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_email" value="Personal email" />
+                        <x-text-input id="hr_email" class="mbui-input mt-1" type="email" name="email" :value="old('email', $hrPerson->email)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_region" value="Region" />
+                        <x-text-input id="hr_region" class="mbui-input mt-1" type="text" name="region" :value="old('region', $hrPerson->region)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_district" value="District" />
+                        <x-text-input id="hr_district" class="mbui-input mt-1" type="text" name="district" :value="old('district', $hrPerson->district)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_emergency" value="Emergency contact" />
+                        <x-text-input id="hr_emergency" class="mbui-input mt-1" type="text" name="emergency_contact" :value="old('emergency_contact', $hrPerson->emergency_contact)" />
+                    </div>
+                    <div>
+                        <x-input-label for="hr_emergency_phone" value="Emergency phone" />
+                        <x-text-input id="hr_emergency_phone" class="mbui-input mt-1" type="text" name="emergency_contact_phone" :value="old('emergency_contact_phone', $hrPerson->emergency_contact_phone)" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <x-input-label for="hr_address" value="Address" />
+                        <x-text-input id="hr_address" class="mbui-input mt-1" type="text" name="address" :value="old('address', $hrPerson->address)" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <x-mbui.button type="submit" variant="secondary">Save HR details</x-mbui.button>
+                    </div>
+                </form>
+            </div>
+        @endif
+
         <div class="mbui-card p-6">
             <h2 class="mbui-section-label">Account status</h2>
             <dl class="mt-4 space-y-3 text-sm">

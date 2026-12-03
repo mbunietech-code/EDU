@@ -34,6 +34,7 @@ Route::middleware(['auth', 'verified', 'hr.auth', 'hr.unlocked', \App\Hr\Http\Mi
     Route::get('profile', [C\CoreController::class, 'profile'])->name('profile');
     Route::put('profile/password', [C\CoreController::class, 'password'])->name('profile.password');
     Route::get('me', [C\CoreController::class, 'myHr'])->name('me');
+    Route::put('me/details', [C\CoreController::class, 'updateMyDetails'])->name('me.details');
     Route::post('me/clock', [C\CoreController::class, 'clock'])->name('me.clock');
 
     // 03 People, 04 Organization, 07 Contracts & documents
@@ -45,6 +46,8 @@ Route::middleware(['auth', 'verified', 'hr.auth', 'hr.unlocked', \App\Hr\Http\Mi
         Route::get('people/{person}/edit', [C\PeopleController::class, 'edit'])->name('people.edit');
         Route::put('people/{person}', [C\PeopleController::class, 'update'])->name('people.update');
         Route::post('people/{person}/status', [C\PeopleController::class, 'status'])->name('people.status');
+        Route::post('people/{person}/unlink', [C\PeopleController::class, 'unlink'])->whereNumber('person')->name('people.unlink');
+        Route::delete('people/{person}', [C\PeopleController::class, 'destroy'])->whereNumber('person')->name('people.destroy');
         Route::post('people/import', [C\PeopleController::class, 'import'])->name('people.import');
         Route::get('people/export', [C\PeopleController::class, 'export'])->name('people.export');
     });

@@ -28,6 +28,10 @@ class PaymentMethodController extends Controller
 
         $onlineGateways = [];
         foreach (PaymentGatewaySettingsService::FIELDS as $key => $fields) {
+            // PesaPal is retired: no channel, no admin card, no new payments.
+            if ($key === 'pesapal') {
+                continue;
+            }
             $gateway = $gateways->gateway($key);
             $onlineGateways[$key] = [
                 'label' => $gateway->label(),
@@ -83,6 +87,7 @@ class PaymentMethodController extends Controller
 
     public function updateGateway(Request $request, string $gateway, PaymentGatewaySettingsService $settings, GatewayPaymentService $gateways)
     {
+        abort_if($gateway === 'pesapal', 404);
         abort_unless(isset(PaymentGatewaySettingsService::FIELDS[$gateway]), 404);
 
         $rules = [];
@@ -114,6 +119,7 @@ class PaymentMethodController extends Controller
 
     public function testGateway(string $gateway, GatewayPaymentService $gateways)
     {
+        abort_if($gateway === 'pesapal', 404);
         abort_unless(isset(PaymentGatewaySettingsService::FIELDS[$gateway]), 404);
 
         $driver = $gateways->gateway($gateway);

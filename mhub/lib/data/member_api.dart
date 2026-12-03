@@ -71,6 +71,19 @@ class PaymentsRepository {
         'card_phone': phone,
       }));
 
+  /// Pay through one entry of [PaymentOptions.channels] (any gateway).
+  Future<GatewayPayment> startChannel({
+    required int orderId,
+    required String channel,
+    String? phone,
+    String? name,
+  }) async =>
+      _gateway(await _api.post('/orders/$orderId/payments/channel', data: {
+        'channel': channel,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        if (name != null && name.isNotEmpty) 'name': name,
+      }));
+
   Future<GatewayPayment> startPayPal(int orderId) async =>
       _gateway(await _api.post('/orders/$orderId/payments/paypal'));
 

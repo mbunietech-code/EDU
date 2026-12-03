@@ -51,7 +51,7 @@ class LegacyImportService
         });
     }
 
-    public function postExpense(Expense $e, int $moneyAccountId, ?int $categoryId = null): void
+    public function postExpense(Expense $e, int $moneyAccountId, ?int $categoryId = null, ?int $glAccountId = null): void
     {
         if ($e->status !== 'legacy' || $e->journal_entry_id) {
             throw new FinanceException('This expense is already in the ledger.');
@@ -59,7 +59,7 @@ class LegacyImportService
         $bank = MoneyAccount::findOrFail($e->money_account_id ?: $moneyAccountId);
         $this->money->assertLinked($bank);
         $cat = $categoryId ? ExpenseCategory::find($categoryId) : ExpenseCategory::where('name', $e->category)->first();
-        $gl = $cat?->gl_account_id ?: Accounts::id('general_expense');
+        $gl = $glAccountId ?: ($cat?->gl_account_id ?: Accounts::id('general_expense'));
         DB::transaction(function () use ($e, $bank, $cat, $gl) {
             $je = $this->ledger->post([
                 'date' => $e->spent_at, 'memo' => 'Historic expense: '.$e->label, 'source_type' => 'expense', 'source_id' => $e->id,

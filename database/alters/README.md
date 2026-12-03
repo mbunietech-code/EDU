@@ -20,6 +20,8 @@ page (Super admin only) — no shell access needed.
 ## Rules for the `.sql` files
 
 - One statement per line, each ending with `;` (the runner splits on that).
+- Never put a `;` inside quoted text (a note, memo or label): the runner splits on
+  every semicolon, including one inside a string. Use `.` or `-` instead.
 - Keep statements idempotent where practical (guard backfills with `WHERE`).
 - Test locally first: `php artisan db:alter --pending` then `php artisan db:alter --apply`.
 

@@ -37,6 +37,10 @@ Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked', 'ui.
     Route::get('funds', [C\ProductFundController::class, 'index'])->middleware('fin.can:finance.view')->name('funds.index');
     Route::post('funds', [C\ProductFundController::class, 'update'])->middleware('fin.can:finance.settings.manage')->name('funds.update');
 
+    // Business model: cost per product, the profit pool and the capital it returns
+    Route::get('business-model', [C\BusinessModelController::class, 'index'])->middleware('fin.can:finance.view')->name('model.index');
+    Route::post('business-model/costs', [C\BusinessModelController::class, 'updateCosts'])->middleware('fin.can:finance.settings.manage')->name('model.costs');
+
     // 02 Capital
     Route::middleware('fin.can:finance.view')->group(function () {
         Route::get('capital', [C\CapitalController::class, 'index'])->name('capital.index');
@@ -44,6 +48,7 @@ Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked', 'ui.
     });
     Route::middleware('fin.can:finance.prepare')->group(function () {
         Route::post('capital', [C\CapitalController::class, 'store'])->name('capital.store');
+        Route::put('capital/{capital}', [C\CapitalController::class, 'update'])->whereNumber('capital')->name('capital.update');
         Route::post('capital/{capital}/repayments', [C\CapitalController::class, 'repayment'])->name('capital.repayments.store');
     });
 
@@ -160,6 +165,12 @@ Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked', 'ui.
         Route::post('expenses/recurring/generate', [C\ExpenseController::class, 'generate'])->name('expenses.recurring.generate');
     });
     Route::post('expenses/{expense}/reimburse', [C\ExpenseController::class, 'reimburse'])->middleware('fin.can:finance.post')->whereNumber('expense')->name('expenses.reimburse');
+
+    // 08a Petty cash: monthly float and small daily costs
+    Route::get('petty-cash', [C\PettyCashController::class, 'index'])->middleware('fin.can:finance.view')->name('petty-cash.index');
+    Route::post('petty-cash/month', [C\PettyCashController::class, 'saveMonth'])->middleware('fin.can:finance.prepare')->name('petty-cash.month');
+    Route::post('petty-cash/items', [C\PettyCashController::class, 'storeItem'])->middleware('fin.can:finance.prepare')->name('petty-cash.items.store');
+    Route::delete('petty-cash/items/{item}', [C\PettyCashController::class, 'destroyItem'])->middleware('fin.can:finance.prepare')->whereNumber('item')->name('petty-cash.items.destroy');
 
     // 09 Profit & loss
     Route::get('profit-loss', [C\PnlController::class, 'index'])->middleware('fin.can:finance.reports.view')->name('pnl.index');

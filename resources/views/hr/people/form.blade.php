@@ -30,7 +30,8 @@
                 <x-hr.field label="Work location" name="work_location" :value="$person->work_location" />
                 <x-hr.field label="Start date" name="hire_date" type="date" :value="$person->hire_date?->toDateString()" />
                 <x-hr.field label="Engagement end" name="engagement_end_date" type="date" :value="$person->engagement_end_date?->toDateString()" />
-                <x-hr.field label="Login (self-service)" name="user_id" :options="$users" blank="Not linked" :value="$person->user_id" class="sm:col-span-2" />
+                <x-hr.field label="Team account (login)" name="user_id" :options="$users" blank="No linked account" :value="$person->user_id" class="sm:col-span-2"
+                    hint="Link this person to their admin login so Team and HR do not repeat the same person." />
             </div>
         </x-hr.card>
         <x-hr.card title="Payment details" subtitle="Used by payroll. Shown masked to people without salary access.">

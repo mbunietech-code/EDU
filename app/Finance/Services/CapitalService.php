@@ -43,6 +43,7 @@ class CapitalService
                 'received_at' => $data['received_at'],
                 'source' => $data['owner_name'] ?: ($type === 'loan' ? 'Lender' : 'Owner'),
                 'owner_name' => $data['owner_name'] ?? null,
+                'control_number' => $data['control_number'] ?? null,
                 'is_loan' => $type === 'loan',
                 'money_account_id' => $data['money_account_id'],
                 'reference' => $data['reference'] ?? null,
@@ -120,5 +121,37 @@ class CapitalService
             ->where('status', 'pending_approval')->sum('total');
 
         return Money::round((float) $loan->amount - (float) $loan->repayments()->sum('amount') - (float) $pending);
+    }
+
+    /**
+     * Director credit grouped by owner and control number: how much each
+     * director put in as a loan, how much has been repaid and what is left.
+     *
+     * @return \Illuminate\Support\Collection<int,array<string,mixed>>
+     */
+    public function creditByControlNumber()
+    {
+        return CapitalEntry::query()
+            ->where(fn ($w) => $w->where('movement_type', 'loan')->orWhere('is_loan', true))
+            ->whereIn('status', ['posted', 'legacy'])
+            ->withSum('repayments', 'amount')
+            ->get()
+            ->groupBy(fn (CapitalEntry $e) => mb_strtolower(trim(($e->owner_name ?: $e->source).'|'.($e->control_number ?: ''))))
+            ->map(function ($group) {
+                $first = $group->first();
+                $credit = Money::round($group->sum('amount'));
+                $repaid = Money::round($group->sum('repayments_sum_amount'));
+
+                return [
+                    'director' => $first->owner_name ?: $first->source,
+                    'control_number' => $first->control_number,
+                    'credit' => $credit,
+                    'repaid' => $repaid,
+                    'outstanding' => Money::round($credit - $repaid),
+                    'entries' => $group->count(),
+                    'search' => $first->control_number ?: $first->owner_name,
+                ];
+            })
+            ->sortByDesc('outstanding')->values();
     }
 }

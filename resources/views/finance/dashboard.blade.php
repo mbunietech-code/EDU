@@ -24,7 +24,23 @@
         <x-fin.kpi label="Cash balance" :value="fin_money($kpi['cash'])" hint="All bank, cash and mobile accounts" :href="fin_can('finance.view') ? route('fin.money.index') : null" />
         <x-fin.kpi label="Receivables" :value="fin_money($kpi['receivables'])" :hint="$kpi['overdue_ar_count'].' overdue · '.fin_money($kpi['overdue_ar_amount'])" :tone="$kpi['overdue_ar_count'] ? 'warn' : 'default'" :href="fin_can('finance.view') ? route('fin.receivables.index') : null" />
         <x-fin.kpi label="Payables" :value="fin_money($kpi['payables'])" hint="Approved supplier bills not yet paid" :href="fin_can('finance.view') ? route('fin.payables.index') : null" />
-        <x-fin.kpi label="Net profit" :value="fin_money($kpi['net_profit'])" :hint="'Revenue '.fin_short($kpi['revenue']).' · Costs '.fin_short($kpi['expenses']).($kpi['net_margin'] !== null ? ' · '.$kpi['net_margin'].'% margin' : '')" :tone="$kpi['net_profit'] < 0 ? 'bad' : 'good'" :href="route('fin.pnl.index', ['from' => $from, 'to' => $to])" />
+        <x-fin.kpi label="Ledger net (posted)" :value="fin_money($kpi['net_profit'])" :hint="'Posted entries only - business model net '.fin_short($business['totals']['net_profit'])" :tone="$kpi['net_profit'] < 0 ? 'bad' : 'good'" :href="route('fin.pnl.index', ['from' => $from, 'to' => $to])" />
+    </div>
+
+    @php $top = $topProducts->first(); @endphp
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <x-fin.kpi label="Total capital" :value="fin_money($business['capital']['total'])"
+            :hint="'Owner '.fin_short($business['capital']['owner_capital']).' + credit '.fin_short($business['capital']['credit'])"
+            :href="route('fin.model.index')" />
+        <x-fin.kpi label="Profit pool" :value="fin_money($business['totals']['pool'])"
+            :hint="'Net after expenses '.fin_short($business['totals']['net_profit'])"
+            :tone="$business['totals']['net_profit'] < 0 ? 'bad' : 'good'" :href="route('fin.model.index')" />
+        <x-fin.kpi label="Petty cash left" :value="fin_money($pettyCash['remaining'])"
+            :hint="$pettyCash['period'] ? $pettyCash['month_label'].' - target '.fin_short($pettyCash['target']) : $pettyCash['month_label'].' - not started'"
+            :tone="$pettyCash['remaining'] < 0 ? 'bad' : 'default'" :href="route('fin.petty-cash.index')" />
+        <x-fin.kpi label="Top product" :value="$top['name'] ?? 'No sales yet'"
+            :hint="$top ? 'Gross '.fin_short($top['gross']).' - '.$top['units'].' sold' : 'Set product costs in Business model'"
+            :href="route('fin.model.index')" />
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -110,5 +126,59 @@
                 <p class="mt-1 text-sm font-semibold tabular-nums text-gray-900">{{ $l === 'Pending approvals' ? $v : fin_short($v) }}</p>
             </div>
         @endforeach
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <x-fin.card title="Profit by product" subtitle="Cost returns to capital; only the gross profit goes into the pool." class="xl:col-span-2" flush>
+            @if ($topProducts->isEmpty())
+                <x-fin.empty title="No product sales in this period" icon="chart">
+                    Record invoices with products, then set the wholesale cost in Business model.
+                </x-fin.empty>
+            @else
+                <div class="fin-scroll">
+                    <table class="fin-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="num">Sold</th>
+                                <th class="num">Sales</th>
+                                <th class="num">Cost to capital</th>
+                                <th class="num">Gross profit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($topProducts as $row)
+                            <tr>
+                                <td class="font-medium text-gray-900">{{ $row['name'] }}</td>
+                                <td class="num">{{ fin_amount($row['units']) }}</td>
+                                <td class="num">{{ fin_amount($row['revenue']) }}</td>
+                                <td class="num">{{ fin_amount($row['cost']) }}</td>
+                                <td class="num {{ $row['gross'] < 0 ? 'text-red-700' : '' }}">{{ fin_amount($row['gross']) }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="border-t border-gray-100 px-5 py-3">
+                    <a href="{{ route('fin.model.index', ['from' => $from, 'to' => $to]) }}" class="fin-link text-xs">Open the full business model</a>
+                </div>
+            @endif
+        </x-fin.card>
+
+        <x-fin.card title="Petty cash - {{ $pettyCash['month_label'] }}" subtitle="Carried in plus top-up, less spending">
+            @if (! $pettyCash['period'])
+                <p class="mb-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">This month has not started yet. Set the target and top-up on the petty cash page.</p>
+            @endif
+            <dl class="space-y-3 text-sm">
+                <div class="flex justify-between"><dt class="text-gray-500">Carried in</dt><dd class="tabular-nums">{{ fin_money($pettyCash['carried']) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-gray-500">Top-up{{ $pettyCash['period'] ? '' : ' (suggested)' }}</dt><dd class="tabular-nums">{{ fin_money($pettyCash['period']?->top_up_amount ?? $pettyCash['suggested_top_up']) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-gray-500">Spent</dt><dd class="tabular-nums">-{{ fin_amount($pettyCash['spent']) }}</dd></div>
+                <div class="flex justify-between border-t border-gray-100 pt-3 font-semibold">
+                    <dt>Remaining</dt>
+                    <dd class="tabular-nums {{ $pettyCash['remaining'] < 0 ? 'text-red-700' : '' }}">{{ fin_money($pettyCash['remaining']) }}</dd>
+                </div>
+            </dl>
+            <a href="{{ route('fin.petty-cash.index') }}" class="fin-link mt-3 inline-block text-xs">Open petty cash</a>
+        </x-fin.card>
     </div>
 </x-fin.layout>

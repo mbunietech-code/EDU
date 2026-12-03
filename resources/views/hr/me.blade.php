@@ -66,5 +66,25 @@
                 <ul class="space-y-2 text-sm">@foreach ($onboarding->tasks as $t)<li class="flex justify-between"><span>{{ $t->title }}</span><x-hr.badge :status="$t->status === 'completed' ? 'approved' : 'pending'" :label="ucfirst(str_replace('_', ' ', $t->status))" /></li>@endforeach</ul>
             </x-hr.card>
         @endif
+
+        <x-hr.card title="My details" subtitle="Keep your phone, address and emergency contact up to date. Name, position, salary and bank details still go through HR." class="mt-6">
+            <form method="POST" action="{{ route('hr.me.details') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                @csrf
+                @method('PUT')
+                <x-hr.field label="Phone" name="phone" :value="$p->phone" />
+                <x-hr.field label="Alternative phone" name="alternative_phone" :value="$p->alternative_phone" />
+                <x-hr.field label="Personal email" name="email" type="email" :value="$p->email" />
+                <x-hr.field label="Region" name="region" :value="$p->region" />
+                <x-hr.field label="District" name="district" :value="$p->district" />
+                <x-hr.field label="Emergency contact" name="emergency_contact" :value="$p->emergency_contact" />
+                <x-hr.field label="Emergency phone" name="emergency_contact_phone" :value="$p->emergency_contact_phone" />
+                <div class="sm:col-span-3">
+                    <x-hr.field label="Address" name="address" :value="$p->address" />
+                </div>
+                <div class="flex justify-end sm:col-span-3">
+                    <x-hr.btn icon="check">Save my details</x-hr.btn>
+                </div>
+            </form>
+        </x-hr.card>
     @endif
 </x-hr.layout>

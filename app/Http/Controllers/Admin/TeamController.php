@@ -27,6 +27,7 @@ class TeamController extends Controller
         $this->ensureInstalled();
 
         $admins = User::query()
+            ->with('person')
             ->whereIn('role', [Permissions::ROLE_ADMIN, Permissions::ROLE_SUPER_ADMIN])
             ->orderByDesc('role')
             ->orderBy('name')
@@ -150,6 +151,26 @@ class TeamController extends Controller
 
         return redirect()->route('admin.team.index')
             ->with('success', "{$user->name} is no longer an admin.");
+    }
+
+    /**
+     * Remove the link between this admin and their HR record. Neither the
+     * user nor the HR person is deleted.
+     */
+    public function unlinkHr(User $user)
+    {
+        $this->ensureInstalled();
+        $this->assertManageable($user);
+
+        $person = $user->person;
+        if (! $person) {
+            return back()->with('error', 'This admin has no HR record to unlink.');
+        }
+
+        $person->update(['user_id' => null]);
+        ActivityLog::log('admin_hr_unlinked', 'User', $user->id, ['staff' => $person->staff_number, 'email' => $user->email]);
+
+        return back()->with('success', "HR record {$person->staff_number} unlinked from {$user->name}.");
     }
 
     /**

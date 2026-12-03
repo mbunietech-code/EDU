@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Hr\Services\PeopleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -23,6 +24,28 @@ class ProfileController extends Controller
         auth()->user()->update($validated);
 
         return back()->with('success', 'Profile updated successfully.');
+    }
+
+    /** HR contact fields a person may change from the main profile page, without opening HR. */
+    public function updateHr(Request $request)
+    {
+        $person = $request->user()->person;
+        abort_unless($person, 403, 'Your login is not linked to an HR record yet.');
+
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:40'],
+            'alternative_phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'region' => ['nullable', 'string', 'max:80'],
+            'district' => ['nullable', 'string', 'max:80'],
+            'emergency_contact' => ['nullable', 'string', 'max:120'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        app(PeopleService::class)->updateSelf($person, $data);
+
+        return back()->with('success', 'Your HR contact details were updated.');
     }
 
     /** A new sign-in email; your password confirms it is you. */

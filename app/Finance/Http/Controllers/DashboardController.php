@@ -5,7 +5,9 @@ namespace App\Finance\Http\Controllers;
 use App\Finance\Models\Approval;
 use App\Finance\Models\Bill;
 use App\Finance\Models\Invoice;
+use App\Finance\Services\BusinessModelService;
 use App\Finance\Services\InsightService;
+use App\Finance\Services\PettyCashService;
 use App\Finance\Services\ReportService;
 use Illuminate\Http\Request;
 
@@ -19,7 +21,7 @@ class DashboardController extends Controller
         return redirect()->route($first['route'] ?? 'fin.profile');
     }
 
-    public function index(Request $request, InsightService $insight, ReportService $reports)
+    public function index(Request $request, InsightService $insight, ReportService $reports, BusinessModelService $model, PettyCashService $petty)
     {
         $range = $request->input('range', 'month');
         [$from, $to] = $range === 'custom' ? $this->period($request) : $this->period($request->merge(['from' => null, 'to' => null]), $range);
@@ -32,8 +34,12 @@ class DashboardController extends Controller
             ->orderBy('due_date')->take(6)->get();
         $approvals = fin_can('finance.view') ? Approval::with('requester')->where('status', 'pending')->latest('requested_at')->take(6)->get() : collect();
         $pnl = $reports->profitAndLoss($from, $to);
+        $business = $model->overview($from, $to);
+        $pettyCash = $petty->overview();
+        $topProducts = collect($business['rows'])->sortByDesc('gross')->take(6)->values();
 
-        return view('finance.dashboard', compact('kpi', 'trend', 'overdue', 'billsDue', 'approvals', 'from', 'to', 'range', 'pnl'));
+        return view('finance.dashboard', compact('kpi', 'trend', 'overdue', 'billsDue', 'approvals', 'from', 'to', 'range', 'pnl',
+            'business', 'pettyCash', 'topProducts'));
     }
 
     public function export(InsightService $insight, ReportService $reports, Request $request)

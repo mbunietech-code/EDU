@@ -17,6 +17,7 @@
                     <th class="mbui-th">Name</th>
                     <th class="mbui-th">Job title</th>
                     <th class="mbui-th">Email</th>
+                    <th class="mbui-th">HR record</th>
                     <th class="mbui-th">Role</th>
                     <th class="mbui-th">Access</th>
                     <th class="mbui-th">Action</th>
@@ -33,6 +34,19 @@
                         </td>
                         <td class="mbui-td text-gray-600">{{ $admin->job_title ?: '-' }}</td>
                         <td class="mbui-td text-gray-600">{{ $admin->email }}</td>
+                        <td class="mbui-td">
+                            @if ($admin->person)
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('hr.people.show', $admin->person) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">{{ $admin->person->staff_number }}</a>
+                                    <form method="POST" action="{{ route('admin.team.unlink-hr', $admin) }}" onsubmit="return confirm('Unlink the HR record from {{ addslashes($admin->name) }}? Both records stay.')">
+                                        @csrf
+                                        <button type="submit" class="text-xs text-gray-500 hover:text-red-700">Unlink</button>
+                                    </form>
+                                </div>
+                            @else
+                                <a href="{{ route('hr.people.create', ['user_id' => $admin->id]) }}" class="text-xs font-medium text-indigo-600 hover:underline">Create HR record</a>
+                            @endif
+                        </td>
                         <td class="mbui-td">
                             @if ($admin->role === 'super_admin')
                                 <span class="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800">Super admin</span>

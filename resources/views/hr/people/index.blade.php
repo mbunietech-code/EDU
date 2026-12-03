@@ -25,7 +25,7 @@
         @else
             <div class="fin-scroll">
                 <table class="fin-table">
-                    <thead><tr><th>Person ID</th><th>Name</th><th>Worker type</th><th>Department</th><th>Position</th><th>Manager</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Person ID</th><th>Name</th><th>Worker type</th><th>Department</th><th>Position</th><th>Manager</th><th>Team account</th><th>Status</th></tr></thead>
                     <tbody>
                     @foreach ($people as $p)
                         <tr>
@@ -35,6 +35,14 @@
                             <td>{{ $p->department?->name ?? '—' }}</td>
                             <td>{{ $p->position?->name ?? '—' }}</td>
                             <td>{{ $p->manager?->fullName() ?? '—' }}</td>
+                            <td>
+                                @if ($p->user)
+                                    <span class="font-medium text-gray-900">{{ $p->user->name }}</span>
+                                    <span class="block text-xs text-gray-500">{{ $p->user->email }}</span>
+                                @else
+                                    <span class="text-xs text-gray-400">Not linked</span>
+                                @endif
+                            </td>
                             <td><x-hr.badge :status="$p->status === 'exited' ? 'closed' : ($p->status === 'probation' ? 'pending' : 'active')" :label="\App\Hr\Models\Person::STATUSES[$p->status] ?? $p->status" /></td>
                         </tr>
                     @endforeach

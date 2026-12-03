@@ -47,6 +47,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <x-lang-switch :action="route('ui.locale')" />
                 @auth
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800">Admin Console</a>

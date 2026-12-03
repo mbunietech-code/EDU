@@ -11,6 +11,40 @@
         <x-fin.kpi label="Pending / alerts" :value="$pending.' pending'" :hint="$legacy ? $legacy.' historic entr'.($legacy === 1 ? 'y' : 'ies').' not yet in the ledger' : 'Loans outstanding '.fin_short($loans)" :tone="$pending || $legacy ? 'warn' : 'default'" :href="$pending ? route('fin.approvals.index') : null" />
     </div>
 
+    @if ($creditRows->isNotEmpty())
+        <x-fin.card title="Director credit by control number" subtitle="Director money is a loan (credit), not owner capital. It is repaid before profit is shared."
+            class="mt-6" flush>
+            <div class="fin-scroll">
+                <table class="fin-table">
+                    <thead>
+                        <tr>
+                            <th>Director / lender</th>
+                            <th>Control number</th>
+                            <th class="num">Credit</th>
+                            <th class="num">Repaid</th>
+                            <th class="num">Outstanding</th>
+                            <th class="num">Entries</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($creditRows as $row)
+                        <tr>
+                            <td class="font-medium text-gray-900">{{ $row['director'] }}</td>
+                            <td>{{ $row['control_number'] ?? '-' }}</td>
+                            <td class="num">{{ fin_amount($row['credit']) }}</td>
+                            <td class="num">{{ fin_amount($row['repaid']) }}</td>
+                            <td class="num font-medium {{ $row['outstanding'] > 0 ? '' : 'text-gray-400' }}">{{ fin_amount($row['outstanding']) }}</td>
+                            <td class="num">
+                                <a class="fin-link" href="{{ route('fin.capital.index', ['tab' => 'loans', 'q' => $row['search']]) }}">{{ $row['entries'] }}</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-fin.card>
+    @endif
+
     <div class="mt-6">
         <x-fin.tabs :active="$tab" :tabs="['all' => 'All movements', 'contributions' => 'Owner contributions', 'withdrawals' => 'Capital withdrawals', 'loans' => 'Loans', 'retained' => 'Retained earnings', 'ledger' => 'Capital ledger']" />
     </div>
@@ -85,7 +119,7 @@
                             <tr>
                                 <td>{{ fin_date($e->received_at ?? $e->created_at) }}</td>
                                 <td>{{ $e->movementLabel() }}</td>
-                                <td class="max-w-xs truncate"><a class="fin-link" href="{{ route('fin.capital.show', $e) }}">{{ $e->label }}</a><span class="block text-xs text-gray-500">{{ $e->owner_name ?? $e->source }}</span></td>
+                                <td class="max-w-xs truncate"><a class="fin-link" href="{{ route('fin.capital.show', $e) }}">{{ $e->label }}</a><span class="block text-xs text-gray-500">{{ $e->owner_name ?? $e->source }}@if ($e->control_number) &middot; {{ $e->control_number }}@endif</span></td>
                                 <td>{{ $e->moneyAccount?->name ?? '—' }}</td>
                                 <td><x-fin.badge :status="$e->status" :label="$e->status === 'legacy' ? 'Historic' : null" /></td>
                                 <td class="num font-medium {{ $e->movement_type === 'withdrawal' ? 'text-red-700' : '' }}">{{ $e->movement_type === 'withdrawal' ? '-' : '' }}{{ fin_amount($e->amount) }}</td>
@@ -115,6 +149,7 @@
                     <x-fin.field label="Money account" name="money_account_id" required :options="$moneyOptions" blank="Choose…" />
                     <div class="grid grid-cols-2 gap-3">
                         <x-fin.field label="Owner / lender" name="owner_name" maxlength="150" />
+                        <x-fin.field label="Control number" name="control_number" maxlength="40" hint="The director's deposit reference, e.g. 5001 for Dr. Musa." />
                         <x-fin.field label="Reference" name="reference" maxlength="120" />
                     </div>
                     <x-fin.field label="Notes" name="notes" type="textarea" />

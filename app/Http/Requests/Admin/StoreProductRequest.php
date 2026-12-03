@@ -21,6 +21,7 @@ class StoreProductRequest extends FormRequest
             'features_list' => ['nullable', 'string'],
             'features' => ['nullable', 'array'],
             'price' => ['required', 'numeric', 'min:0'],
+            'cost_price' => ['required', 'numeric', 'min:0'],
             'image' => ['nullable', 'mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif,tiff,tif,ico,heic,heif', 'max:5120'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'type' => ['required', Rule::in(['subscription', 'software', 'vpn'])],

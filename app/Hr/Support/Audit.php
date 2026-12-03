@@ -39,7 +39,7 @@ final class Audit
             $log->save();
 
             return $log;
-        });
+        }, 5);
     }
 
     public static function verifyChain(): ?int

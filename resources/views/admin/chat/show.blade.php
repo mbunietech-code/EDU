@@ -7,6 +7,8 @@
             </div>
         </div>
 
+        @include('admin.chat.partials.remote-support', ['conversation' => $conversation, 'remoteSupport' => $remoteSupport])
+
         <div class="mt-4 flex min-h-0 flex-1 flex-col mbui-card p-4 sm:p-6"
             x-data="chatThread({{ $conversation->id }}, true, '{{ route('admin.chat.store', $conversation) }}', '{{ route('admin.chat.fetch', $conversation) }}', {{ $customerOnline ? 'true' : 'false' }})">
             <div class="mb-4 flex shrink-0 items-center gap-3 border-b border-gray-100 pb-4">

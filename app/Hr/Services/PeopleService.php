@@ -23,6 +23,9 @@ class PeopleService
         'worker_type', 'manager_staff_id', 'hr_team_id', 'pay_group_id', 'work_location', 'hire_date', 'engagement_end_date', 'status',
         'bank_name', 'bank_account_number', 'mobile_money', 'tax_number', 'pension_number', 'notes', 'user_id'];
 
+    /** Fields a person may change for themselves, from HR or the main profile page. */
+    public const SELF_FIELDS = ['phone', 'alternative_phone', 'email', 'address', 'region', 'district', 'emergency_contact', 'emergency_contact_phone'];
+
     public const SALARY_FIELDS = ['basic_salary', 'allowances'];
 
     public function nextNumber(): string
@@ -218,5 +221,37 @@ class PeopleService
     {
         $c->update(['signature_status' => $status, 'signed_at' => $status === 'signed' ? now() : null]);
         Audit::log('contract.signature', $c, "Contract {$c->contract_number} signature: {$status} (recorded manually; no e-signature service)");
+    }
+
+    /** Update the safe contact fields a person may change for themselves. */
+    public function updateSelf(Person $p, array $data): void
+    {
+        $data = array_intersect_key($data, array_flip(self::SELF_FIELDS));
+        if ($data === []) {
+            return;
+        }
+        $before = $p->only(array_keys($data));
+        $p->update($data);
+        Audit::log('person.self_updated', $p, "{$p->fullName()} updated their own contact details", ['before' => $before, 'after' => $data]);
+    }
+
+    /** Remove the link to a login account; both the HR record and the account stay. */
+    public function unlinkUser(Person $p): void    {
+        if (! $p->user_id) {
+            return;
+        }
+        $account = $p->user?->name ?? ('account #'.$p->user_id);
+        $p->update(['user_id' => null]);
+        Audit::log('person.user_unlinked', $p, "{$p->fullName()} unlinked from {$account}");
+    }
+
+    /** Soft-delete an HR person. The team account must be unlinked first. */
+    public function deletePerson(Person $p): void
+    {
+        if ($p->user_id) {
+            throw new HrException('Unlink the team account first. The login account and the HR record are separate.');
+        }
+        Audit::log('person.deleted', $p, "Person deleted: {$p->fullName()} ({$p->staff_number})");
+        $p->delete();
     }
 }

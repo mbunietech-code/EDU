@@ -11,7 +11,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        app()->setLocale(in_array($request->session()->get('ui_locale'), ['en', 'sw'], true) ? $request->session()->get('ui_locale') : 'en');
+        app()->setLocale(in_array($request->session()->get('ui_locale'), ['en', 'sw', 'zh'], true) ? $request->session()->get('ui_locale') : 'en');
 
         return $next($request);
     }

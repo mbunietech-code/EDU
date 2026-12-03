@@ -167,6 +167,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
+                    <x-lang-switch :action="route('ui.locale')" />
                     <livewire:shared.notification-bell />
                     <x-account-menu />
                 </div>

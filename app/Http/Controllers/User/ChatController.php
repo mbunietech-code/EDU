@@ -43,8 +43,9 @@ class ChatController extends Controller
         )->values();
 
         $supportOnline = User::anyAdminOnline();
+        $remoteSupport = \App\Models\RemoteSupportSession::latestForConversation($conversation->id);
 
-        return view('user.chat.show', compact('conversation', 'messages', 'payload', 'supportOnline'));
+        return view('user.chat.show', compact('conversation', 'messages', 'payload', 'supportOnline', 'remoteSupport'));
     }
 
     public function store(Conversation $conversation, Request $request)

@@ -24,7 +24,7 @@ class PeopleController extends Controller
     {
         $user = $request->user();
         $type = $request->input('type');
-        $q = Person::with(['department', 'position', 'manager'])->visibleTo($user)
+        $q = Person::with(['department', 'position', 'manager', 'user'])->visibleTo($user)
             ->when($type, fn ($w) => $w->where('worker_type', $type))
             ->when($request->input('department'), fn ($w, $d) => $w->where('finance_department_id', $d))
             ->when($request->input('status'), fn ($w, $s) => $w->where('status', $s), fn ($w) => $w->where('status', '!=', 'exited'))
@@ -49,9 +49,19 @@ class PeopleController extends Controller
         return view('hr.people.show', compact('person', 'canSalary', 'history', 'salaryChanges'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('hr.people.form', ['person' => new Person(['worker_type' => 'employee', 'status' => 'active', 'hire_date' => today()])] + $this->formOptions());
+        $person = new Person(['worker_type' => 'employee', 'status' => 'active', 'hire_date' => today()]);
+
+        if ($userId = $request->integer('user_id')) {
+            $user = User::find($userId);
+            if ($user) {
+                $person->user_id = $user->id;
+                $person->email = $user->email;
+            }
+        }
+
+        return view('hr.people.form', ['person' => $person] + $this->formOptions($person));
     }
 
     public function store(Request $request, PeopleService $svc)
@@ -79,6 +89,24 @@ class PeopleController extends Controller
         $svc->changeStatus($person, $data['status'], $data['reason']);
 
         return $this->done('Status changed.');
+    }
+
+    public function unlink(Person $person, PeopleService $svc)
+    {
+        $svc->unlinkUser($person);
+
+        return $this->done('Team account unlinked. The HR record and the login account are both kept.');
+    }
+
+    public function destroy(Person $person, PeopleService $svc)
+    {
+        try {
+            $svc->deletePerson($person);
+        } catch (\App\Hr\Support\HrException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('hr.people.index')->with('success', 'Person removed from the HR directory.');
     }
 
     public function salary(Request $request, Person $person, PayrollService $pay)
@@ -241,7 +269,12 @@ class PeopleController extends Controller
             'departments' => $this->departments(), 'positions' => Position::orderBy('name')->pluck('name', 'id')->all(),
             'managers' => Person::active()->when($p, fn ($q) => $q->where('id', '!=', $p->id))->orderBy('first_name')->get()->mapWithKeys(fn ($m) => [$m->id => $m->fullName()])->all(),
             'teams' => Team::orderBy('name')->pluck('name', 'id')->all(), 'payGroups' => PayGroup::orderBy('name')->pluck('name', 'id')->all(),
-            'users' => User::orderBy('name')->get()->mapWithKeys(fn ($u) => [$u->id => $u->name.' · '.$u->email])->all(),
+            'users' => User::query()
+                ->where('is_guest', 0)
+                ->where(fn ($q) => $q->where('is_admin', 1)->orWhereIn('role', ['admin', 'super_admin'])
+                    ->when($p?->user_id, fn ($w) => $w->orWhere('id', $p->user_id)))
+                ->orderBy('name')->get()
+                ->mapWithKeys(fn ($u) => [$u->id => $u->name.' ('.$u->email.')'])->all(),
         ];
     }
 

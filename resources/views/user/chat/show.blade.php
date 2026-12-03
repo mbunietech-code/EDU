@@ -8,6 +8,27 @@
             </div>
         </div>
 
+        @if ($remoteSupport && $remoteSupport->isOpen())
+            <div class="mt-4 shrink-0 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-semibold text-indigo-900">Remote support request</p>
+                        <p class="mt-0.5 text-xs text-indigo-700">
+                            @if ($remoteSupport->status === 'pending')
+                                Support has asked to connect to your computer. Review it and choose Allow or Decline.
+                            @else
+                                Remote support is allowed. Open the session page if you need to end it.
+                            @endif
+                        </p>
+                    </div>
+                    <a href="{{ route('remote-support.show', $remoteSupport->token) }}"
+                       class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
+                        Open remote support
+                    </a>
+                </div>
+            </div>
+        @endif
+
         <div class="mt-4 flex min-h-0 flex-1 flex-col mbui-card p-4 sm:p-6"
             x-data="chatThread({{ $conversation->id }}, false, '{{ route('user.chat.store', $conversation) }}', '{{ route('user.chat.fetch', $conversation) }}', {{ $supportOnline ? 'true' : 'false' }})">
             <div class="mb-4 flex shrink-0 items-center gap-3 border-b border-gray-100 pb-4">

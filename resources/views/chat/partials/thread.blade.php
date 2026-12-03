@@ -88,12 +88,17 @@
                         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
                         body: new URLSearchParams({ _token: '{{ csrf_token() }}' }).toString(),
                     });
-                    const data = await res.json();
+                    const data = await res.json().catch(() => ({}));
                     if (res.ok && data.message) {
                         const i = this.messages.findIndex((x) => x.id === m.id);
                         if (i !== -1) this.messages[i] = data.message;
+                    } else {
+                        alert(data.message || 'This message can no longer be deleted. It is kept as a record.');
+                        m.deletable = false;
                     }
-                } catch (e) {}
+                } catch (e) {
+                    alert('Could not delete this message. Please refresh the page.');
+                }
             },
             init() {
                 this.scrollBottom();
