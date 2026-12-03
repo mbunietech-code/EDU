@@ -72,6 +72,7 @@ linalounganisha mara moja; mteja akilifunga, muunganiko unaisha. Kisha
   yanaonekana bila restart. Rangi ni flat (navy `#21337f`), bila gradient.
 - Baada ya kusasisha version ya MeshCentral, hakiki ukurasa wa login: CSS inategemea id za
   elements za version 1.3.2.
+- `nightMode: 2` inalazimisha mwonekano mwepesi (mtindo umeandikwa kwa ajili hiyo).
 - `assistantCustomization` inaipa app ya mteja jina **MbunieHub Support**.
 
 ## Usalama

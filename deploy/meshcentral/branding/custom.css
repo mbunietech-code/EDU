@@ -177,3 +177,141 @@ body.login #dialogHeader { background: var(--mb-navy) !important; color: #fff; }
             url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366c2ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v9'/%3E%3Cpath d='M6.4 7a8 8 0 1 0 11.2 0'/%3E%3C/svg%3E");
     }
 }
+
+/* ------------------------------------------------------- inside the console */
+
+body:has(#masthead) {
+    --bs-body-font-family: var(--mb-font);
+    --bs-body-color: var(--mb-ink);
+    --bs-link-color: var(--mb-navy);
+    --bs-link-color-rgb: 33, 51, 127;
+    --bs-link-hover-color: var(--mb-blue);
+    --bs-primary: var(--mb-navy);
+    --bs-primary-rgb: 33, 51, 127;
+    --bs-border-radius: 10px;
+    font-family: var(--mb-font) !important;
+    background: var(--mb-page) !important;
+}
+
+body:has(#masthead) #container { background: var(--mb-page) !important; }
+
+body:has(#masthead) #masthead {
+    background-color: var(--mb-navy) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* side menu */
+body:has(#masthead) #page_leftbar { background: var(--mb-navy-dark) !important; background-image: none !important; padding-top: 8px; }
+body:has(#masthead) #page_leftbar .nav-link {
+    width: 62px !important;
+    margin: 3px 0 3px 8px;
+    border-radius: 12px 0 0 12px;
+    color: #c7d0f0 !important;
+    background: transparent;
+    transition: background-color .15s, color .15s;
+}
+body:has(#masthead) #page_leftbar .nav-link:hover { background: rgba(255, 255, 255, .1) !important; color: #fff !important; }
+/* MeshCentral leaves .active on the first item; the real selection is .lbbuttonsel* */
+body:has(#masthead) #page_leftbar .nav-link.active:not([class*="lbbuttonsel"]) { background: transparent !important; }
+body:has(#masthead) #page_leftbar .nav-link.active:not([class*="lbbuttonsel"]):hover { background: rgba(255, 255, 255, .1) !important; }
+body:has(#masthead) #page_leftbar .nav-link[class*="lbbuttonsel"] { background: var(--mb-page) !important; color: var(--mb-navy) !important; }
+body:has(#masthead) #page_leftbar .nav-link:not([class*="lbbuttonsel"]) * { color: #c7d0f0 !important; }
+body:has(#masthead) #page_leftbar .nav-link[class*="lbbuttonsel"] * { color: var(--mb-navy) !important; }
+
+/* page area and footer */
+body:has(#masthead) #column_l { background: var(--mb-page) !important; padding-left: 24px !important; padding-right: 24px !important; }
+body:has(#masthead) #footer { background: #fff !important; border-top: 1px solid var(--mb-line); }
+body:has(#masthead) #footer, body:has(#masthead) #footer a { color: var(--mb-muted) !important; font-size: 13px; }
+
+body:has(#masthead) #column_l [id$="title"] .fs-4,
+body:has(#masthead) #column_l h1 { font-weight: 700; letter-spacing: -.01em; }
+body:has(#masthead) #column_l [id$="title"] { margin-bottom: 12px; }
+
+body:has(#masthead) #column_l a { text-decoration: none; font-weight: 500; }
+body:has(#masthead) #column_l a:hover { text-decoration: underline; }
+
+/* toolbars and lists as cards */
+body:has(#masthead) #devListToolbarSpan,
+body:has(#masthead) #xdevices,
+body:has(#masthead) #p2AccountSecurity,
+body:has(#masthead) #p2AccountActions,
+body:has(#masthead) #p2AccountImageFrame {
+    background: #fff !important;
+    border: 1px solid var(--mb-line);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+}
+body:has(#masthead) #devListToolbarSpan { padding: 10px 12px !important; margin-bottom: 14px; }
+body:has(#masthead) #xdevices { padding: 14px 18px; }
+body:has(#masthead) #xdevices .DevSt { padding-bottom: 8px; border-bottom: 1px solid var(--mb-line); }
+body:has(#masthead) #MxMESH { font-weight: 700; margin: 0 10px 0 4px; }
+
+body:has(#masthead) #p2AccountSecurity,
+body:has(#masthead) #p2AccountActions { max-width: 560px; padding: 16px 20px 10px; margin-bottom: 14px; }
+body:has(#masthead) #p2AccountSecurity a,
+body:has(#masthead) #p2AccountActions a { display: inline-block; padding: 3px 0; }
+body:has(#masthead) #p2AccountImageFrame { padding: 14px; text-align: center; }
+body:has(#masthead) #p2info { overflow-x: hidden !important; }
+body:has(#masthead) #p2AccountImage { border: 0 !important; border-radius: 12px; }
+
+body:has(#masthead) .card { border: 1px solid var(--mb-line); border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); transition: border-color .15s; }
+body:has(#masthead) #p2meshes .card { padding: 14px 12px; }
+body:has(#masthead) #p2meshes .card:hover { border-color: var(--mb-navy); }
+
+/* controls */
+body:has(#masthead) .btn { border-radius: 8px; font-weight: 600; }
+body:has(#masthead) .btn-primary {
+    --bs-btn-bg: var(--mb-navy);
+    --bs-btn-border-color: var(--mb-navy);
+    --bs-btn-hover-bg: var(--mb-navy-dark);
+    --bs-btn-hover-border-color: var(--mb-navy-dark);
+    --bs-btn-active-bg: var(--mb-navy-dark);
+    --bs-btn-active-border-color: var(--mb-navy-dark);
+    --bs-btn-disabled-bg: var(--mb-navy);
+    --bs-btn-disabled-border-color: var(--mb-navy);
+}
+body:has(#masthead) .btn-secondary {
+    --bs-btn-color: var(--mb-ink);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--mb-field);
+    --bs-btn-hover-color: var(--mb-ink);
+    --bs-btn-hover-bg: #eef1f8;
+    --bs-btn-hover-border-color: var(--mb-field);
+    --bs-btn-active-color: var(--mb-ink);
+    --bs-btn-active-bg: #e4e9f5;
+    --bs-btn-active-border-color: var(--mb-field);
+    --bs-btn-disabled-color: #94a3b8;
+    --bs-btn-disabled-bg: #fff;
+    --bs-btn-disabled-border-color: var(--mb-line);
+}
+body:has(#masthead) .form-control,
+body:has(#masthead) .form-control-sm,
+body:has(#masthead) .form-select,
+body:has(#masthead) .form-select-sm { border: 1px solid var(--mb-field); border-radius: 8px; padding-left: 10px; }
+body:has(#masthead) .form-control:focus,
+body:has(#masthead) .form-select:focus,
+body:has(#masthead) .form-control-sm:focus { border-color: var(--mb-navy); box-shadow: 0 0 0 3px rgba(33, 51, 127, .14); outline: none; }
+body:has(#masthead) .form-check-input:checked { background-color: var(--mb-navy); border-color: var(--mb-navy); }
+
+body:has(#masthead) .modal-content { border: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 23, 42, .25); }
+body:has(#masthead) .modal-header { border-bottom: 1px solid var(--mb-line); }
+body:has(#masthead) .modal-footer { border-top: 1px solid var(--mb-line); }
+body:has(#masthead) .dropdown-menu { border: 1px solid var(--mb-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, .12); }
+body:has(#masthead) .dropdown-item:active { background-color: var(--mb-navy); }
+body:has(#masthead) .nav-tabs .nav-link.active { color: var(--mb-navy); font-weight: 700; }
+
+/* sub-page tabs (General, Stats, Console ...) */
+body:has(#masthead) #topbar table,
+body:has(#masthead) #topbar .style1 { background: transparent !important; }
+body:has(#masthead) #topbar { padding: 1px 0 0 16px; }
+body:has(#masthead) #topbar td.topbar_td {
+    height: 22px;
+    padding: 0 16px !important;
+    border: 0 !important;
+    border-radius: 999px;
+    font: 600 12px / 22px var(--mb-font);
+    cursor: pointer;
+}
+body:has(#masthead) #topbar td.topbar_td.style3x { background: transparent !important; color: var(--mb-muted) !important; }
+body:has(#masthead) #topbar td.topbar_td.style3x:hover { background: #e4e9f5 !important; color: var(--mb-ink) !important; }
+body:has(#masthead) #topbar td.topbar_td.style3sel { background: var(--mb-navy) !important; color: #fff !important; }
