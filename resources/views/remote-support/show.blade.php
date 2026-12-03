@@ -35,16 +35,18 @@
                     <div class="mt-6 rounded-lg bg-gray-50 px-4 py-4 text-sm text-gray-700">
                         This remote support session has ended. Thank you.
                     </div>
+                    <p class="mt-3 text-sm font-semibold text-gray-800">If the support app is still open on your computer, close it now to disconnect.</p>
                     <a href="{{ route('user.chat.index') }}" class="mt-5 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Back to messages</a>
                 @elseif ($session->status === 'expired' || $session->hasExpired())
                     <div class="mt-6 rounded-lg bg-red-50 px-4 py-4 text-sm text-red-800">
                         This request has expired. Ask support to send a new one.
                     </div>
+                    <p class="mt-3 text-sm font-semibold text-gray-800">If the support app is still open on your computer, close it now to disconnect.</p>
                     <a href="{{ route('user.chat.index') }}" class="mt-5 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Back to messages</a>
                 @elseif ($session->status === 'pending')
                     <div class="mt-6 space-y-3 text-sm text-gray-600">
-                        <p>If you allow, the support agent can see your screen and control your mouse and keyboard until you end the session.</p>
-                        <p>You can end it at any time with the button on this page. The request expires automatically, and every step is recorded.</p>
+                        <p>If you allow, the support agent can see your screen and control your mouse and keyboard until you close the support app.</p>
+                        <p>To stop at any time, close the support app on your computer. The request expires automatically, and every step is recorded.</p>
                         <p class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Only continue if you asked for help and you recognise this support session. Never allow a stranger.</p>
                     </div>
 
@@ -82,6 +84,7 @@
                                 <li>Click Yes when it asks to allow remote support.</li>
                                 <li>Keep this page open and tell the agent your session code above.</li>
                             </ol>
+                            <p class="rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800">To disconnect, close the support app on your computer. The End session now button closes this request, but it does not close the app.</p>
                         </div>
                     @else
                         <div class="mt-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -97,7 +100,7 @@
             </div>
 
             <p class="mt-4 text-center text-xs text-gray-400">
-                Remote support is only started after you allow it. Every session is logged and closes automatically.
+                Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.
             </p>
         </div>
     </section>

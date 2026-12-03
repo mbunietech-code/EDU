@@ -275,10 +275,10 @@ return [
         => '远程支持已允许。如需结束，请打开会话页面。',
     'Open remote support' => '打开远程支持',
     'Requested by' => '请求者', 'Session code' => '会话代码',
-    'If you allow, the support agent can see your screen and control your mouse and keyboard until you end the session.'
-        => '如果您允许，客服人员可以看到您的屏幕并控制您的鼠标和键盘，直到您结束会话。',
-    'You can end it at any time with the button on this page. The request expires automatically, and every step is recorded.'
-        => '您可以随时使用本页面的按钮结束。请求会自动过期，每一步都会被记录。',
+    'If you allow, the support agent can see your screen and control your mouse and keyboard until you close the support app.'
+        => '如果您同意，客服人员可以查看您的屏幕并控制您的鼠标和键盘，直到您关闭支持程序。',
+    'To stop at any time, close the support app on your computer. The request expires automatically, and every step is recorded.'
+        => '如需随时停止，请关闭电脑上的支持程序。请求会自动过期，每一步都会记录。',
     'Only continue if you asked for help and you recognise this support session. Never allow a stranger.'
         => '只有在您请求了帮助并且认识此支持会话时才继续。绝不要让陌生人访问。',
     'I allow the support agent to see my screen and control my mouse and keyboard for this session.'
@@ -295,9 +295,13 @@ return [
     'Thank you. The support agent has been notified and will connect shortly. Keep this page open.'
         => '谢谢。客服人员已收到通知，很快就会连接。请保持此页面打开。',
     'End session now' => '立即结束会话',
+    'To disconnect, close the support app on your computer. The End session now button closes this request, but it does not close the app.'
+        => '要断开连接，请关闭电脑上的支持程序。“立即结束会话”按钮只会关闭本次请求，不会关闭该程序。',
+    'If the support app is still open on your computer, close it now to disconnect.'
+        => '如果支持程序仍在您的电脑上运行，请立即关闭以断开连接。',
     'This remote support session has ended. Thank you.' => '此远程支持会话已结束。谢谢。',
     'Back to messages' => '返回消息',
     'This request has expired. Ask support to send a new one.' => '此请求已过期。请让客服重新发送。',
-    'Remote support is only started after you allow it. Every session is logged and closes automatically.'
-        => '远程支持只有在您允许后才会开始。每个会话都会被记录并自动关闭。',
+    'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
+        => '远程支持仅在您同意后开始。每次会话都会记录。请求会自动关闭；要断开连接，请关闭支持程序。',
 ];

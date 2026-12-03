@@ -193,10 +193,10 @@ return [
         => 'Usaidizi wa mbali umeruhusiwa. Fungua ukurasa wa kipindi ikiwa unahitaji kuufunga.',
     'Open remote support' => 'Fungua usaidizi wa mbali',
     'Requested by' => 'Imeombwa na', 'Session code' => 'Msimbo wa kipindi',
-    'If you allow, the support agent can see your screen and control your mouse and keyboard until you end the session.'
-        => 'Ukikubali, wakala wa usaidizi anaweza kuona skrini yako na kudhibiti mouse na keyboard yako hadi ufunge kipindi.',
-    'You can end it at any time with the button on this page. The request expires automatically, and every step is recorded.'
-        => 'Unaweza kuufunga wakati wowote kwa kitufe kilicho kwenye ukurasa huu. Ombi linaisha muda kiotomatiki, na kila hatua inarekodiwa.',
+    'If you allow, the support agent can see your screen and control your mouse and keyboard until you close the support app.'
+        => 'Ukikubali, wakala wa usaidizi anaweza kuona skrini yako na kudhibiti mouse na keyboard yako hadi ufunge programu ya usaidizi.',
+    'To stop at any time, close the support app on your computer. The request expires automatically, and every step is recorded.'
+        => 'Ili kusitisha wakati wowote, funga programu ya usaidizi kwenye kompyuta yako. Ombi linaisha muda kiotomatiki, na kila hatua inarekodiwa.',
     'Only continue if you asked for help and you recognise this support session. Never allow a stranger.'
         => 'Endelea tu ikiwa uliomba msaada na unatambua kipindi hiki cha usaidizi. Kamwe usimruhusu mtu usiyemfahamu.',
     'I allow the support agent to see my screen and control my mouse and keyboard for this session.'
@@ -213,9 +213,13 @@ return [
     'Thank you. The support agent has been notified and will connect shortly. Keep this page open.'
         => 'Asante. Wakala wa usaidizi amearifiwa na ataunganisha hivi karibuni. Weka ukurasa huu wazi.',
     'End session now' => 'Maliza kipindi sasa',
+    'To disconnect, close the support app on your computer. The End session now button closes this request, but it does not close the app.'
+        => 'Ili kukata muunganiko, funga programu ya usaidizi kwenye kompyuta yako. Kitufe cha Maliza kipindi sasa kinafunga ombi hili, lakini hakifungi programu.',
+    'If the support app is still open on your computer, close it now to disconnect.'
+        => 'Ikiwa programu ya usaidizi bado iko wazi kwenye kompyuta yako, ifunge sasa ili kukata muunganiko.',
     'This remote support session has ended. Thank you.' => 'Kipindi hiki cha usaidizi wa mbali kimeisha. Asante.',
     'Back to messages' => 'Rudi kwenye ujumbe',
     'This request has expired. Ask support to send a new one.' => 'Ombi hili limeisha muda. Omba usaidizi utume jipya.',
-    'Remote support is only started after you allow it. Every session is logged and closes automatically.'
-        => 'Usaidizi wa mbali huanza tu baada ya wewe kuruhusu. Kila kipindi kinarekodiwa na kufungwa kiotomatiki.',
+    'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
+        => 'Usaidizi wa mbali huanza tu baada ya wewe kuruhusu. Kila kipindi kinarekodiwa. Ombi linafungwa kiotomatiki; funga programu ya usaidizi ili kukata muunganiko.',
 ];
