@@ -1,91 +1,71 @@
-# Remote support (MeshCentral) — MbunieEduHub
+# Remote support (MeshCentral) — MbunieHub
 
 Kitufe cha **Remote support** kwenye Support chat kinaomba udhibiti wa kompyuta ya mteja.
 Mteja anafungua link ya mara moja, anasoma masharti na kubonyeza **Allow**. Kila hatua
 inarekodiwa kwenye `remote_support_events` na `activity_logs`, na kipindi kinaisha muda
-kiotomatiki (default dakika 30).
+kiotomatiki (default dakika 30). Screen, mouse na keyboard vinaendeshwa na **MeshCentral**.
 
-Control yenyewe (screen, mouse, keyboard) inafanywa na **MeshCentral**, si PHP. Kwa hiyo
-MbunieEduHub inahitaji server ndogo ya MeshCentral yenye HTTPS.
+## Kilichowekwa (2026-12-03)
 
-> Hosting ya sasa (shared, SSH port 65002) **haiwezi** kuendesha MeshCentral — shared
-> hosting haiiishi Node.js process ya kudumu au WebSocket. Unahitaji **VPS**.
+| Kitu | Thamani |
+|---|---|
+| Address | `https://remote.mbuniehub.com` |
+| Server | VPS `srv2090110` (187.52.115.154), folda `/opt/meshcentral` |
+| Version | MeshCentral 1.3.2, image imefungwa kwa digest |
+| Port | `127.0.0.1:8087` tu; Caddy ya live ndiyo inaifikia |
+| DNS | Cloudflare `A remote` → VPS, **DNS only** |
+| Device group | `Support` |
+| Backup | Kila siku 02:25 UTC → `/opt/meshcentral/backups/daily` (siku 14) |
 
-## 1. VPS na DNS
+> **Usiweke nginx wala certbot kwenye VPS hii.** Port 80 ni ya Caddy na 443 ni ya OpenVPN
+> (port-share kwenda Caddy 4443). Kuzichukua kunaangusha live classes na VPN.
 
-- VPS: Ubuntu 22.04/24.04, angalau **1 vCPU + 2 GB RAM** (Hostinger KVM 2 inatosha).
-- DNS: ongeza `A` record `remote.mbunie.tech` → IP ya VPS.
-- Fungua ports **80** na **443** kwenye firewall ya VPS.
+## Files hapa
 
-## 2. Weka MeshCentral
+- `docker-compose.yml` — nakala ya ile iliyo kwenye VPS.
+- `config.example.json` — `data/config.json` bila `sessionKey`.
+- `Caddyfile.snippet` — block ya kuongeza kwenye Caddyfile ya VPS.
+- `meshcentral-backup.sh` — `/usr/local/sbin/meshcentral-backup`, inaitwa na
+  `/etc/cron.d/meshcentral-backup`.
 
-```bash
-# kwenye VPS
-sudo apt update && sudo apt install -y docker.io docker-compose-plugin nginx certbot python3-certbot-nginx
-sudo mkdir -p /opt/meshcentral && cd /opt/meshcentral
-# nakili docker-compose.yml ya folda hii hapa
-sudo docker compose up -d
-sudo docker compose logs -f --tail=50   # subiri "Server is running"
-```
+## Kuweka upya (server mpya)
 
-Weka nginx:
+1. Nakili `docker-compose.yml` kwenda `/opt/meshcentral/`, na `config.example.json` kwenda
+   `/opt/meshcentral/data/config.json` ukiweka `sessionKey` mpya (`openssl rand -hex 48`).
+   Kama una backup, rudisha `data/` na `files/` badala yake.
+2. `docker compose up -d`.
+3. Fungua account ya kwanza **kabla** ya kuiweka wazi kwa umma (SSH tunnel kwenye 8087,
+   ukiongeza kwa muda `"allowedOrigin": ["localhost"]` kwenye domain). Account ya kwanza ni
+   site admin, na `newAccounts: false` inafunga usajili baada yake.
+4. Weka 2FA na backup codes.
+5. Ondoa `allowedOrigin`, ongeza DNS na `Caddyfile.snippet`, validate kisha reload Caddy.
 
-```bash
-sudo cp nginx.conf /etc/nginx/sites-available/remote.mbunie.tech
-sudo ln -s /etc/nginx/sites-available/remote.mbunie.tech /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d remote.mbunie.tech
-```
-
-Fungua `https://remote.mbunie.tech` na ufungue akaunti ya kwanza (huyo ndiye **site admin**).
-Weka **2FA** mara moja.
-
-## 3. Mipangilio ndani ya MeshCentral
-
-1. Unda device group: **Support**.
-2. Kwenye group settings weka **Consent prompt = Prompt user for consent** (mteja aone
-   "Allow" kila session — usiweke silent control).
-3. Washa **session recording** kama unataka kumbukumbu za video.
-4. Pakua **MeshCentral Assistant** kutoka console (Agents → Assistant). Hii ndiyo app
-   ndogo ambayo mteja atapakua na kuendesha.
-5. Weka installer mahali pa umma, mfano:
-   `https://mbuniehub.com/downloads/mbunie-support.exe`
-   (au tumia link ya assistant ya server yako).
-
-## 4. Unganisha na MbunieEduHub
-
-Ongeza kwenye `.env` ya app (trial au live):
+## `.env` ya app
 
 ```env
 REMOTE_SUPPORT_ENABLED=true
-MESHCENTRAL_URL=https://remote.mbunie.tech
-MESHCENTRAL_ASSISTANT_URL=https://mbuniehub.com/downloads/mbunie-support.exe
 REMOTE_SUPPORT_SESSION_MINUTES=30
+MESHCENTRAL_URL=https://remote.mbuniehub.com
+MESHCENTRAL_ASSISTANT_URL='https://remote.mbuniehub.com/meshagents?id=10006&meshid=<ID ya group Support>&ac=3'
 ```
 
-Kisha:
+Weka quotes. `MESHCENTRAL_ASSISTANT_URL` lazima iwekwe wazi: MeshCentral haina ukurasa
+`/assistant` ambao app ingeutumia kama default. `ac=3` inafungua Assistant kama dirisha
+linalounganisha mara moja; mteja akilifunga, muunganiko unaisha. Kisha
+`php artisan optimize:clear`.
 
-```bash
-php artisan config:clear
-php artisan optimize:clear
-```
+## Jinsi ya kutumia
 
-Sasa kwenye **Admin → Messages → chat ya mteja** utaona kitufe **Request remote support**.
-Mteja anaona ombi kwenye chat yake na kwenye link; akikubali, wewe unafungua MeshCentral
-na kuunganisha kwenye device yake (kwa consent prompt).
+1. **Admin → Messages → chat ya mteja → Request remote support**, mtumie link.
+2. Mteja anabonyeza **Allow**, anapakua Assistant na kuiendesha.
+3. Kwenye MeshCentral, device inaonekana ndani ya `Support`; unganisha. Mteja anaulizwa
+   ruhusa tena kwenye kompyuta yake (consent prompt imelazimishwa kwa domain nzima).
 
-## 5. Usalama (lazima)
+## Usalama
 
-- MeshCentral admin: password ndefu + **2FA**; usiruhusu akaunti za nje.
-- Weka **consent prompt** kila session; mteja aone nani anaunganisha.
-- Tumia **session recording** na uangalie `activity_logs` / `remote_support_events`.
-- Kipindi kinaisha baada ya `REMOTE_SUPPORT_SESSION_MINUTES`; mteja anaweza **End session**
-  wakati wowote.
-- Backup `./data` ya MeshCentral kila siku.
-- Sasisha image: `docker compose pull && docker compose up -d`.
-
-## 6. Kama huna VPS bado
-
-Unaweza kutumia **AnyDesk/TeamViewer** kwa muda: mteja anapakua app, anakupa ID na
-password, wewe unaunganisha. Lakini hiyo haitakuwa ndani ya chat na haitakuwa na
-consent/audit ya MbunieEduHub. MeshCentral ndiyo inatoa uzoefu kamili ulioomba.
+- 2FA ni lazima (`force2factor`); hifadhi backup codes nje ya server.
+- Backups ziko kwenye VPS hiyo hiyo na zina private keys za server. Nakili moja mahali pengine
+  salama; ukipoteza keys, agents zote lazima zisakinishwe upya.
+- Traffic inapita OpenVPN port-share, kwa hiyo MeshCentral inaona IP `127.0.0.1` / ya Docker
+  tu: usitegemee kuzuia kwa IP.
+- Sasisha: badilisha digest kwenye `docker-compose.yml`, kisha `docker compose up -d`.

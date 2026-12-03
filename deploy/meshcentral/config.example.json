@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ylianst/MeshCentral/master/meshcentral-config-schema.json",
+  "settings": {
+    "cert": "remote.mbuniehub.com",
+    "WANonly": true,
+    "sessionKey": "CHANGE_ME_openssl_rand_hex_48",
+    "port": 443,
+    "aliasPort": 443,
+    "redirPort": 80,
+    "agentPong": 300,
+    "tlsOffload": true,
+    "selfUpdate": false,
+    "allowFraming": false,
+    "webRTC": false,
+    "plugins": {
+      "enabled": false
+    },
+    "autoBackup": {
+      "backupIntervalHours": 24,
+      "keepLastDaysBackup": 14
+    }
+  },
+  "domains": {
+    "": {
+      "title": "MbunieHub",
+      "title2": "Remote support",
+      "minify": true,
+      "newAccounts": false,
+      "localSessionRecording": false,
+      "agentInviteCodes": true,
+      "passwordRequirements": {
+        "min": 12,
+        "force2factor": true,
+        "banCommonPasswords": true
+      },
+      "userConsentFlags": {
+        "desktopnotify": true,
+        "terminalnotify": true,
+        "filenotify": true,
+        "desktopprompt": true,
+        "terminalprompt": true,
+        "fileprompt": true,
+        "desktopprivacybar": true
+      },
+      "certUrl": "https://remote.mbuniehub.com:443/"
+    }
+  }
+}

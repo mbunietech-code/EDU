@@ -1,23 +1,26 @@
-# MeshCentral for MbunieEduHub remote support
-#
-# 1. Point remote.mbunie.tech at this VPS (A record).
-# 2. docker compose up -d
-# 3. Put nginx.conf in /etc/nginx/sites-available/ and enable it, then run certbot.
-#
-# MeshCentral keeps its data in ./data. Back that folder up.
+# MeshCentral 1.3.2 (remote support). Only the Caddy on this host reaches it:
+# the port is bound to 127.0.0.1, so no firewall change is needed.
+name: meshcentral
 
 services:
   meshcentral:
-    image: ghcr.io/ylianst/meshcentral:latest
+    image: ghcr.io/ylianst/meshcentral@sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113
     container_name: meshcentral
     restart: unless-stopped
     environment:
-      - HOSTNAME=remote.mbunie.tech
-      - NODE_ENV=production
+      NODE_ENV: production
+      DYNAMIC_CONFIG: "false"
     ports:
-      # Only nginx talks to it; never expose this port to the internet.
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8087:443"
     volumes:
       - ./data:/opt/meshcentral/meshcentral-data
       - ./files:/opt/meshcentral/meshcentral-files
+      - ./web:/opt/meshcentral/meshcentral-web
       - ./backups:/opt/meshcentral/meshcentral-backups
+    mem_limit: 1g
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

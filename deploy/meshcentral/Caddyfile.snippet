@@ -1,0 +1,7 @@
+# Append to the VPS Caddyfile (/opt/livestream/Caddyfile). Do not replace that file:
+# it also serves live, turn and ws.
+
+# MeshCentral remote support (/opt/meshcentral)
+remote.mbuniehub.com {
+	reverse_proxy 127.0.0.1:8087
+}

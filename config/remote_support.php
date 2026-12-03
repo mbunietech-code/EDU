@@ -5,8 +5,8 @@
 | MeshCentral server that actually carries the screen and the mouse/keyboard.
 |
 | Deploy MeshCentral first (see deploy/meshcentral/README.md), then set:
-|   MESHCENTRAL_URL=https://remote.mbunie.tech
-|   MESHCENTRAL_ASSISTANT_URL=https://remote.mbunie.tech/assistant
+|   MESHCENTRAL_URL=https://remote.mbuniehub.com
+|   MESHCENTRAL_ASSISTANT_URL='https://remote.mbuniehub.com/meshagents?id=10006&meshid=...&ac=3'
 */
 
 return [
