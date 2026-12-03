@@ -64,6 +64,16 @@ linalounganisha mara moja; mteja akilifunga, muunganiko unaisha. Kisha
 > **End session** na muda wa dakika 30 vinafunga ombi ndani ya app tu; **havikati** muunganiko
 > wa MeshCentral. Muunganiko unaisha mteja akifunga Assistant (ukurasa wake unamwambia hivyo).
 
+## Muonekano (branding)
+
+- `siteStyle: 3` (UI ya kisasa ya MeshCentral) na picha za `branding/*.png` ndani ya
+  `/opt/meshcentral/data/`.
+- `branding/custom.css` → `/opt/meshcentral/web/public/styles/custom.css`. Mabadiliko ya CSS
+  yanaonekana bila restart. Rangi ni flat (navy `#21337f`), bila gradient.
+- Baada ya kusasisha version ya MeshCentral, hakiki ukurasa wa login: CSS inategemea id za
+  elements za version 1.3.2.
+- `assistantCustomization` inaipa app ya mteja jina **MbunieHub Support**.
+
 ## Usalama
 
 - 2FA ni lazima (`force2factor`); hifadhi backup codes nje ya server.

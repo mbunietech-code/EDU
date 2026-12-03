@@ -42,7 +42,17 @@
         "fileprompt": true,
         "desktopprivacybar": true
       },
-      "certUrl": "https://remote.mbuniehub.com:443/"
+      "certUrl": "https://remote.mbuniehub.com:443/",
+      "siteStyle": 3,
+      "loginPicture": "mbunie-login.png",
+      "titlePicture": "mbunie-title.png",
+      "pwaLogo": "mbunie-pwa.png",
+      "loginfooter": "<a href=\"https://mbuniehub.com\">mbuniehub.com</a>",
+      "assistantCustomization": {
+        "title": "MbunieHub Support",
+        "image": "mbunie-assistant.png",
+        "fileName": "MbunieHub-Support"
+      }
     }
   }
 }
