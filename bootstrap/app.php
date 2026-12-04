@@ -48,7 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // RestrictGuests: meeting guests (guest links) may only use their one room.
         // TrackPageView: page views + unique devices for Reports -> Analytics.
         // EnsureUserIsActive: suspended accounts are signed out on their next request.
-        $middleware->web(append: [\App\Http\Middleware\EnsureUserIsActive::class, \App\Http\Middleware\IdleLogout::class, \App\Http\Middleware\SettleLiveNotifications::class, UpdateLastSeen::class,\App\Http\Middleware\RestrictGuests::class, \App\Http\Middleware\TrackPageView::class, \App\Http\Middleware\SetUiLocale::class, \App\Http\Middleware\TranslateUi::class]);
+        $middleware->web(append: [\App\Http\Middleware\EnsureUserIsActive::class, \App\Http\Middleware\IdleLogout::class, \App\Http\Middleware\SettleLiveNotifications::class, \App\Http\Middleware\ClearViewedNotifications::class, UpdateLastSeen::class,\App\Http\Middleware\RestrictGuests::class, \App\Http\Middleware\TrackPageView::class, \App\Http\Middleware\SetUiLocale::class, \App\Http\Middleware\TranslateUi::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->report(function (\Throwable $e) {

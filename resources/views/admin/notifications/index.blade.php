@@ -4,12 +4,15 @@
         <div>
             <h1 class="mbui-title">Notifications</h1>
         </div>
-        @if ($notifications->isNotEmpty())
+        @if ($hasAny)
             <div class="flex flex-wrap items-center gap-2">
-                <form method="POST" action="{{ route('admin.notifications.mark-all-read') }}">
-                    @csrf
-                    <x-mbui.button type="submit" variant="secondary" class="!px-3 !py-1.5 text-xs">Mark all as read</x-mbui.button>
-                </form>
+                <a href="{{ route('admin.notifications.index', $showSeen ? [] : ['show' => 'seen']) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">{{ $showSeen ? 'Back to new notifications' : 'Show seen notifications' }}</a>
+                @if (! $showSeen && $notifications->isNotEmpty())
+                    <form method="POST" action="{{ route('admin.notifications.mark-all-read') }}">
+                        @csrf
+                        <x-mbui.button type="submit" variant="secondary" class="!px-3 !py-1.5 text-xs">Mark all as read</x-mbui.button>
+                    </form>
+                @endif
                 <form method="POST" action="{{ route('admin.notifications.destroy-all') }}" onsubmit="return confirm('Delete all notifications? This cannot be undone.')">
                     @csrf
                     @method('DELETE')
@@ -22,7 +25,7 @@
     <div class="mt-6">
         @if ($notifications->isEmpty())
             <x-mbui.card>
-                <x-mbui.empty-state title="No notifications" />
+                <x-mbui.empty-state :title="$showSeen ? 'No seen notifications' : 'No new notifications'" />
             </x-mbui.card>
         @else
             <x-mbui.table>
@@ -37,16 +40,7 @@
                     @foreach ($notifications as $notification)
                         <tr class="{{ $notification->read_at ? '' : 'bg-indigo-50/50' }}">
                             <td class="mbui-td {{ $notification->read_at ? 'text-gray-600' : 'font-medium text-gray-900' }}">
-                                @php
-                                    $url = $notification->data['url'] ?? null;
-                                    $home = url('/');
-                                    $sameHost = is_string($url) && ($url === $home || str_starts_with($url, $home.'/'));
-                                @endphp
-                                @if ($sameHost)
-                                    <a href="{{ $url }}" class="hover:text-indigo-600 hover:underline">{{ $notification->data['message'] ?? 'Notification' }}</a>
-                                @else
-                                    {{ $notification->data['message'] ?? 'Notification' }}
-                                @endif
+                                <a href="{{ route('admin.notifications.open', $notification->id) }}" class="hover:text-indigo-600 hover:underline">{{ $notification->data['message'] ?? 'Notification' }}</a>
                             </td>
                             <td class="mbui-td text-gray-500 whitespace-nowrap">{{ $notification->created_at->diffForHumans() }}</td>
                             <td class="mbui-td">

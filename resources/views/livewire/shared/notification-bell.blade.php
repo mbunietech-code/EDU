@@ -20,16 +20,10 @@
             @forelse ($recentNotifications as $notification)
                 @php
                     $isError = ($notification->data['type'] ?? null) === 'error';
-                    // Deep link only to our own site — never to a URL on another host.
-                    $url = $notification->data['url'] ?? null;
-                    $home = url('/');
-                    $sameHost = is_string($url) && ($url === $home || str_starts_with($url, $home.'/'));
-                    $link = $sameHost ? $url : ($isError && auth()->user()->is_admin && !empty($notification->data['error_log_id'])
-                        ? route('admin.error-logs.show', $notification->data['error_log_id'])
-                        : (auth()->user()->is_admin ? route('admin.notifications.index') : route('user.notifications.index')));
+                    $link = route((auth()->user()->is_admin ? 'admin' : 'user').'.notifications.open', $notification->id);
                 @endphp
-                <a href="{{ $link }}" class="block px-4 py-3 hover:bg-gray-50">
-                    <p class="text-sm {{ $notification->read_at ? 'text-gray-600' : 'font-medium text-gray-900' }}">
+                <a href="{{ $link }}" wire:key="bell-{{ $notification->id }}" class="block px-4 py-3 hover:bg-gray-50">
+                    <p class="text-sm font-medium text-gray-900">
                         @if ($isError)<span class="mr-1 inline-block h-2 w-2 rounded-full bg-red-500 align-middle"></span>@endif
                         {{ $notification->data['message'] ?? 'New notification' }}
                     </p>

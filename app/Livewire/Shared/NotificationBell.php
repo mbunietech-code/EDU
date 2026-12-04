@@ -20,7 +20,8 @@ class NotificationBell extends Component
 
         if ($user) {
             $unreadCount = $user->unreadNotifications()->count();
-            $recentNotifications = $user->notifications()->latest()->take(8)->get();
+            // Only what has not been seen yet; a seen one leaves the bell by itself.
+            $recentNotifications = $user->unreadNotifications()->latest()->take(8)->get();
         }
 
         return view('livewire.shared.notification-bell', [

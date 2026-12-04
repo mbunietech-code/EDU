@@ -13,7 +13,8 @@ class NotificationController extends Controller
         $user = $request->user();
         \App\Services\Learning\LiveNotificationSettler::settle($user);
 
-        $notifications = $user->notifications()->latest()->paginate(30);
+        // Seen ones leave the app's list too; the row itself is kept.
+        $notifications = $user->unreadNotifications()->latest()->paginate(30);
 
         return response()->json([
             'data' => collect($notifications->items())->map(fn ($n) => [

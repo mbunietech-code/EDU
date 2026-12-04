@@ -6,7 +6,9 @@ use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Support\Permissions;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -24,6 +26,18 @@ class ChatAndNotificationsCleanupTest extends TestCase
         parent::setUp();
         $this->admin = User::factory()->create(['is_admin' => true, 'role' => Permissions::ROLE_SUPER_ADMIN, 'permissions' => null]);
         $this->client = User::factory()->create(['is_admin' => false]);
+
+        // The admin header counts today's events; that table ships only as database/alters/0052.
+        if (! Schema::hasTable('calendar_events')) {
+            Schema::create('calendar_events', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->string('visibility', 20)->default('admins');
+                $table->date('event_date')->nullable();
+                $table->timestamps();
+                $table->softDeletes();
+            });
+        }
     }
 
     public function test_an_admin_can_delete_a_clients_message_but_a_client_cannot_delete_an_admins(): void
@@ -46,7 +60,7 @@ class ChatAndNotificationsCleanupTest extends TestCase
             ->assertSee('"deletable":false', false)->assertSee('Copy message');
     }
 
-    public function test_notifications_stay_after_reading_and_can_be_deleted_one_or_all(): void
+    public function test_read_notifications_are_kept_but_hidden_and_can_be_deleted_one_or_all(): void
     {
         foreach ([$this->admin, $this->client] as $user) {
             $side = $user->is_admin ? 'admin' : 'user';
@@ -54,10 +68,12 @@ class ChatAndNotificationsCleanupTest extends TestCase
                 'id' => (string) Str::uuid(), 'type' => 'test', 'data' => ['message' => $m],
             ])->id);
 
-            // Reading keeps it.
+            // Reading hides it from the list but keeps the row.
             $this->actingAs($user)->post(route("{$side}.notifications.mark-read", $ids[0]))->assertRedirect();
             $this->assertSame(3, $user->notifications()->count());
-            $this->actingAs($user)->get(route("{$side}.notifications.index"))->assertOk()->assertSee('First')->assertSee('Delete all');
+            $this->actingAs($user)->get(route("{$side}.notifications.index"))->assertOk()->assertSee('Second')->assertDontSee('First')->assertSee('Delete all');
+            $this->actingAs($user)->get(route("{$side}.notifications.index", ['show' => 'seen']))->assertOk()
+                ->assertViewHas('notifications', fn ($list) => $list->pluck('data.message')->all() === ['First']);
 
             $this->actingAs($user)->delete(route("{$side}.notifications.destroy", $ids[0]))->assertRedirect();
             $this->assertSame(2, $user->notifications()->count());

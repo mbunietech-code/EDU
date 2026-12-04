@@ -21,6 +21,7 @@ class ChatController extends Controller
         $conversation = Conversation::firstOrCreate(['user_id' => $request->user()->id]);
 
         app(\App\Services\AutoReplyService::class)->processConversation($conversation);
+        app(ChatService::class)->clearNotifications($conversation, false);
 
         // Mark incoming admin messages as read.
         $conversation->messages()

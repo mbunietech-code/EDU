@@ -319,4 +319,5 @@ return [
     'Try again in a moment. If it keeps failing, tell the system administrator.' => '请稍后重试。如果仍然失败，请告知系统管理员。',
     'The customer has not allowed this session, or it has ended.' => '客户尚未允许此会话，或会话已结束。',
     'Request remote support and open a customer\'s screen (the customer must still allow it)' => '请求远程支持并打开客户屏幕（仍需客户同意）',
+    'Show seen notifications' => '显示已查看的通知', 'Back to new notifications' => '返回新通知', 'No new notifications' => '没有新通知', 'No seen notifications' => '没有已查看的通知',
 ];

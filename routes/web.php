@@ -200,6 +200,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/my-subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('user.subscriptions.show');
 
     Route::get('/notifications', [UserNotificationController::class, 'index'])->name('user.notifications.index');
+    Route::get('/notifications/{notification}/open', [UserNotificationController::class, 'open'])->name('user.notifications.open');
     Route::post('/notifications/mark-all-read', [UserNotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
     Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'markAsRead'])->name('user.notifications.mark-read');
     Route::delete('/notifications', [UserNotificationController::class, 'destroyAll'])->name('user.notifications.destroy-all');
@@ -581,6 +582,7 @@ Route::prefix('admin')
 
         // --- Notifications (personal — every admin) --------------
         Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
         Route::post('notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
         Route::post('notifications/{notification}/read', [AdminNotificationController::class, 'markAsRead'])->name('notifications.mark-read');
         Route::delete('notifications', [AdminNotificationController::class, 'destroyAll'])->name('notifications.destroy-all');

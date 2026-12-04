@@ -91,6 +91,8 @@ class ChatController extends Controller
 
     public function show(Conversation $conversation): JsonResponse
     {
+        app(\App\Services\ChatService::class)->clearNotifications($conversation, true);
+
         $conversation->messages()
             ->where('is_from_admin', false)
             ->where('is_read', false)

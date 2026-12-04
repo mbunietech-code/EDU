@@ -49,4 +49,5 @@ return [
     'Calendar' => 'Kalenda', 'Operating costs' => 'Gharama za uendeshaji', 'Cost of sales' => 'Gharama za mauzo', 'Gross profit' => 'Faida ghafi', 'Net profit' => 'Faida halisi',
     'Partially paid' => 'Imelipwa kiasi', 'Issued' => 'Imetolewa', 'Void' => 'Imebatilishwa', 'Cancelled' => 'Imeghairiwa', 'Open' => 'Wazi', 'Closed' => 'Imefungwa', 'Active' => 'Hai', 'Inactive' => 'Haifanyi kazi',
     'Pending approval' => 'Inasubiri idhini', 'Approved by' => 'Imeidhinishwa na', 'Posted' => 'Imewekwa', 'Draft invoice' => 'Rasimu ya ankara', 'Matched' => 'Imeoanishwa', 'Unmatched' => 'Haijaoanishwa',
+    'Show seen notifications' => 'Onyesha taarifa zilizoonwa', 'Back to new notifications' => 'Rudi kwenye taarifa mpya', 'No new notifications' => 'Hakuna taarifa mpya', 'No seen notifications' => 'Hakuna taarifa zilizoonwa',
 ];
