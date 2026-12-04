@@ -304,4 +304,19 @@ return [
     'This request has expired. Ask support to send a new one.' => '此请求已过期。请让客服重新发送。',
     'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
         => '远程支持仅在您同意后开始。每次会话都会记录。请求会自动关闭；要断开连接，请关闭支持程序。',
+
+    // Remote support: screen inside the admin
+    'Open screen' => '打开屏幕',
+    'The customer has answered.' => '客户已回复。',
+    'Refresh' => '刷新',
+    'Full screen' => '全屏',
+    'Back to chat' => '返回聊天',
+    'Customer screen' => '客户屏幕',
+    'When the customer runs the support app, their computer appears below. Click it, open Desktop and press Connect. They are asked to accept on their computer.' => '客户运行支持程序后，其电脑会显示在下方。点击它，打开 Desktop 并按 Connect。客户需要在其电脑上确认接受。',
+    'This remote support session has ended.' => '此远程支持会话已结束。',
+    'The screen was closed here. Ask the customer to close the support app too.' => '此处的屏幕已关闭。请让客户也关闭支持程序。',
+    'The remote support server did not answer.' => '远程支持服务器没有响应。',
+    'Try again in a moment. If it keeps failing, tell the system administrator.' => '请稍后重试。如果仍然失败，请告知系统管理员。',
+    'The customer has not allowed this session, or it has ended.' => '客户尚未允许此会话，或会话已结束。',
+    'Request remote support and open a customer\'s screen (the customer must still allow it)' => '请求远程支持并打开客户屏幕（仍需客户同意）',
 ];

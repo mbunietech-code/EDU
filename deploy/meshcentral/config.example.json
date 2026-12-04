@@ -26,6 +26,7 @@
       "title2": "Remote support",
       "minify": true,
       "newAccounts": false,
+      "allowedFramingOrigins": ["https://mbuniehub.com", "https://www.mbuniehub.com"],
       "localSessionRecording": false,
       "agentInviteCodes": true,
       "passwordRequirements": {

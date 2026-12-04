@@ -24,3 +24,31 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  # Hands MbunieHub short-lived login tokens for the restricted "mbunie-support"
+  # account, so the MeshCentral master key never leaves this server. Same image,
+  # used only for its Node runtime. See signer/signer.cjs.
+  signer:
+    image: ghcr.io/ylianst/meshcentral@sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113
+    container_name: meshcentral-signer
+    restart: unless-stopped
+    entrypoint: ["node", "/signer/signer.cjs"]
+    healthcheck:
+      disable: true
+    environment:
+      SIGNER_DIR: /signer
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ./signer:/signer:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

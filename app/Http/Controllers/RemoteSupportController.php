@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Conversation;
 use App\Models\RemoteSupportSession;
+use App\Services\RemoteSupportSigner;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -65,7 +68,60 @@ class RemoteSupportController extends Controller
 
         $this->close($remoteSupportSession, 'ended', $request->user()->id);
 
-        return back()->with('status', 'Remote support session ended.');
+        // Leaving the screen page is what drops the connection, so never go back to it.
+        $to = $request->boolean('from_screen') ? $this->chatRedirect($remoteSupportSession) : back();
+
+        return $to->with('status', 'Remote support session ended.');
+    }
+
+    /** Admin: the customer's screen, inside MbunieHub, with no second sign-in. */
+    public function screen(Request $request, RemoteSupportSession $remoteSupportSession, RemoteSupportSigner $signer): Response|RedirectResponse
+    {
+        abort_unless($request->user()?->is_admin, 403);
+        abort_unless(config('remote_support.enabled'), 403, 'Remote support is turned off.');
+
+        $remoteSupportSession->expireIfNeeded();
+
+        if ($remoteSupportSession->status !== RemoteSupportSession::STATUS_ALLOWED) {
+            return $this->chatRedirect($remoteSupportSession)
+                ->withErrors(['remote_support' => 'The customer has not allowed this session, or it has ended.']);
+        }
+
+        try {
+            $screenUrl = $signer->screenUrl($remoteSupportSession, $request->user());
+        } catch (\Throwable $e) {
+            report($e);
+            $screenUrl = null;
+        }
+
+        if ($screenUrl !== null) {
+            $remoteSupportSession->recordEvent('opened', $request->user()->id);
+            ActivityLog::log('remote_support.opened', 'remote_support_session', $remoteSupportSession->id, [
+                'admin_id' => $request->user()->id,
+                'customer_id' => $remoteSupportSession->user_id,
+            ]);
+        }
+
+        // The page carries a one-time login: never cache it.
+        return response()
+            ->view('admin.remote-support.screen', [
+                'session' => $remoteSupportSession->load('user'),
+                'screenUrl' => $screenUrl,
+            ])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    /** Admin: polled while waiting for the customer, and while the screen is open. */
+    public function status(Request $request, RemoteSupportSession $remoteSupportSession): JsonResponse
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $remoteSupportSession->expireIfNeeded();
+
+        return response()->json([
+            'status' => $remoteSupportSession->status,
+            'open' => $remoteSupportSession->isOpen(),
+        ]);
     }
 
     /** Customer: the consent page behind the one-time link. */
@@ -136,6 +192,13 @@ class RemoteSupportController extends Controller
                 'actor_id' => $actorId,
             ]);
         }
+    }
+
+    private function chatRedirect(RemoteSupportSession $session): RedirectResponse
+    {
+        return $session->conversation_id
+            ? redirect()->route('admin.chat.show', $session->conversation_id)
+            : redirect()->route('admin.chat.index');
     }
 
     private function findSession(string $token): RemoteSupportSession

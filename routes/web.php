@@ -515,10 +515,16 @@ Route::prefix('admin')
             Route::get('messages/{conversation}', [AdminChatController::class, 'show'])->name('chat.show');
             Route::get('messages/{conversation}/fetch', [AdminChatController::class, 'fetch'])->name('chat.fetch');
             Route::get('messages/{conversation}/file/{message}', [AdminChatController::class, 'attachment'])->name('chat.attachment');
-            Route::post('messages/{conversation}/remote-support', [\App\Http\Controllers\RemoteSupportController::class, 'store'])
-                ->name('chat.remote-support.store');
-            Route::post('remote-support/{remoteSupportSession}/end', [\App\Http\Controllers\RemoteSupportController::class, 'end'])
-                ->name('chat.remote-support.end');
+            Route::middleware('can:remote_support.control')->group(function () {
+                Route::post('messages/{conversation}/remote-support', [\App\Http\Controllers\RemoteSupportController::class, 'store'])
+                    ->name('chat.remote-support.store');
+                Route::get('remote-support/{remoteSupportSession}/screen', [\App\Http\Controllers\RemoteSupportController::class, 'screen'])
+                    ->name('chat.remote-support.screen');
+                Route::get('remote-support/{remoteSupportSession}/status', [\App\Http\Controllers\RemoteSupportController::class, 'status'])
+                    ->name('chat.remote-support.status');
+                Route::post('remote-support/{remoteSupportSession}/end', [\App\Http\Controllers\RemoteSupportController::class, 'end'])
+                    ->name('chat.remote-support.end');
+            });
         });
         Route::middleware('can:chat.manage')->group(function () {
             Route::post('messages/create', [AdminChatController::class, 'start'])->name('chat.start');

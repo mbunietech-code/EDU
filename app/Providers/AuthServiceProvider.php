@@ -77,6 +77,9 @@ class AuthServiceProvider extends ServiceProvider
         // Gate::before). An admin with no permission list ("unrestricted") does NOT
         // get it, and manage needs view too.
         $explicit = fn (User $user, string $key) => $user->is_admin && is_array($user->permissions) && in_array($key, $user->permissions, true);
+        // Controlling a customer's computer is explicit in the same way.
+        Gate::define('remote_support.control', fn (User $user) => $explicit($user, 'remote_support.control'));
+
         Gate::define('vault.view', fn (User $user) => $explicit($user, 'vault.view'));
         Gate::define('vault.manage', fn (User $user) => $explicit($user, 'vault.view') && $explicit($user, 'vault.manage'));
     }

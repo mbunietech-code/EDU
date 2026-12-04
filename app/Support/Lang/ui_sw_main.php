@@ -222,4 +222,19 @@ return [
     'This request has expired. Ask support to send a new one.' => 'Ombi hili limeisha muda. Omba usaidizi utume jipya.',
     'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
         => 'Usaidizi wa mbali huanza tu baada ya wewe kuruhusu. Kila kipindi kinarekodiwa. Ombi linafungwa kiotomatiki; funga programu ya usaidizi ili kukata muunganiko.',
+
+    // Remote support: screen inside the admin
+    'Open screen' => 'Fungua screen',
+    'The customer has answered.' => 'Mteja amejibu.',
+    'Refresh' => 'Onyesha upya',
+    'Full screen' => 'Skrini nzima',
+    'Back to chat' => 'Rudi kwenye chat',
+    'Customer screen' => 'Skrini ya mteja',
+    'When the customer runs the support app, their computer appears below. Click it, open Desktop and press Connect. They are asked to accept on their computer.' => 'Mteja akiendesha programu ya usaidizi, kompyuta yake itaonekana hapa chini. Ibofye, fungua Desktop kisha bonyeza Connect. Ataombwa kukubali kwenye kompyuta yake.',
+    'This remote support session has ended.' => 'Kipindi hiki cha usaidizi wa mbali kimeisha.',
+    'The screen was closed here. Ask the customer to close the support app too.' => 'Screen imefungwa hapa. Mwombe mteja afunge programu ya usaidizi pia.',
+    'The remote support server did not answer.' => 'Server ya usaidizi wa mbali haikujibu.',
+    'Try again in a moment. If it keeps failing, tell the system administrator.' => 'Jaribu tena baada ya muda mfupi. Ikiendelea kushindikana, mjulishe msimamizi wa mfumo.',
+    'The customer has not allowed this session, or it has ended.' => 'Mteja hajaruhusu kipindi hiki, au kimeisha.',
+    'Request remote support and open a customer\'s screen (the customer must still allow it)' => 'Omba usaidizi wa mbali na ufungue screen ya mteja (bado mteja lazima aruhusu)',
 ];

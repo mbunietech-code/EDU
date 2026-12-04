@@ -3,5 +3,11 @@
 
 # MeshCentral remote support (/opt/meshcentral)
 remote.mbuniehub.com {
-	reverse_proxy 127.0.0.1:8087
+	# Token signer for in-app remote support (signed requests only)
+	handle_path /mbunie-signer/* {
+		reverse_proxy 127.0.0.1:8088
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8087
+	}
 }

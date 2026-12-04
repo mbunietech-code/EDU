@@ -7,6 +7,7 @@
 | Deploy MeshCentral first (see deploy/meshcentral/README.md), then set:
 |   MESHCENTRAL_URL=https://remote.mbuniehub.com
 |   MESHCENTRAL_ASSISTANT_URL='https://remote.mbuniehub.com/meshagents?id=10006&meshid=...&ac=3'
+|   MESHCENTRAL_SIGNER_SECRET=...   (the same value as the signer on the VPS)
 */
 
 return [
@@ -19,6 +20,14 @@ return [
     'assistant_url' => env('MESHCENTRAL_ASSISTANT_URL', env('MESHCENTRAL_URL')
         ? rtrim((string) env('MESHCENTRAL_URL'), '/').'/assistant'
         : null),
+
+    // In-app screen: the VPS signer that issues one-time MeshCentral logins, and
+    // the secret shared with it. Without the secret, admins are sent to MeshCentral.
+    'signer_url' => env('MESHCENTRAL_SIGNER_URL', env('MESHCENTRAL_URL')
+        ? rtrim((string) env('MESHCENTRAL_URL'), '/').'/mbunie-signer/token'
+        : null),
+
+    'signer_secret' => env('MESHCENTRAL_SIGNER_SECRET'),
 
     // How long a request link stays usable before it closes itself.
     'session_minutes' => (int) env('REMOTE_SUPPORT_SESSION_MINUTES', 30),

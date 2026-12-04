@@ -89,6 +89,11 @@ return [
         ],
 
         // Must be ticked explicitly, even for older "unrestricted" admins (see AuthServiceProvider).
+        'Remote support' => [
+            'remote_support.control' => 'Request remote support and open a customer\'s screen (the customer must still allow it)',
+        ],
+
+        // Must be ticked explicitly, even for older "unrestricted" admins (see AuthServiceProvider).
         'Password vault' => [
             'vault.view'   => 'Open the Password vault and see / copy passwords (PIN still required)',
             'vault.manage' => 'Add / edit / delete logins in the Password vault',
