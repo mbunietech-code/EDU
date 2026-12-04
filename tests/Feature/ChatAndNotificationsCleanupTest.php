@@ -6,13 +6,11 @@ use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Support\Permissions;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/** Chat: copy, links and who may delete; notifications: delete one or all. */
+/** Chat: copy, links and who may delete; notifications: seen ones hide, delete one or all. */
 class ChatAndNotificationsCleanupTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,38 +24,41 @@ class ChatAndNotificationsCleanupTest extends TestCase
         parent::setUp();
         $this->admin = User::factory()->create(['is_admin' => true, 'role' => Permissions::ROLE_SUPER_ADMIN, 'permissions' => null]);
         $this->client = User::factory()->create(['is_admin' => false]);
-
-        // The admin header counts today's events; that table ships only as database/alters/0052.
-        if (! Schema::hasTable('calendar_events')) {
-            Schema::create('calendar_events', function (Blueprint $table) {
-                $table->id();
-                $table->unsignedBigInteger('created_by')->nullable();
-                $table->string('visibility', 20)->default('admins');
-                $table->date('event_date')->nullable();
-                $table->timestamps();
-                $table->softDeletes();
-            });
-        }
     }
 
-    public function test_an_admin_can_delete_a_clients_message_but_a_client_cannot_delete_an_admins(): void
+    public function test_each_side_deletes_only_its_own_messages_and_only_for_a_few_minutes(): void
     {
         $conversation = Conversation::create(['user_id' => $this->client->id]);
-        $fromClient = ChatMessage::create(['conversation_id' => $conversation->id, 'is_from_admin' => false, 'type' => 'text', 'body' => 'My email is me@example.com']);
-        $fromAdmin = ChatMessage::create(['conversation_id' => $conversation->id, 'is_from_admin' => true, 'type' => 'text', 'body' => 'Open https://mbuniehub.com/user/orders']);
-
-        $this->actingAs($this->client)->deleteJson(route('user.chat.destroy', [$conversation, $fromAdmin]))->assertForbidden();
-        $this->assertFalse((bool) $fromAdmin->fresh()->is_deleted);
-
-        $this->actingAs($this->admin)->deleteJson(route('admin.chat.destroy', [$conversation, $fromClient]))
-            ->assertOk()->assertJsonPath('message.deleted', true);
-        $this->assertTrue((bool) $fromClient->fresh()->is_deleted);
+        $say = fn (bool $fromAdmin, string $body) => ChatMessage::create(['conversation_id' => $conversation->id, 'is_from_admin' => $fromAdmin, 'type' => 'text', 'body' => $body]);
+        $fromClient = $say(false, 'My email is me@example.com');
+        $fromAdmin = $say(true, 'Open https://mbuniehub.com/user/orders');
 
         // The thread knows who may delete what, and renders links and the copy button.
-        $this->actingAs($this->admin)->get(route('admin.chat.show', $conversation))->assertOk()
-            ->assertSee('"deletable":true', false)->assertSee('linkify(m.body)', false)->assertSee('Copy message');
-        $this->actingAs($this->client)->get(route('user.chat.show', $conversation))->assertOk()
-            ->assertSee('"deletable":false', false)->assertSee('Copy message');
+        foreach ([[$this->admin, 'admin'], [$this->client, 'user']] as [$viewer, $side]) {
+            $this->actingAs($viewer)->get(route("{$side}.chat.show", $conversation))->assertOk()
+                ->assertSee('"deletable":true', false)->assertSee('"deletable":false', false)
+                ->assertSee('linkify(m.body)', false)->assertSee('Copy message');
+        }
+
+        // Neither side may remove what the other wrote: it is the record of a dispute.
+        $this->actingAs($this->client)->deleteJson(route('user.chat.destroy', [$conversation, $fromAdmin]))->assertForbidden();
+        $this->actingAs($this->admin)->deleteJson(route('admin.chat.destroy', [$conversation, $fromClient]))->assertForbidden();
+        $this->assertFalse((bool) $fromAdmin->fresh()->is_deleted);
+        $this->assertFalse((bool) $fromClient->fresh()->is_deleted);
+
+        $this->actingAs($this->client)->deleteJson(route('user.chat.destroy', [$conversation, $fromClient]))
+            ->assertOk()->assertJsonPath('message.deleted', true);
+        $this->actingAs($this->admin)->deleteJson(route('admin.chat.destroy', [$conversation, $fromAdmin]))
+            ->assertOk()->assertJsonPath('message.deleted', true);
+
+        // After the window the message stays.
+        $oldFromClient = $say(false, 'Old from client');
+        $oldFromAdmin = $say(true, 'Old from admin');
+        $this->travel(6)->minutes();
+        $this->actingAs($this->client)->deleteJson(route('user.chat.destroy', [$conversation, $oldFromClient]))->assertStatus(422);
+        $this->actingAs($this->admin)->deleteJson(route('admin.chat.destroy', [$conversation, $oldFromAdmin]))->assertStatus(422);
+        $this->assertFalse((bool) $oldFromClient->fresh()->is_deleted);
+        $this->assertFalse((bool) $oldFromAdmin->fresh()->is_deleted);
     }
 
     public function test_read_notifications_are_kept_but_hidden_and_can_be_deleted_one_or_all(): void

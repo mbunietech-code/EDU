@@ -6,7 +6,7 @@
             <p class="mt-1 text-sm text-gray-500">Conversations with customers. Open one to reply, or record a voice note.</p>
         </div>
         <div class="flex items-center gap-3">
-            @if (\App\Services\AutoReplyService::AVAILABLE)
+            @if (\App\Services\AutoReplyService::available())
             @can('chat.manage')
                 <a href="{{ route('admin.chat.auto-reply.edit') }}" class="inline-flex items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">Auto-reply</a>
             @endcan

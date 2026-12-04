@@ -17,10 +17,8 @@ use App\Notifications\User\OrderCreated;
 use App\Services\Learning\LiveNotificationSettler;
 use App\Support\NotificationTarget;
 use App\Support\Permissions;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -43,18 +41,6 @@ class SeenNotificationsTest extends TestCase
         parent::setUp();
         $this->admin = User::factory()->create(['is_admin' => true, 'role' => Permissions::ROLE_SUPER_ADMIN, 'permissions' => null]);
         $this->customer = User::factory()->create(['is_admin' => false]);
-
-        // The admin header counts today's events; that table ships only as database/alters/0052.
-        if (! Schema::hasTable('calendar_events')) {
-            Schema::create('calendar_events', function (Blueprint $table) {
-                $table->id();
-                $table->unsignedBigInteger('created_by')->nullable();
-                $table->string('visibility', 20)->default('admins');
-                $table->date('event_date')->nullable();
-                $table->timestamps();
-                $table->softDeletes();
-            });
-        }
     }
 
     private function order(): Order

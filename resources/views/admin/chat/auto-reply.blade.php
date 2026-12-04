@@ -8,7 +8,7 @@
         <a href="{{ route('admin.chat.index') }}" class="mbui-anchor text-sm">&larr; Chats</a>
     </div>
 
-    @unless (\App\Services\AutoReplyService::AVAILABLE)
+    @unless (\App\Services\AutoReplyService::available())
         <p class="mt-4 max-w-2xl rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-700">Auto-reply is switched off for now. Nothing is sent, whatever is saved here.</p>
     @endunless
 

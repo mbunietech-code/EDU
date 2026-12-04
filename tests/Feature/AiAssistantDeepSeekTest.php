@@ -259,9 +259,10 @@ class AiAssistantDeepSeekTest extends TestCase
             'model' => 'deepseek-chat',
             'daily_limit' => 100,
             'alerts_enabled' => 1,
+            'sms_cap' => 10,
             'payment_wait' => 15,
             'chat_wait' => 3,
-        ])->assertRedirect();
+        ])->assertRedirect()->assertSessionHasNoErrors();
 
         $stored = Setting::where('key', 'ai_assistant_key_deepseek')->value('value');
         $this->assertNotSame('sk-own-abcd', $stored);

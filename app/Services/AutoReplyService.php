@@ -37,15 +37,15 @@ class AutoReplyService
     {
     }
 
-    /**
-     * Master switch. The canned reply is OFF for now because it is not intelligent enough: whatever the
-     * saved setting says, nothing is sent. Set to true to bring the feature (and its settings page) back.
-     */
-    public const AVAILABLE = false;
+    /** The master switch in config/chat.php; while it is off nothing is sent. */
+    public static function available(): bool
+    {
+        return (bool) config('chat.auto_reply_available', false);
+    }
 
     public function enabled(): bool
     {
-        return self::AVAILABLE && (string) Setting::get('autoreply_enabled', '1') === '1';
+        return self::available() && (string) Setting::get('autoreply_enabled', '1') === '1';
     }
 
     public function minutes(): int

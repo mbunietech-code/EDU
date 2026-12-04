@@ -5,10 +5,8 @@ namespace Tests\Feature;
 use App\Models\Conversation;
 use App\Models\RemoteSupportSession;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -30,18 +28,6 @@ class RemoteSupportScreenTest extends TestCase
         ]);
 
         Http::preventStrayRequests();
-
-        // The admin header counts today's events; that table ships only as database/alters/0052.
-        if (! Schema::hasTable('calendar_events')) {
-            Schema::create('calendar_events', function (Blueprint $table) {
-                $table->id();
-                $table->unsignedBigInteger('created_by')->nullable();
-                $table->string('visibility', 20)->default('admins');
-                $table->date('event_date')->nullable();
-                $table->timestamps();
-                $table->softDeletes();
-            });
-        }
     }
 
     private function admin(?array $permissions = ['chat.view', 'remote_support.control'], string $role = 'admin'): User

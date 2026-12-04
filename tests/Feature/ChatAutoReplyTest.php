@@ -16,6 +16,14 @@ class ChatAutoReplyTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The feature is switched off in config/chat.php for now; these cover how it behaves when on.
+        config(['chat.auto_reply_available' => true]);
+    }
+
     private function customerChat(): array
     {
         $user = User::factory()->create(['name' => 'Juma', 'is_admin' => false]);
@@ -108,6 +116,24 @@ class ChatAutoReplyTest extends TestCase
 
         $this->assertFalse(app(AutoReplyService::class)->processConversation($c));
         $this->assertSame(0, app(AutoReplyService::class)->processAll());
+    }
+
+    public function test_the_master_switch_wins_over_the_saved_setting(): void
+    {
+        Notification::fake();
+        config(['chat.auto_reply_available' => false]);
+        Setting::set('autoreply_enabled', '1', 'string', 'autoreply');
+        [, $c] = $this->customerChat();
+        $this->say($c, false, 30);
+
+        $this->assertFalse(app(AutoReplyService::class)->processConversation($c));
+        $this->assertSame(0, app(AutoReplyService::class)->processAll());
+        $this->assertCount(0, $this->autoMessages($c));
+    }
+
+    public function test_the_switch_ships_off(): void
+    {
+        $this->assertFalse((require config_path('chat.php'))['auto_reply_available']);
     }
 
     public function test_old_forgotten_chats_are_left_alone(): void
