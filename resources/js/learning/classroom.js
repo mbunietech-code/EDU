@@ -307,6 +307,10 @@ window.learnClassroom = (cfg = {}) => {
         upright.addEventListener ? upright.addEventListener('change', onTurn) : upright.addListener(onTurn);
 
         this.state = this.initialState();
+        // Inside a live class (or while its recording is still uploading) a staff member is not
+        // signed out for being idle: components/idle-guard asks this on every tick.
+        window.idleGuardHold = () => ['joining', 'in_call', 'reconnecting'].includes(this.state)
+            || this.rec.active || this.rec.uploading;
         this.mini.supported = typeof HTMLVideoElement !== 'undefined'
             && ((!!document.pictureInPictureEnabled && 'requestPictureInPicture' in HTMLVideoElement.prototype)
                 || 'webkitSetPresentationMode' in HTMLVideoElement.prototype);
@@ -367,6 +371,7 @@ window.learnClassroom = (cfg = {}) => {
     },
 
     destroy() {
+        delete window.idleGuardHold;
         clearInterval(this.clockTimer);
         clearTimeout(this.feedTimer);
         clearTimeout(this.rejoinTimer);

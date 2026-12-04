@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Staff (admins and people with Finance, HR or Digital Marketing access) are signed out after 10 minutes
  * without activity. Activity is a page the person opened or a ping sent by the page while they move, type,
  * scroll or click. Background requests such as polling do NOT count, so a forgotten open tab cannot keep a
- * session alive. Ordinary members of the public site are not affected.
+ * session alive. The live classroom also pings while the person is in the class, where listening, talking or
+ * sharing the screen needs no mouse. Ordinary members of the public site are not affected.
  */
 class IdleLogout
 {

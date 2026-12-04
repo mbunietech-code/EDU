@@ -1,4 +1,4 @@
-{{-- Signs staff out after 10 minutes without movement. The page tells the server it is still in use only while the person moves, types, scrolls or clicks. --}}
+{{-- Signs staff out after 10 minutes without movement. The page tells the server it is still in use only while the person moves, types, scrolls or clicks, or is inside a live class. --}}
 @php
     $guarded = \App\Http\Middleware\IdleLogout::applies(auth()->user());
     $sw = app()->getLocale() === 'sw';
@@ -28,6 +28,8 @@
                     setInterval(() => this.tick(), 1000);
                 },
                 tick() {
+                    // A page that is in use without mouse or keyboard (a live class) holds the session open.
+                    if (window.idleGuardHold?.()) { this.last = Date.now(); }
                     const idle = Date.now() - this.last;
                     if (idle >= LIMIT) { window.location.reload(); return; }     // the server signs the session out
                     this.warn = idle >= WARN_AT;
