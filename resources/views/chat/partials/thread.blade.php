@@ -319,4 +319,4 @@
 </div>
 
 <script>window.__chatThread = window.__chatThread || {}; window.__chatThread[{{ $conversation->id }}] = @json($payload);
-window.__chatMeta = window.__chatMeta || {}; window.__chatMeta[{{ $conversation->id }}] = @json(app(\App\Services\ChatService::class)->presence($conversation, (bool) $isAdmin));</script>
+window.__chatMeta = window.__chatMeta || {};@if ($conversation instanceof \App\Models\Conversation) window.__chatMeta[{{ $conversation->id }}] = @json(app(\App\Services\ChatService::class)->presence($conversation, (bool) $isAdmin));@endif</script>

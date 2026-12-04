@@ -27,7 +27,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return $request->expectsJson()
-                ? response()->json(['message' => self::MESSAGE], 403)
+                ? response()->json(['reason' => 'inactive', 'message' => self::MESSAGE], 403)
                 : redirect()->route('login')->withErrors(['email' => self::MESSAGE]);
         }
 

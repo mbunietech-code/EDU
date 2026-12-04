@@ -12,6 +12,12 @@ class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** The form checks DNS, so the address needs a domain that really receives mail. */
+    private function userWithMail(): User
+    {
+        return User::factory()->create(['email' => 'reset.tester@gmail.com']);
+    }
+
     public function test_reset_password_link_screen_can_be_rendered(): void
     {
         $response = $this->get('/forgot-password');
@@ -23,7 +29,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = $this->userWithMail();
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -34,7 +40,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = $this->userWithMail();
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -51,7 +57,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = $this->userWithMail();
 
         $this->post('/forgot-password', ['email' => $user->email]);
 

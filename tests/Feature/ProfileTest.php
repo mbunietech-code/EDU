@@ -23,24 +23,28 @@ class ProfileTest extends TestCase
 
     public function test_profile_information_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'before@example.com']);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
-
-        $response
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => 'ignored@example.com'])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertDatabaseHas('users', [
-            'id' => $user->id,
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // The email has its own form, which asks for the password.
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Test User', 'email' => 'before@example.com']);
+    }
+
+    public function test_email_changes_only_with_the_current_password(): void
+    {
+        $user = User::factory()->create(['email' => 'before@example.com']);
+
+        $this->actingAs($user)->patch(route('user.settings.email'), ['email' => 'after@example.com', 'email_password' => 'wrong'])
+            ->assertSessionHasErrors('email_password');
+        $this->assertSame('before@example.com', $user->fresh()->email);
+
+        $this->actingAs($user)->patch(route('user.settings.email'), ['email' => 'after@example.com', 'email_password' => 'password'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('after@example.com', $user->fresh()->email);
     }
 
     public function test_password_can_be_updated(): void

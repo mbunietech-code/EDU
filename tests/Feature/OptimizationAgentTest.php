@@ -17,6 +17,14 @@ class OptimizationAgentTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** The scan reads MySQL's information_schema, so it finds nothing on SQLite. */
+    private function requireMySql(): void
+    {
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            $this->markTestSkipped('The optimization scan needs MySQL / MariaDB.');
+        }
+    }
+
     private function superAdmin(): User
     {
         return User::factory()->create([
@@ -57,6 +65,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_scan_flags_a_long_expired_account_for_archival(): void
     {
+        $this->requireMySql();
         $this->actingAs($this->superAdmin());
 
         Account::factory()->create([
@@ -75,6 +84,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_scan_flags_resolved_old_error_logs_for_deletion(): void
     {
+        $this->requireMySql();
         $this->actingAs($this->superAdmin());
 
         ErrorLog::create([
@@ -96,6 +106,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_pending_recommendation_cannot_be_executed_without_approval(): void
     {
+        $this->requireMySql();
         $this->actingAs($this->superAdmin());
 
         $log = ErrorLog::create([
@@ -117,6 +128,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_approve_then_execute_backs_up_and_deletes_only_matching_rows(): void
     {
+        $this->requireMySql();
         Storage::fake('local');
         $this->actingAs($this->superAdmin());
 
@@ -159,6 +171,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_reject_records_reason_and_prevents_execution(): void
     {
+        $this->requireMySql();
         $this->actingAs($this->superAdmin());
 
         ErrorLog::create([
@@ -184,6 +197,7 @@ class OptimizationAgentTest extends TestCase
 
     public function test_create_index_recommendation_executes_directly_and_is_idempotent(): void
     {
+        $this->requireMySql();
         // InnoDB auto-creates a covering index whenever a foreign key is added,
         // so a real "FK without an index" scenario can't be engineered through
         // normal schema operations here. Instead, exercise the create_index

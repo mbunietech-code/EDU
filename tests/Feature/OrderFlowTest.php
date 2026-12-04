@@ -104,6 +104,11 @@ class OrderFlowTest extends TestCase
         $user = \App\Models\User::factory()->create();
 
         $this->actingAs($user)->post('/orders', ['product_id' => $product->id, 'plan_id' => $plan->id]);
+        // A double click or refresh reuses the pending order.
+        $this->actingAs($user)->post('/orders', ['product_id' => $product->id, 'plan_id' => $plan->id]);
+        $this->assertDatabaseCount('orders', 1);
+
+        $this->travel(31)->minutes();
         $this->actingAs($user)->post('/orders', ['product_id' => $product->id, 'plan_id' => $plan->id]);
 
         $this->assertDatabaseCount('orders', 2);
@@ -133,11 +138,14 @@ class OrderFlowTest extends TestCase
         Plan::factory()->create(['product_id' => $product->id, 'status' => 'active', 'name' => '1 Month', 'sort_order' => 31]);
         $quarter = Plan::factory()->create(['product_id' => $product->id, 'status' => 'active', 'name' => '3 Months', 'sort_order' => 91]);
 
+        // Product pages are for signed-in customers.
+        $this->get(route('public.products.show', $product))->assertRedirect(route('login'));
+
+        // A signed-in customer orders that plan in one click.
         $user = \App\Models\User::factory()->create();
         $this->actingAs($user)->get(route('public.products.show', $product))
             ->assertOk()
-            ->assertSee(route('user.orders.create.plan', ['product' => $product->slug, 'plan' => $quarter->id]), false)
-            ->assertDontSee('order?plan=', false);
+            ->assertSee('name="plan_id" value="'.$quarter->id.'"', false);
 
         $this->actingAs($user)
             ->get(route('user.orders.create.plan', ['product' => $product->slug, 'plan' => $quarter->id]))

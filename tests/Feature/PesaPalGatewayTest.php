@@ -97,35 +97,14 @@ class PesaPalGatewayTest extends TestCase
         ]);
     }
 
-    public function test_admin_saves_pesapal_keys_encrypted_and_never_shows_them(): void
+    public function test_retired_pesapal_has_no_admin_settings(): void
     {
         $admin = $this->superAdmin();
 
-        $this->actingAs($admin)->put(route('admin.payment-methods.gateways.update', 'pesapal'), [
-            'enabled' => '1',
-            'environment' => 'live',
-            'consumer_key' => 'live-key-123',
-            'consumer_secret' => 'live-secret-456',
-        ])->assertSessionHas('success');
-
-        $stored = Setting::where('key', 'payment_gateway.pesapal.consumer_secret')->value('value');
-        $this->assertNotEmpty($stored);
-        $this->assertStringNotContainsString('live-secret-456', $stored);
-        $this->assertStringNotContainsString('live-key-123', (string) Setting::where('key', 'payment_gateway.pesapal.consumer_key')->value('value'));
-        $this->assertSame('live-secret-456', config('payments.gateways.pesapal.consumer_secret'));
-        $this->assertSame('live', config('payments.gateways.pesapal.environment'));
-
-        $this->actingAs($admin)->get(route('admin.payment-methods.index', ['tab' => 'automatic']))
-            ->assertOk()
-            ->assertSee('PesaPal')
-            ->assertDontSee('live-secret-456')
-            ->assertDontSee('live-key-123');
-
-        // The admin app sees only that a secret is saved.
-        Sanctum::actingAs($admin);
-        $row = collect($this->getJson('/api/admin/payment-gateways')->assertOk()->json('data'))->firstWhere('key', 'pesapal');
-        $this->assertNull(collect($row['fields'])->firstWhere('key', 'consumer_secret')['value']);
-        $this->assertTrue(collect($row['fields'])->firstWhere('key', 'consumer_secret')['is_set']);
+        $this->actingAs($admin)->get(route('admin.payment-methods.index'))->assertOk()
+            ->assertDontSee(route('admin.payment-methods.gateways.update', 'pesapal'), false);
+        $this->actingAs($admin)->put(route('admin.payment-methods.gateways.update', 'pesapal'), ['environment' => 'live'])->assertNotFound();
+        $this->actingAs($admin)->post(route('admin.payment-methods.gateways.test', 'pesapal'))->assertNotFound();
     }
 
     public function test_new_channels_start_off_and_stay_hidden_until_switched_on(): void
@@ -430,16 +409,5 @@ class PesaPalGatewayTest extends TestCase
 
         $this->postJson("/api/orders/{$context['order']->id}/payments/channel", ['channel' => 'pesapal_bank'])
             ->assertStatus(422);
-    }
-
-    public function test_token_failure_shows_a_safe_message_without_the_secret(): void
-    {
-        Http::fake([
-            self::BASE.'/api/Auth/RequestToken' => Http::response(['token' => null, 'error' => ['code' => 'invalid_consumer_key_or_secret_provided', 'message' => 'Invalid consumer key or secret'], 'status' => '500']),
-        ]);
-
-        $this->actingAs($this->superAdmin())->post(route('admin.payment-methods.gateways.test', 'pesapal'))
-            ->assertSessionHas('error', fn (string $message) => str_contains($message, 'Invalid consumer key or secret')
-                && ! str_contains($message, 'pp-consumer-secret'));
     }
 }

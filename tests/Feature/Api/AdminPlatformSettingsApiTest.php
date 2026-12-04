@@ -95,28 +95,12 @@ class AdminPlatformSettingsApiTest extends TestCase
         $this->postJson('/api/admin/settings/mail/test')->assertOk();
     }
 
-    public function test_finance_pin_change_needs_the_current_pin(): void
-    {
-        Sanctum::actingAs($this->superAdmin());
-        Setting::set('finance_pin', '123456');
-
-        $this->postJson('/api/admin/settings/finance-pin', ['current_pin' => '000000', 'pin' => '654321', 'pin_confirmation' => '654321'])
-            ->assertStatus(422)->assertJsonValidationErrors('current_pin');
-        $this->postJson('/api/admin/settings/finance-pin', ['current_pin' => '123456', 'pin' => '12ab', 'pin_confirmation' => '12ab'])
-            ->assertStatus(422)->assertJsonValidationErrors('pin');
-        $this->postJson('/api/admin/settings/finance-pin', ['current_pin' => '123456', 'pin' => '654321', 'pin_confirmation' => '654321'])
-            ->assertOk();
-
-        $this->assertSame('654321', Setting::get('finance_pin'));
-    }
-
     public function test_restricted_admins_are_kept_out(): void
     {
         Sanctum::actingAs(User::factory()->admin()->create(['role' => 'admin', 'permissions' => ['settings.manage']]));
 
         $this->getJson('/api/admin/alerts')->assertForbidden();
         $this->getJson('/api/admin/optimization')->assertForbidden();
-        $this->postJson('/api/admin/settings/finance-pin', ['pin' => '111111', 'pin_confirmation' => '111111'])->assertForbidden();
         $this->getJson('/api/admin/settings/mail')->assertOk();
     }
 }

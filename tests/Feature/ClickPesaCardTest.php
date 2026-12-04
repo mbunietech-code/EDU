@@ -76,7 +76,7 @@ class ClickPesaCardTest extends TestCase
         $this->actingAs($context['user'])
             ->get(route('user.payments.mobile.show', [$context['order'], $gatewayPayment]))
             ->assertOk()
-            ->assertSee('Open secure card page')
+            ->assertSee('secure payment form', false)
             ->assertSee('https://pay.clickpesa.com/card/session-123', false);
     }
 

@@ -38,6 +38,7 @@ class ProductsAndAccountsTest extends TestCase
             'name' => 'Claude Pro',
             'slug' => 'claude-pro',
             'price' => 60000,
+            'cost_price' => 30000,
             'status' => 'published',
             'type' => 'subscription',
             'plans' => [
@@ -70,6 +71,7 @@ class ProductsAndAccountsTest extends TestCase
             'name' => $product->name,
             'slug' => $product->slug,
             'price' => 50000,
+            'cost_price' => 25000,
             'status' => 'published',
             'type' => 'subscription',
             'plans' => [
@@ -91,7 +93,7 @@ class ProductsAndAccountsTest extends TestCase
         $other = Plan::create(['product_id' => Product::create(['name' => 'X', 'slug' => 'x', 'type' => 'subscription', 'status' => 'published', 'price' => 1])->id,
             'name' => 'Other', 'price' => 1, 'duration_type' => 'days', 'duration_days' => 1, 'status' => 'active']);
         $this->actingAs($admin)->put(route('admin.products.update', $product), [
-            'name' => $product->name, 'slug' => $product->slug, 'price' => 50000, 'status' => 'published', 'type' => 'subscription',
+            'name' => $product->name, 'slug' => $product->slug, 'price' => 50000, 'cost_price' => 25000, 'status' => 'published', 'type' => 'subscription',
             'plans' => [['id' => $other->id, 'name' => 'Hijacked', 'price' => '1', 'duration_type' => 'days', 'duration_days' => '1', 'remove' => '1']],
         ]);
         $this->assertSame('Other', $other->fresh()->name);

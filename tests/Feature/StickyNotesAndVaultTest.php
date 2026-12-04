@@ -17,7 +17,7 @@ class StickyNotesAndVaultTest extends TestCase
 
     private function admin(array $attrs = []): User
     {
-        return User::factory()->create(['is_admin' => true, 'role' => 'admin', 'email_verified_at' => now()] + $attrs);
+        return User::factory()->create($attrs + ['is_admin' => true, 'role' => 'admin', 'email_verified_at' => now()]);
     }
 
     private function superAdmin(): User

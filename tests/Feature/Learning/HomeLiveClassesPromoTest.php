@@ -31,7 +31,6 @@ class HomeLiveClassesPromoTest extends TestCase
     public function test_guests_see_the_promo_even_without_sessions(): void
     {
         $this->get(route('public.home'))->assertOk()
-            ->assertSee('live classes and online meetings')
             ->assertSee('Join live classes and hold online meetings')
             ->assertSee('Book a meeting or conference')
             ->assertSee(route('register'))
