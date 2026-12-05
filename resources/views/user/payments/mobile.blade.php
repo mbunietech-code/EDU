@@ -5,6 +5,7 @@
         && in_array($gatewayPayment->gateway, ['pesapal', 'clickpesa_card'], true)
         && $gatewayPayment->isPending()
         && filled($gatewayPayment->redirect_url);
+    $isBill = $gatewayPayment->gateway === 'clickpesa_billpay';
 @endphp
 
 <x-layouts.user title="Confirm Payment" header="Confirm Payment">
@@ -33,7 +34,7 @@
 
             <template x-if="status === 'pending'">
                 <div>
-                    @unless ($embedded)
+                    @unless ($embedded || $isBill)
                         <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
                     @endunless
                     @if ($embedded)
@@ -58,6 +59,16 @@
                             <span class="font-semibold">{{ $gatewayPayment->charged_currency }} {{ number_format((float) $gatewayPayment->charged_amount, 2) }}</span>.
                             You can leave this page; your order is confirmed automatically once PayPal finishes.
                         </p>
+                    @elseif ($isBill)
+                        <h1 class="text-lg font-semibold text-gray-900">Pay with {{ $gatewayPayment->network }}</h1>
+                        <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Control number</p>
+                        <p class="mt-1 select-all font-mono text-2xl font-bold text-gray-900">{{ $gatewayPayment->provider_transaction_id }}</p>
+                        <p class="mt-1 text-sm text-gray-600">Amount: <span class="font-semibold text-gray-900">TZS {{ number_format((float) $gatewayPayment->amount) }}</span></p>
+                        <ol class="mt-4 list-decimal space-y-1.5 rounded-lg border border-gray-200 bg-gray-50 py-3 pl-8 pr-4 text-left text-sm text-gray-700">
+                            @foreach (\App\Services\Payments\ClickPesaBillPayGateway::steps($gatewayPayment->network, (string) $gatewayPayment->provider_transaction_id, (float) $gatewayPayment->amount) as $step)
+                                <li>{{ $step }}</li>
+                            @endforeach
+                        </ol>
                     @else
                         <h1 class="mt-5 text-lg font-semibold text-gray-900">Check your phone</h1>
                         <p class="mt-2 text-sm text-gray-600">
@@ -66,7 +77,13 @@
                             Enter your mobile money PIN to approve it.
                         </p>
                     @endif
-                    <p class="mt-3 text-xs text-gray-400">This page updates by itself. The request expires after about {{ $timeoutMinutes }} minutes.</p>
+                    <p class="mt-3 text-xs text-gray-400">
+                        @if ($isBill)
+                            This page updates by itself. You can come back to this number from your order within a day.
+                        @else
+                            This page updates by itself. The request expires after about {{ $timeoutMinutes }} minutes.
+                        @endif
+                    </p>
                 </div>
             </template>
 

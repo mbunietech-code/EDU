@@ -37,6 +37,7 @@
             'push' => 'PIN prompt on your phone',
             'hosted' => 'Secure form via '.$o['via'],
             'card' => 'Charged in '.$o['charge']['currency'],
+            'billpay' => 'Pay a control number',
             'paypal' => 'PayPal balance or card',
             default => 'Scan QR and upload proof',
         };
@@ -98,6 +99,12 @@
                         You will be charged <span class="font-semibold text-gray-900">{{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}</span>
                         (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card form, shown on this page. We never see your card number.
                     </p>
+                @elseif ($option['flow'] === 'billpay')
+                    <h2 class="text-base font-semibold text-gray-900">{{ $option['name'] }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Get a control number, then pay <span class="font-semibold text-gray-900">TZS {{ number_format($order->amount) }}</span>
+                        from your {{ $option['kind'] === 'bank' ? 'bank' : 'phone menu' }}. We show you the steps, and your order is confirmed automatically.
+                    </p>
                 @else
                     <h2 class="text-base font-semibold text-gray-900">Pay with PayPal or card</h2>
                     <p class="mt-1 text-sm text-gray-500">
@@ -137,13 +144,15 @@
                         @else
                             <x-mbui.button type="submit" x-bind:disabled="sending">
                                 <span x-show="! sending">
-                                    @if ($option['charge'])
+                                    @if ($option['flow'] === 'billpay')
+                                        Get control number
+                                    @elseif ($option['charge'])
                                         Pay {{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}
                                     @else
                                         Pay TZS {{ number_format($order->amount) }}
                                     @endif
                                 </span>
-                                <span x-show="sending" x-cloak>{{ $option['flow'] === 'push' ? 'Sending request...' : 'Preparing secure form...' }}</span>
+                                <span x-show="sending" x-cloak>{{ ['push' => 'Sending request...', 'billpay' => 'Getting your number...'][$option['flow']] ?? 'Preparing secure form...' }}</span>
                             </x-mbui.button>
                         @endif
                     </div>

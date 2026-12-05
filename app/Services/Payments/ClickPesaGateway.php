@@ -70,8 +70,16 @@ class ClickPesaGateway implements MobileMoneyGateway
 
     public function fetchStatus(GatewayPayment $payment): ?array
     {
+        return $this->lookup($payment->external_id);
+    }
+
+    /**
+     * What ClickPesa says about the payments made under one reference.
+     */
+    protected function lookup(string $reference): array
+    {
         try {
-            $response = $this->send('get', '/payments/'.rawurlencode($payment->external_id));
+            $response = $this->send('get', '/payments/'.rawurlencode($reference));
         } catch (ConnectionException|GatewayException) {
             // No answer, or no token right now: ask again later.
             return ['status' => 'pending', 'reference' => null, 'amount' => null];
@@ -86,7 +94,9 @@ class ClickPesaGateway implements MobileMoneyGateway
         }
 
         $data = $response->json();
-        $record = array_is_list($data ?? []) ? ($data[0] ?? []) : ($data ?? []);
+        $record = array_is_list($data ?? [])
+            ? (collect($data)->first(fn ($row) => in_array(strtoupper((string) ($row['status'] ?? '')), self::SUCCESS, true)) ?? $data[0] ?? [])
+            : ($data ?? []);
         $status = strtoupper((string) ($record['status'] ?? ''));
 
         return [

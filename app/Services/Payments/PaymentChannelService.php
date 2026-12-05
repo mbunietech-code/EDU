@@ -25,6 +25,11 @@ class PaymentChannelService
         'clickpesa_airtel' => ['Airtel Money', 'mobile', 'clickpesa', null, 'USSD push to the customer\'s phone'],
         'clickpesa_tigo' => ['Mixx by Yas (Tigo Pesa)', 'mobile', 'clickpesa', null, 'USSD push to the customer\'s phone'],
         'clickpesa_halopesa' => ['HaloPesa', 'mobile', 'clickpesa', null, 'USSD push to the customer\'s phone'],
+        // Control numbers; network = the instructions in ClickPesaBillPayGateway.
+        'clickpesa_bill_tigo' => ['Mixx by Yas Bill-Pay', 'mobile', 'clickpesa_billpay', 'Mixx by Yas', 'Customer pays a control number from their phone'],
+        'clickpesa_bill_airtel' => ['Airtel Money Bill-Pay', 'mobile', 'clickpesa_billpay', 'Airtel Money', 'Customer pays a control number from their phone'],
+        'clickpesa_bill_halopesa' => ['HaloPesa Bill-Pay', 'mobile', 'clickpesa_billpay', 'HaloPesa', 'Customer pays a control number from their phone'],
+        'clickpesa_bill_crdb' => ['CRDB Bill-Pay', 'bank', 'clickpesa_billpay', 'CRDB', 'Customer pays a control number from CRDB'],
         'azampay_mpesa' => ['M-Pesa (Vodacom)', 'mobile', 'azampay', 'Mpesa', 'USSD push to the customer\'s phone'],
         'azampay_tigo' => ['Mixx by Yas (Tigo Pesa)', 'mobile', 'azampay', 'Tigo', 'USSD push to the customer\'s phone'],
         'azampay_airtel' => ['Airtel Money', 'mobile', 'azampay', 'Airtel', 'USSD push to the customer\'s phone'],
@@ -224,6 +229,21 @@ class PaymentChannelService
 
         if ($channel->needsName() && $name === '') {
             throw ValidationException::withMessages(['name' => 'Enter the name on the card.']);
+        }
+
+        // Asking again shows the control number the customer already has.
+        if ($channel->flow() === 'billpay') {
+            $open = GatewayPayment::where('order_id', $order->id)
+                ->where('gateway', $gateway->key())
+                ->where('network', $channel->network)
+                ->where('amount', $order->amount)
+                ->where('status', 'pending')
+                ->latest('id')
+                ->first();
+
+            if ($open) {
+                return $open;
+            }
         }
 
         $details = array_filter(['name' => $name, 'from_app' => $fromApp, 'channel' => $channel->code]);

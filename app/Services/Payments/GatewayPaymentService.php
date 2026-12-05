@@ -22,6 +22,7 @@ class GatewayPaymentService
         AzamPayGateway $azamPay,
         ClickPesaGateway $clickPesa,
         ClickPesaCardGateway $clickPesaCard,
+        ClickPesaBillPayGateway $clickPesaBillPay,
         PayPalGateway $payPal,
         PesaPalGateway $pesaPal,
         protected PaymentApprovalService $approvals,
@@ -31,6 +32,7 @@ class GatewayPaymentService
             $azamPay->key() => $azamPay,
             $clickPesa->key() => $clickPesa,
             $clickPesaCard->key() => $clickPesaCard,
+            $clickPesaBillPay->key() => $clickPesaBillPay,
             $payPal->key() => $payPal,
             $pesaPal->key() => $pesaPal,
         ];
@@ -93,8 +95,9 @@ class GatewayPaymentService
     {
         return GatewayPayment::where('order_id', $order->id)
             ->where('status', 'pending')
-            // Pages the customer opens (PayPal, PesaPal) do not block a new push.
-            ->whereNotIn('gateway', ['paypal', 'pesapal'])
+            // Pages the customer opens (PayPal, PesaPal) and control numbers
+            // waiting to be paid do not block a new push.
+            ->whereNotIn('gateway', ['paypal', 'pesapal', 'clickpesa_billpay'])
             ->where('created_at', '>=', now()->subMinutes($this->timeoutMinutes()))
             ->latest('id')
             ->first();
@@ -155,8 +158,13 @@ class GatewayPaymentService
             fn (string $key) => $key === $gateway->key() || str_starts_with($key, $gateway->key().'_')
         ));
 
-        $payment = GatewayPayment::where('external_id', $data['external_id'])
-            ->whereIn('gateway', $family)
+        // A control number payment may come back under the number itself.
+        $payment = GatewayPayment::whereIn('gateway', $family)
+            ->where(fn ($query) => $query
+                ->where('external_id', $data['external_id'])
+                ->orWhere(fn ($bill) => $bill
+                    ->where('gateway', 'clickpesa_billpay')
+                    ->where('provider_transaction_id', $data['external_id'])))
             ->first();
 
         if (! $payment) {

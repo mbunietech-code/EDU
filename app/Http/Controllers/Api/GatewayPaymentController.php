@@ -145,7 +145,7 @@ class GatewayPaymentController extends Controller
 
         $channel = $this->channels->find($data['channel']);
 
-        if (! $channel || $channel->flow() === 'manual') {
+        if (! $channel || in_array($channel->flow(), ['manual', 'billpay'], true)) {
             return $this->invalid('channel', 'This payment option is not available right now. Please choose another.');
         }
 
@@ -221,6 +221,8 @@ class GatewayPaymentController extends Controller
             'paypal' => $payPalCharge ? ['amount' => $payPalCharge, 'currency' => $this->gateways->gateway('paypal')->currency()] : false,
             // WeChat Pay / Alipay have their own option (method checked in available()).
             'manual' => ($channel->network || $manual) ? [] : false,
+            // Web only until MHub can show a control number.
+            'billpay' => false,
             default => ['amount' => (float) $order->amount, 'currency' => 'TZS'],
         };
 

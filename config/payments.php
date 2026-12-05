@@ -67,6 +67,14 @@ return [
             'poll_seconds' => 45,
         ],
 
+        'clickpesa_billpay' => [
+            // Control numbers; on whenever ClickPesa mobile money is on. Each
+            // network is switched under Payment methods → Checkout order.
+            'label' => 'ClickPesa Bill-Pay',
+            'timeout_minutes' => 1380,
+            'poll_seconds' => 45,
+        ],
+
         'pesapal' => [
             'label' => 'PesaPal',
             // Mobile money (M-Pesa, Airtel Money, Mixx by Yas), cards and bank

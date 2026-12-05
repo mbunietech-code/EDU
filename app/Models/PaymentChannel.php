@@ -31,6 +31,7 @@ class PaymentChannel extends Model
      * push   – USSD prompt on the customer's phone (ClickPesa, AzamPay)
      * hosted – PesaPal's form inside our checkout page
      * card   – ClickPesa card page
+     * billpay – ClickPesa control number the customer pays from their phone
      * paypal – PayPal
      * manual – QR code and proof upload
      */
@@ -40,6 +41,7 @@ class PaymentChannel extends Model
             $this->kind === 'manual' => 'manual',
             $this->gateway === 'paypal' => 'paypal',
             $this->gateway === 'clickpesa_card' => 'card',
+            $this->gateway === 'clickpesa_billpay' => 'billpay',
             $this->gateway === 'pesapal' => 'hosted',
             default => 'push',
         };
@@ -57,7 +59,7 @@ class PaymentChannel extends Model
     /** Pay straight away: no fields to fill on our page. */
     public function isOneClick(): bool
     {
-        return in_array($this->flow(), ['hosted', 'paypal'], true);
+        return in_array($this->flow(), ['hosted', 'paypal', 'billpay'], true);
     }
 
     public function needsName(): bool
