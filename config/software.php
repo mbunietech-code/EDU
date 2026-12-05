@@ -15,4 +15,8 @@ return [
     'access_minutes' => 20,
 
     'download_disk' => 'private',
+
+    // Program files are uploaded in small pieces (see ChunkedUploadService), so this is not tied to PHP's limits.
+    'max_upload_mb' => (int) env('SOFTWARE_MAX_UPLOAD_MB', 3072),
+    'upload_extensions' => ['exe', 'zip', 'msi', 'rar', 'apk', 'dmg'],
 ];

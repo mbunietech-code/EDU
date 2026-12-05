@@ -81,6 +81,7 @@ window.learnChunkUploader = (cfg = {}) => ({
     fileName: '',
     fileSize: 0,
     token: '',
+    result: null,            // the server's answer to "complete" (program files: {path, filename})
     uploadToken: null,       // server token while uploading (becomes `token` once complete)
     chunkBytes: 0,
     nextIndex: 0,
@@ -101,6 +102,7 @@ window.learnChunkUploader = (cfg = {}) => ({
     _form: null,
     _onSubmit: null,
     _onUnload: null,
+    _gone: false,
 
     init() {
         this._form = this.$el.closest('form');
@@ -111,6 +113,7 @@ window.learnChunkUploader = (cfg = {}) => ({
         if (this.cfg.existing && this.cfg.existing.token) {
             const ex = this.cfg.existing;
             this.token = ex.token;
+            this.result = ex.result || null;
             this.fileName = ex.name || 'Uploaded file';
             this.fileSize = Number(ex.size) || 0;
             this.meta = {
@@ -132,9 +135,14 @@ window.learnChunkUploader = (cfg = {}) => ({
         window.addEventListener('beforeunload', this._onUnload);
 
         this.$watch('status', () => this.syncForm());
+
+        // A long upload needs no mouse: it keeps a staff member signed in (components/idle-guard asks).
+        const alreadyHeld = window.idleGuardHold;
+        window.idleGuardHold = () => (!this._gone && ['reading', 'uploading', 'completing'].includes(this.status)) || !!alreadyHeld?.();
     },
 
     destroy() {
+        this._gone = true;
         if (this._form && this._onSubmit) this._form.removeEventListener('submit', this._onSubmit, true);
         if (this._onUnload) window.removeEventListener('beforeunload', this._onUnload);
         this.releaseForm();
@@ -362,6 +370,7 @@ window.learnChunkUploader = (cfg = {}) => ({
         }
 
         this.token = res.data.token;
+        this.result = res.data;
         this.fileSize = res.data.size || this.fileSize;
         this.percent = 100;
         this.speed = 0;
@@ -455,6 +464,7 @@ window.learnChunkUploader = (cfg = {}) => ({
         this.fileName = '';
         this.fileSize = 0;
         this.token = '';
+        this.result = null;
         this.uploadToken = null;
         this.nextIndex = 0;
         this.received = 0;

@@ -72,8 +72,7 @@ class ToolOrderController extends Controller
             abort(404);
         }
 
-        return Storage::disk(config('software.download_disk', 'private'))
-            ->download($download->file_path, $download->file_filename);
+        return \App\Support\PrivateDownload::send(config('software.download_disk', 'private'), $download->file_path, $download->file_filename);
     }
 
     protected function generateOrderNumber(): string

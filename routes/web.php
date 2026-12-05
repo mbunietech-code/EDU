@@ -430,6 +430,16 @@ Route::prefix('admin')
             ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'can:products.manage');
         Route::post('software-files', [AdminProductController::class, 'uploadSoftwareFile'])
             ->middleware('can:products.manage')->name('software-files.store');
+        // Large program files, in pieces: /admin/software-files/chunked and /admin/tool-files/chunked.
+        foreach (['software-files' => 'products.manage', 'tool-files' => 'tools.manage'] as $files => $ability) {
+            Route::prefix($files.'/chunked')->name($files.'.chunked.')->middleware('can:'.$ability)
+                ->controller(\App\Http\Controllers\Admin\SoftwareUploadController::class)->group(function () {
+                    Route::post('/', 'init')->name('init');
+                    Route::post('{token}/chunk', 'chunk')->name('chunk');
+                    Route::post('{token}/complete', 'complete')->name('complete');
+                    Route::delete('{token}', 'abort')->name('abort');
+                });
+        }
 
         Route::resource('plans', AdminPlanController::class)
             ->except(['show'])

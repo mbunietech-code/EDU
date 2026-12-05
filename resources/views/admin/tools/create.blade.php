@@ -32,56 +32,9 @@
             </div>
             <div>
                 <x-input-label for="tool_file" value="Program file (zip / exe / msi / rar / apk / dmg)" />
-                <div x-data="{ uploading: false, progress: 0, filePath: '', fileName: '',
-                    onFileChange(ev) {
-                        const file = ev.target.files[0];
-                        if (!file) return;
-                        this.filePath = '';
-                        this.fileName = '';
-                        const fd = new FormData();
-                        fd.append('tool_file', file);
-                        fd.append('_token', '{{ csrf_token() }}');
-                        const xhr = new XMLHttpRequest();
-                        xhr.open('POST', '{{ route('admin.tool-files.store') }}');
-                        xhr.setRequestHeader('Accept', 'application/json');
-                        this.uploading = true;
-                        this.progress = 0;
-                        xhr.upload.onprogress = (e) => { if (e.lengthComputable) this.progress = Math.round((e.loaded / e.total) * 100); };
-                        xhr.onload = () => {
-                            this.uploading = false;
-                            if (xhr.status === 200) {
-                                const r = JSON.parse(xhr.responseText);
-                                this.filePath = r.path;
-                                this.fileName = r.filename;
-                            } else {
-                                alert('Upload failed. Use a zip/exe/msi/rar/apk/dmg file under 150MB.');
-                            }
-                        };
-                        xhr.onerror = () => { this.uploading = false; alert('Upload failed. Check your connection.'); };
-                        xhr.send(fd);
-                    },
-                    detach() { this.filePath = ''; this.fileName = ''; }
-                }">
-                    <input type="file" accept=".exe,.zip,.msi,.rar,.apk,.dmg"
-                        class="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
-                        @change="onFileChange($event)">
-                    <template x-if="uploading">
-                        <div class="mt-2">
-                            <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                                <div class="h-full rounded-full bg-indigo-600 transition-all" :style="'width:' + progress + '%'"></div>
-                            </div>
-                            <p class="mt-1 text-xs text-gray-500">Uploading <span x-text="progress + '%'"></span></p>
-                        </div>
-                    </template>
-                    <p x-show="filePath && !uploading" class="mt-2 text-xs text-gray-700">
-                        Attached: <span class="font-medium" x-text="fileName"></span>
-                        <button type="button" class="ml-1 font-medium text-red-600 hover:text-red-800" @click="detach()">Remove</button>
-                    </p>
-                    <input type="hidden" name="tool_file_path" :value="filePath">
-                    <input type="hidden" name="tool_filename" :value="fileName">
-                </div>
+                @include('admin.partials.software-upload', ['route' => 'admin.tool-files.chunked', 'pathName' => 'tool_file_path', 'nameName' => 'tool_filename', 'inputId' => 'tool_file'])
                 <x-input-error :messages="$errors->get('tool_file')" class="mt-2" />
-                <p class="mt-1 text-xs text-gray-400">Uploads in the background with progress. Buyers can download it once their payment is approved.</p>
+                <p class="mt-1 text-xs text-gray-400">Buyers can download it once their payment is approved.</p>
             </div>
             <div>
                 <x-input-label for="license_key" value="Product key" />

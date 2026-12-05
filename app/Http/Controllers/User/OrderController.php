@@ -210,8 +210,7 @@ class OrderController extends Controller
             abort(404);
         }
 
-        return Storage::disk(config('software.download_disk', 'private'))
-            ->download($product->software_file, $product->software_filename ?: basename($product->software_file));
+        return \App\Support\PrivateDownload::send(config('software.download_disk', 'private'), $product->software_file, $product->software_filename);
     }
 
     protected function generateOrderNumber(): string

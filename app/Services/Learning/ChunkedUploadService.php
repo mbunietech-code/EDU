@@ -36,7 +36,8 @@ class ChunkedUploadService
     /**
      * Client limits: ['chunk_bytes' => int (min(config chunk_mb, 90% of the
      * smaller of upload_max_filesize / post_max_size)), 'purposes' => [
-     * 'video' => ['max_bytes','extensions','mimes'], 'rendition' => …, 'recording' => …]].
+     * 'video' => ['max_bytes','extensions','mimes'], 'rendition' => …, 'recording' => …,
+     * 'software' => … (mimes null: program files are checked by extension only)]].
      *
      * @return array<string,mixed>
      */
@@ -65,6 +66,12 @@ class ChunkedUploadService
                 'video' => $media,
                 'rendition' => $media,
                 'recording' => $media,
+                // Products and tools (Admin\SoftwareUploadController).
+                'software' => [
+                    'max_bytes' => max(1, (int) config('software.max_upload_mb', 3072)) * self::MB,
+                    'extensions' => array_values(config('software.upload_extensions', [])),
+                    'mimes' => null,
+                ],
             ],
         ];
     }
@@ -230,7 +237,7 @@ class ChunkedUploadService
                 $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($absolute);
                 $allowed = $this->purposeRules($meta['purpose'])['mimes'];
 
-                if (! in_array($mime, $allowed, true)) {
+                if ($allowed !== null && ! in_array($mime, $allowed, true)) {
                     return ['rejected' => $mime !== '' ? $mime : 'unknown'];
                 }
 
@@ -368,7 +375,7 @@ class ChunkedUploadService
         return $this->disk()->path($this->dir($token).'/'.self::PART);
     }
 
-    /** @return array{max_bytes:int,extensions:list<string>,mimes:list<string>} */
+    /** @return array{max_bytes:int,extensions:list<string>,mimes:list<string>|null} */
     private function purposeRules(string $purpose): array
     {
         $rules = $this->limits()['purposes'][$purpose] ?? null;
