@@ -112,6 +112,8 @@ Route::get('/research/{research:slug}', [\App\Http\Controllers\Public\ResearchCo
 Route::middleware(['auth', 'verified'])->group(function () {
     // The page's "I am still here" signal for the 10-minute idle sign-out.
     Route::post('session/ping', fn () => response()->json(['ok' => true]))->name('session.ping');
+    // Asked by a quiet tab before it gives up, because another tab may be in use. Never counts as activity.
+    Route::get('session/idle', fn (\Illuminate\Http\Request $request) => response()->json(['left' => \App\Http\Middleware\IdleLogout::secondsLeft($request)]))->name('session.idle');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 

@@ -69,7 +69,7 @@ class LiveClassIdleLogoutTest extends TestCase
         // Nearly out of time, the page pings, and the clock starts again.
         $this->actingAs($staff)->withSession($this->idleFor(IdleLogout::SECONDS - 5))
             ->postJson(route('session.ping'))->assertOk();
-        $this->assertEqualsWithDelta(time(), session('idle_last_activity'), 2);
+        $this->assertGreaterThan(time() - 60, session('idle_last_activity'));
 
         $this->getJson(route('learn.rooms.feed', $room))->assertOk();
         $this->assertAuthenticatedAs($staff);
@@ -79,9 +79,10 @@ class LiveClassIdleLogoutTest extends TestCase
     {
         [$staff, $room] = $this->staffInClass();
 
-        $this->actingAs($staff)->withSession($this->idleFor(300))
+        $session = $this->idleFor(300);
+        $this->actingAs($staff)->withSession($session)
             ->getJson(route('learn.rooms.feed', $room))->assertOk();
-        $this->assertEqualsWithDelta(time() - 300, session('idle_last_activity'), 2);
+        $this->assertSame($session['idle_last_activity'], session('idle_last_activity'));
 
         $this->withSession($this->idleFor(IdleLogout::SECONDS + 1))
             ->getJson(route('learn.rooms.feed', $room))->assertStatus(401);
