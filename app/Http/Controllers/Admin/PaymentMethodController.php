@@ -52,10 +52,11 @@ class PaymentMethodController extends Controller
             'description' => $channel->description,
             'kind' => $channel->kind,
             'gateway' => $channel->gateway,
-            'gateway_label' => $channel->gateway ? ($onlineGateways[$channel->gateway]['label'] ?? $channel->gateway) : 'QR code',
+            // Asked of the gateway itself: Bill-Pay has no admin card of its own.
+            'gateway_label' => $channel->gateway ? ($gateways->gateway($channel->gateway)?->label() ?? $channel->gateway) : 'QR code',
             // Live for customers only when its gateway is live too.
             'gateway_ready' => match (true) {
-                (bool) $channel->gateway => (bool) ($onlineGateways[$channel->gateway]['ready'] ?? false),
+                (bool) $channel->gateway => $channel->gateway !== 'pesapal' && (bool) $gateways->gateway($channel->gateway)?->isEnabled(),
                 // WeChat Pay / Alipay: live while that manual method is on with a QR code.
                 filled($channel->network) => $paymentMethods->where('enabled', true)->whereNotNull('qr_image')->contains('code', $channel->network),
                 default => $manualReady,
