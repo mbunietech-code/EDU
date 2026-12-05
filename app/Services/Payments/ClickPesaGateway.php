@@ -4,10 +4,12 @@ namespace App\Services\Payments;
 
 use App\Models\GatewayPayment;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * ClickPesa USSD push. The network is detected from the phone number, and
@@ -47,7 +49,7 @@ class ClickPesaGateway implements MobileMoneyGateway
     public function initiate(GatewayPayment $payment): ?string
     {
         try {
-            $response = $this->client()->post($this->url('/payments/initiate-ussd-push-request'), $this->withChecksum([
+            $response = $this->send('post', '/payments/initiate-ussd-push-request', $this->withChecksum([
                 'amount' => (string) (int) round((float) $payment->amount),
                 'currency' => $payment->currency,
                 'orderReference' => $payment->external_id,
@@ -69,8 +71,9 @@ class ClickPesaGateway implements MobileMoneyGateway
     public function fetchStatus(GatewayPayment $payment): ?array
     {
         try {
-            $response = $this->client()->get($this->url('/payments/'.rawurlencode($payment->external_id)));
-        } catch (ConnectionException) {
+            $response = $this->send('get', '/payments/'.rawurlencode($payment->external_id));
+        } catch (ConnectionException|GatewayException) {
+            // No answer, or no token right now: ask again later.
             return ['status' => 'pending', 'reference' => null, 'amount' => null];
         }
 
@@ -146,20 +149,66 @@ class ClickPesaGateway implements MobileMoneyGateway
         return Http::acceptJson()->timeout(30)->withHeaders(['Authorization' => $this->token()]);
     }
 
-    public function testConnection(): void
+    /**
+     * One API call. ClickPesa kills tokens when checksum is switched on or off
+     * in its dashboard, so a refused token is replaced once.
+     */
+    protected function send(string $method, string $path, array $payload = []): Response
     {
-        $this->forgetToken();
-        $this->token();
+        $response = $this->client()->{$method}($this->url($path), $payload);
+
+        if ($response->status() === 401) {
+            Cache::forget($this->tokenKey());
+            $response = $this->client()->{$method}($this->url($path), $payload);
+        }
+
+        return $response;
     }
 
+    /**
+     * Proves the keys, and the checksum key too: ClickPesa's preview checks a
+     * push without sending anything to a phone.
+     */
+    public function testConnection(): void
+    {
+        $this->token();
+
+        try {
+            $response = $this->send('post', '/payments/preview-ussd-push-request', $this->withChecksum([
+                'amount' => '1000',
+                'currency' => 'TZS',
+                'orderReference' => 'TEST'.strtoupper(Str::random(12)),
+            ]));
+        } catch (ConnectionException $e) {
+            throw new GatewayException('Could not reach ClickPesa. Please try again.', previous: $e);
+        }
+
+        if (! $response->successful()) {
+            Log::warning('ClickPesa test request failed', ['status' => $response->status(), 'body' => $response->json() ?? $response->body()]);
+
+            throw GatewayException::fromResponse($response, 'ClickPesa accepted the keys but refused a test request.');
+        }
+    }
+
+    /**
+     * Nothing to drop: the token is cached per set of keys, so new keys get a
+     * new one by themselves. ClickPesa issues only one token every 3 minutes,
+     * so a good one must not be thrown away on Save or Test.
+     */
     public function forgetToken(): void
     {
-        Cache::forget('clickpesa_token');
+    }
+
+    protected function tokenKey(): string
+    {
+        return 'clickpesa_token:'.hash('sha256', implode('|', [
+            $this->config('base_url'), $this->config('client_id'), $this->config('api_key'), $this->config('checksum_key'),
+        ]));
     }
 
     protected function token(): string
     {
-        return Cache::remember('clickpesa_token', now()->addMinutes(50), function () {
+        return Cache::remember($this->tokenKey(), now()->addMinutes(50), function () {
             try {
                 $response = Http::acceptJson()->timeout(30)->withHeaders([
                     'client-id' => $this->config('client_id'),

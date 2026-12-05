@@ -329,6 +329,83 @@ class MobileMoneyGatewayTest extends TestCase
         $this->assertSame($expected, $signed['checksum']);
     }
 
+    public function test_clickpesa_token_survives_save_and_repeated_tests(): void
+    {
+        // ClickPesa issues only one token every 3 minutes.
+        Http::fake([
+            'api.clickpesa.com/third-parties/generate-token' => Http::sequence()
+                ->push(['token' => 'Bearer first'])
+                ->push(['message' => 'Too many token requests. Try again in 47 seconds.'], 429),
+            'api.clickpesa.com/third-parties/payments/preview-ussd-push-request' => Http::response(['activeMethods' => []]),
+        ]);
+        config(['payments.gateways.clickpesa.checksum_key' => 'secret-key']);
+        $gateway = app(\App\Services\Payments\ClickPesaGateway::class);
+
+        $gateway->testConnection();
+        $gateway->forgetToken();
+        $gateway->testConnection();
+
+        $this->assertCount(1, Http::recorded(fn (HttpRequest $r) => str_ends_with($r->url(), '/generate-token')));
+        Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/preview-ussd-push-request')
+            && $r->hasHeader('Authorization', 'Bearer first') && filled($r['checksum']));
+    }
+
+    public function test_clickpesa_new_keys_or_a_refused_token_get_a_new_one(): void
+    {
+        Http::fake([
+            'api.clickpesa.com/third-parties/generate-token' => Http::sequence()
+                ->push(['token' => 'Bearer first'])
+                ->push(['token' => 'Bearer second'])
+                ->push(['token' => 'Bearer third']),
+            'api.clickpesa.com/third-parties/payments/preview-ussd-push-request' => Http::sequence()
+                ->push([])
+                ->push([])
+                // Checksum switched in the dashboard: the token is dead.
+                ->push(['message' => 'Unauthorized'], 401)
+                ->push([]),
+        ]);
+        $gateway = app(\App\Services\Payments\ClickPesaGateway::class);
+
+        $gateway->testConnection();
+        config(['payments.gateways.clickpesa.api_key' => 'cp-key-new']);
+        $gateway->testConnection();
+        $gateway->testConnection();
+
+        $this->assertCount(3, Http::recorded(fn (HttpRequest $r) => str_ends_with($r->url(), '/generate-token')));
+        $this->assertSame('Bearer third', Http::recorded()->last()[0]->header('Authorization')[0]);
+    }
+
+    public function test_clickpesa_test_reports_a_refused_checksum(): void
+    {
+        Http::fake([
+            'api.clickpesa.com/third-parties/generate-token' => Http::response(['token' => 'Bearer cp-token']),
+            'api.clickpesa.com/third-parties/payments/preview-ussd-push-request' => Http::response(['message' => 'Invalid checksum'], 400),
+        ]);
+
+        $this->expectException(\App\Services\Payments\GatewayException::class);
+        $this->expectExceptionMessage('ClickPesa accepted the keys but refused a test request. (Invalid checksum)');
+
+        app(\App\Services\Payments\ClickPesaGateway::class)->testConnection();
+    }
+
+    public function test_clickpesa_status_check_without_a_token_stays_pending(): void
+    {
+        Http::fake([
+            'api.clickpesa.com/third-parties/generate-token' => Http::sequence()
+                ->push(['token' => 'Bearer first'])
+                ->push(['message' => 'Too many token requests. Try again in 47 seconds.'], 429),
+            'api.clickpesa.com/third-parties/payments/initiate-ussd-push-request' => Http::response(['id' => 'CP1']),
+        ]);
+        $context = $this->createOrderContext();
+        $this->startPayment($context, 'clickpesa');
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->travel(1)->minutes();
+
+        $this->artisan('payments:sync-gateway')->assertSuccessful();
+
+        $this->assertSame('pending', GatewayPayment::firstOrFail()->status);
+    }
+
     public function test_unanswered_azampay_push_expires(): void
     {
         $this->fakeAzamPay();

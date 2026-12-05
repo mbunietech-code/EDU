@@ -53,6 +53,15 @@ class ClickPesaCardGateway extends ClickPesaGateway
         return $converted ? max(0.01, round($converted, 2)) : null;
     }
 
+    /**
+     * Cards have no preview call (the mobile money one says nothing about
+     * them), so the test only proves the keys.
+     */
+    public function testConnection(): void
+    {
+        $this->token();
+    }
+
     public function initiate(GatewayPayment $payment): ?string
     {
         $charge = $this->chargeFor((float) $payment->amount);
@@ -62,7 +71,7 @@ class ClickPesaCardGateway extends ClickPesaGateway
         }
 
         try {
-            $response = $this->client()->post($this->url('/payments/initiate-card-payment'), $this->withChecksum([
+            $response = $this->send('post', '/payments/initiate-card-payment', $this->withChecksum([
                 'amount' => number_format($charge, 2, '.', ''),
                 'currency' => $this->currency(),
                 'orderReference' => $payment->external_id,
