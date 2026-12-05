@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\ActivityLog;
 use Closure;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,6 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * A quiet tab never reloads to find out whether its time is up (a page load counts as activity, so two quiet
  * tabs would keep each other signed in): it asks session.idle, which only answers and never counts.
+ *
+ * "Remember me" does not bring staff back: see onLogin().
  */
 class IdleLogout
 {
@@ -34,6 +38,20 @@ class IdleLogout
         }
 
         return (bool) $user->is_admin;
+    }
+
+    /**
+     * The remember-me cookie only signs somebody in when their session is gone, so nothing says how long they
+     * were away: for staff that counts as too long. The session is marked the moment it happens, because a
+     * request can fail (page not found, say) after the cookie is read and before this middleware runs.
+     */
+    public static function onLogin(Login $event): void
+    {
+        $guard = Auth::guard($event->guard);
+
+        if ($guard instanceof SessionGuard && $guard->viaRemember() && self::applies($event->user)) {
+            session()->put('idle_last_activity', 1);
+        }
     }
 
     /** Seconds until this session is signed out for being idle (never below 1 while it is still signed in). */

@@ -30,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Staff are not signed back in by "Remember me": that would undo the idle sign-out.
+        Event::listen(\Illuminate\Auth\Events\Login::class, [\App\Http\Middleware\IdleLogout::class, 'onLogin']);
+
         // A main-site payment that becomes approved is posted to the Finance ledger at once, in the
         // money account chosen for its method. A failure here never blocks the sale: the payment
         // simply stays on the Sales page as "waiting to import".
