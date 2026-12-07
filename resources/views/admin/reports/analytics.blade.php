@@ -262,20 +262,21 @@
     {{-- Same device or many? --}}
     <div class="mbui-card mt-6 overflow-hidden">
         <div class="border-b border-gray-200 px-5 py-3">
-            <h3 class="text-sm font-semibold text-gray-900">Most active devices</h3>
-            <p class="text-xs text-gray-500">Each row is one device (by anonymous id). Many visits from one row = the same device coming back.</p>
+            <h3 class="text-sm font-semibold text-gray-900">Best visitors</h3>
+            <p class="text-xs text-gray-500">Each row is one device, counted once however often it returns. Ranked by the number of different days it came back, then by visits. A new device adds a new row; the same device only adds to its own row.</p>
         </div>
         <div class="overflow-x-auto">
             <x-mbui.table>
                 <thead><tr class="border-b border-gray-200 bg-gray-50">
-                    <th class="mbui-th">Device id</th><th class="mbui-th">Type</th><th class="mbui-th text-right">Views</th><th class="mbui-th text-right">Downloads</th><th class="mbui-th text-right">App opens</th><th class="mbui-th">First seen</th><th class="mbui-th">Last seen</th><th class="mbui-th">Account</th>
+                    <th class="mbui-th">Visitor</th><th class="mbui-th">Type</th><th class="mbui-th text-right">Days back</th><th class="mbui-th text-right">Views</th><th class="mbui-th text-right">Downloads</th><th class="mbui-th text-right">App opens</th><th class="mbui-th">First seen</th><th class="mbui-th">Last seen</th><th class="mbui-th">Account</th>
                 </tr></thead>
                 <tbody class="divide-y divide-gray-200">
                     @forelse ($topDevices as $d)
                         <tr>
-                            <td class="mbui-td font-mono text-xs">{{ $d['id'] }}</td>
+                            <td class="mbui-td"><span class="font-medium text-gray-900">{{ $d['name'] ?: 'Guest' }}</span> <span class="font-mono text-xs text-gray-400">{{ $d['id'] }}</span></td>
                             <td class="mbui-td whitespace-nowrap text-gray-600">{{ ucfirst((string) $d['device']) }} · {{ $d['os'] }} · {{ $d['browser'] }}</td>
-                            <td class="mbui-td text-right font-semibold text-gray-900">{{ $fmt($d['views']) }}</td>
+                            <td class="mbui-td text-right font-semibold text-gray-900">{{ $fmt($d['days']) }}</td>
+                            <td class="mbui-td text-right">{{ $fmt($d['views']) }}</td>
                             <td class="mbui-td text-right">{{ $fmt($d['downloads']) }}</td>
                             <td class="mbui-td text-right">{{ $fmt($d['opens']) }}</td>
                             <td class="mbui-td whitespace-nowrap text-gray-500">{{ $d['first_at']->format('d M H:i') }}</td>
@@ -289,7 +290,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="mbui-td text-center text-gray-400">No devices in this period</td></tr>
+                        <tr><td colspan="9" class="mbui-td text-center text-gray-400">No devices in this period</td></tr>
                     @endforelse
                 </tbody>
             </x-mbui.table>

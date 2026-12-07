@@ -226,13 +226,15 @@ class AnalyticsReport
     {
         $tz = $this->timezone();
 
-        return $this->inWindow($w)
+        $rows = $this->inWindow($w)
             ->select(
                 'visitor',
                 DB::raw("SUM(CASE WHEN type = 'page_view' THEN 1 ELSE 0 END) as views"),
                 DB::raw("SUM(CASE WHEN type = 'download' THEN 1 ELSE 0 END) as downloads"),
                 DB::raw("SUM(CASE WHEN type = 'app_open' THEN 1 ELSE 0 END) as opens"),
                 DB::raw('COUNT(*) as total'),
+                // How many different days this device came on: the real sign of a loyal visitor.
+                DB::raw('COUNT(DISTINCT '.$this->bucketSql('day').') as days'),
                 DB::raw('MAX(device) as device'),
                 DB::raw('MAX(os) as os'),
                 DB::raw('MAX(browser) as browser'),
@@ -241,11 +243,18 @@ class AnalyticsReport
                 DB::raw('MAX(created_at) as last_at'),
             )
             ->groupBy('visitor')
+            ->orderByDesc('days')
             ->orderByDesc('total')
             ->limit($limit)
-            ->get()
-            ->map(function ($r) use ($tz) {
+            ->get();
+
+        $names = \App\Models\User::whereIn('id', $rows->pluck('user_id')->filter()->unique())->pluck('name', 'id');
+
+        return $rows
+            ->map(function ($r) use ($tz, $names) {
                 return [
+                    'days' => (int) $r->days,
+                    'name' => $r->user_id ? ($names[$r->user_id] ?? null) : null,
                     'id' => strtoupper(substr((string) $r->visitor, 0, 8)),
                     'views' => (int) $r->views,
                     'downloads' => (int) $r->downloads,

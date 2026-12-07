@@ -113,6 +113,35 @@ class SiteAnalyticsTest extends TestCase
         $this->assertSame('app', (clone $opens)->first()->device);
     }
 
+    public function test_best_visitors_are_ranked_by_days_they_came_back_and_one_device_is_one_row(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-12 09:30:00', 'UTC'));
+        $asha = User::factory()->create(['name' => 'Asha Mushi']);
+        $make = fn (string $visitor, string $utc, ?int $user = null) => AnalyticsEvent::create([
+            'type' => 'page_view', 'visitor' => $visitor, 'new_visitor' => false, 'user_id' => $user,
+            'created_at' => Carbon::parse($utc, 'UTC')->setTimezone(config('app.timezone')),
+        ]);
+
+        // Loyal: one view on each of three different days. Heavy: ten views, all on one day.
+        foreach (['2026-11-10 08:00:00', '2026-11-11 08:00:00', '2026-11-12 08:00:00'] as $t) {
+            $make('loyal-device', $t, $asha->id);
+        }
+        for ($i = 0; $i < 10; $i++) {
+            $make('heavy-device', '2026-11-12 08:0'.($i % 10).':00');
+        }
+
+        $report = app(AnalyticsReport::class);
+        $rows = $report->topDevices($report->window('days'));
+
+        $this->assertCount(2, $rows, 'each device is exactly one row, however many times it came');
+        $this->assertSame(3, $rows[0]['days']);
+        $this->assertSame('Asha Mushi', $rows[0]['name']);
+        $this->assertSame(3, $rows[0]['total']);
+        $this->assertSame(1, $rows[1]['days']);
+        $this->assertSame(10, $rows[1]['total']);
+        $this->assertNull($rows[1]['name']);
+        Carbon::setTestNow();
+    }
     public function test_report_groups_totals_and_unique_devices_by_time(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-11-12 09:30:00', 'UTC')); // 12:30 in Dar es Salaam
@@ -177,7 +206,7 @@ class SiteAnalyticsTest extends TestCase
                 ->get(route('admin.reports.analytics', ['range' => $range, 'from' => '2026-11-01', 'to' => '2026-11-12']))
                 ->assertOk()
                 ->assertSee('Analytics')
-                ->assertSee('Most active devices');
+                ->assertSee('Best visitors');
         }
 
         $this->actingAs(User::factory()->create())
