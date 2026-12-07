@@ -93,6 +93,8 @@ class WordcraftInstall extends Command
             return self::FAILURE;
         }
 
+        $this->precompress($staging);
+
         File::deleteDirectory($dir);
         rename($staging, $dir);
         file_put_contents($dir.'/.installed', json_encode(['version' => $version, 'sha256' => $hash, 'at' => now()->toIso8601String()]));
@@ -101,5 +103,49 @@ class WordcraftInstall extends Command
         $this->info("Installed WordCraft {$version}: {$count} files in {$dir}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The editor's WebAssembly file is over 100 MB and many servers send it uncompressed.
+     * Keep a gzip copy next to it and let .htaccess hand that to browsers that accept it:
+     * about a third of the download, and nothing changes for browsers that do not.
+     */
+    private function precompress(string $dir): void
+    {
+        foreach (glob($dir.'/*.wasm') ?: [] as $wasm) {
+            $in = fopen($wasm, 'rb');
+            $out = gzopen($wasm.'.gz', 'wb9');
+            if (! $in || ! $out) {
+                $this->warn('Could not make a compressed copy; the editor still works, only the first load is bigger.');
+
+                return;
+            }
+            while (! feof($in)) {
+                gzwrite($out, (string) fread($in, 1 << 20));
+            }
+            fclose($in);
+            gzclose($out);
+        }
+
+        $rules = <<<'HT'
+
+
+# Serve the pre-compressed WebAssembly file to browsers that accept gzip (added by wordcraft:install).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept-Encoding} gzip
+  RewriteCond %{REQUEST_FILENAME}.gz -f
+  RewriteRule ^(.+)\.wasm$ $1.wasm.gz [L,E=no-gzip:1]
+</IfModule>
+<FilesMatch "\.wasm\.gz$">
+  ForceType application/wasm
+  <IfModule mod_headers.c>
+    Header set Content-Encoding gzip
+    Header append Vary Accept-Encoding
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </IfModule>
+</FilesMatch>
+HT;
+        file_put_contents($dir.'/.htaccess', $rules, FILE_APPEND);
     }
 }

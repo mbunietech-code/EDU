@@ -210,7 +210,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{researchRequest}/files/{file}', 'file')->name('file');
         });
 
-    Route::get('/messages-bell', \App\Http\Controllers\MessageBellController::class)->middleware('throttle:60,1')->name('messages.bell');
+    Route::get('/messages-bell', \App\Http\Controllers\MessageBellController::class)->middleware('throttle:100,1')->name('messages.bell');
     Route::get('/messages', [UserChatController::class, 'index'])->name('user.chat.index');
     Route::get('/messages/{conversation}', [UserChatController::class, 'show'])->name('user.chat.show');
     Route::get('/messages/{conversation}/fetch', [UserChatController::class, 'fetch'])->name('user.chat.fetch');

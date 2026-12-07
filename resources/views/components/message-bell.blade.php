@@ -19,7 +19,13 @@
             } catch (e) {} finally { this.busy = false; }
         }
     }"
-    x-init="load(); setInterval(() => load(), 8000); document.addEventListener('visibilitychange', () => load())">
+    x-init="
+        window.__lastAct = Date.now();
+        ['pointerdown', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((e) => window.addEventListener(e, () => { window.__lastAct = Date.now(); }, { passive: true }));
+        // Every 5 s while someone is using the page, every 20 s when idle, and a check the moment the tab comes back.
+        const tick = () => setTimeout(() => { load(); tick(); }, Date.now() - window.__lastAct < 60000 ? 5000 : 20000);
+        load(); tick();
+        document.addEventListener('visibilitychange', () => load())">
 
     <button type="button" @click="open = !open" class="relative p-2 rounded-lg text-gray-600 hover:bg-gray-100" aria-label="Messages">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">

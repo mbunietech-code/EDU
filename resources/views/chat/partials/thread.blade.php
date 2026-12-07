@@ -102,7 +102,12 @@
             },
             init() {
                 this.scrollBottom();
-                setInterval(() => this.poll(), 5000);
+                // Open conversation: look every 3 s while the person is active, every 12 s when idle, at once when the tab returns.
+                window.__lastAct = window.__lastAct || Date.now();
+                ['pointerdown', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((e) => window.addEventListener(e, () => { window.__lastAct = Date.now(); }, { passive: true }));
+                const tick = () => setTimeout(() => { if (!document.hidden) this.poll(); tick(); }, Date.now() - window.__lastAct < 60000 ? 3000 : 12000);
+                tick();
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); });
             },
             scrollBottom() {
                 this.$nextTick(() => {

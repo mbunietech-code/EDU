@@ -18,14 +18,22 @@ use App\Models\User;
  */
 class AdminAttention
 {
-    /** @var array<int, array<string, mixed>> */
-    private static array $cache = [];
+    /** Per-app store (not static): one request, one dashboard, no counts left over for the next one. */
+    private static function store(): \ArrayObject
+    {
+        if (! app()->bound('admin.attention.cache')) {
+            app()->singleton('admin.attention.cache', fn () => new \ArrayObject);
+        }
+
+        return app('admin.attention.cache');
+    }
 
     /** @return array<string, array{label:string, count:int, route:string, group:string, hint:string}> only entries with something waiting */
     public static function items(User $user): array
     {
-        if (isset(self::$cache[$user->id])) {
-            return self::$cache[$user->id];
+        $store = self::store();
+        if (isset($store[$user->id])) {
+            return $store[$user->id];
         }
 
         $defs = [
@@ -54,7 +62,7 @@ class AdminAttention
             }
         }
 
-        return self::$cache[$user->id] = $out;
+        return $store[$user->id] = $out;
     }
 
     /** Total waiting inside one sidebar group (management, operations). */
