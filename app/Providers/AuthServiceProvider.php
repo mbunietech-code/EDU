@@ -52,7 +52,8 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('admin-access', fn (User $user) => $user->is_admin);
 
         // Super admins bypass every permission check.
-        Gate::before(fn (User $user) => $user->isSuperAdmin() ? true : null);
+        // Except the technical ones (server errors), which only technical staff get.
+        Gate::before(fn (User $user, string $ability) => in_array($ability, Permissions::TECHNICAL, true) ? null : ($user->isSuperAdmin() ? true : null));
 
         // One gate per fine-grained admin permission.
         foreach (Permissions::keys() as $key) {

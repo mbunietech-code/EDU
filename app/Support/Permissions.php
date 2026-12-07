@@ -9,6 +9,12 @@ class Permissions
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
     /**
+     * Technical permissions: server errors and the like. Not even a super admin gets these by role;
+     * only technical staff (IT, CTO, developers) see them. See User::isTechnicalStaff().
+     */
+    public const TECHNICAL = ['error_logs.view', 'error_logs.manage'];
+
+    /**
      * Roles that can be assigned from the Team screen, with labels.
      *
      * @return array<string,string>

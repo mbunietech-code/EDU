@@ -125,4 +125,12 @@ return [
 
     ],
 
+
+    /*
+    | Technical department (sees server errors). A job title on the Team screen that matches this pattern,
+    | or an email listed in TECHNICAL_STAFF_EMAILS (comma separated), counts as technical staff.
+    */
+    'technical_job_title' => '/\b(cto|cio|ict|it|chief\s+(technology|technical|information)|information\s+technology|developer|devops|sysadmin|system\s+admin\w*|software|programmer|engineer|tech(nical)?\s+(lead|support|officer|manager|head)|technology)\b/i',
+    'technical_staff_emails' => env('TECHNICAL_STAFF_EMAILS', ''),
+
 ];

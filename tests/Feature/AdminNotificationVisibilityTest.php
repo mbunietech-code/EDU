@@ -94,9 +94,14 @@ class AdminNotificationVisibilityTest extends TestCase
         $this->assertSame(['New order'], $admin->notifications()->get()->pluck('data.message')->all());
     }
 
-    public function test_super_admin_still_sees_every_staff_notification(): void
+    public function test_super_admin_still_sees_every_staff_notification_and_server_errors_only_for_technical_staff(): void
     {
+        $plain = $this->superAdmin();
+        $this->stored($plain, ErrorOccurred::class, 'Server error');
+        $this->assertSame(0, $plain->notifications()->count(), 'a super admin outside the technical department does not see server errors');
+
         $admin = $this->superAdmin();
+        $admin->forceFill(['job_title' => 'CTO'])->save();
         $this->stored($admin, NewOrder::class, 'New order');
         $this->stored($admin, ErrorOccurred::class, 'Server error');
 

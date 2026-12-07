@@ -165,6 +165,11 @@ class AutoReplyService
             return null;
         }
 
+        // "Sawa", "asante", a thumbs up: the customer is done, nothing to answer.
+        if (! \App\Support\NeedsReply::check($lastCustomer->body, (string) ($lastCustomer->type ?? 'text'))) {
+            return null;
+        }
+
         // Someone (a person or an earlier auto-reply) already answered it.
         if ($conversation->messages()->where('is_from_admin', true)->where('id', '>', $lastCustomer->id)->exists()) {
             return null;

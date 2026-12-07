@@ -116,6 +116,10 @@ class AiWatchdog
     private function recipients(Collection $admins, array $permissions): Collection
     {
         return $admins->filter(function (User $u) use ($permissions) {
+            // Server-error alerts go to technical staff only, never to every super admin.
+            if (array_intersect($permissions, \App\Support\Permissions::TECHNICAL) !== []) {
+                return $u->hasPermission(array_values(array_intersect($permissions, \App\Support\Permissions::TECHNICAL))[0]);
+            }
             if ($u->isSuperAdmin() || $permissions === []) {
                 return true;
             }
@@ -282,8 +286,11 @@ class AiWatchdog
             ->where('m.created_at', '<=', now()->subMinutes($minutes))
             ->where('m.created_at', '>=', $this->since())
             ->orderBy('m.id')
-            ->limit(15)
-            ->get(['conversations.id', 'm.id as message_id', 'm.body', 'm.created_at', 'users.name'])
+            ->limit(60)
+            ->get(['conversations.id', 'm.id as message_id', 'm.body', 'm.type', 'm.created_at', 'users.name'])
+            // A closing "sawa" or "asante" is not waiting for an answer, so it must not ring anyone.
+            ->filter(fn ($c) => \App\Support\NeedsReply::check($c->body, (string) ($c->type ?? 'text')))
+            ->take(15)
             ->map(fn ($c) => $this->problem(
                 "chat:{$c->id}:{$c->message_id}", 'chat', 'high',
                 'Customer waiting in chat',

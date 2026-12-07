@@ -374,6 +374,7 @@ class AiAssistantDeepSeekTest extends TestCase
     public function test_server_errors_do_not_ring_unless_switched_on_and_then_only_when_they_keep_happening(): void
     {
         $boss = $this->superAdmin();
+        $boss->forceFill(['job_title' => 'CTO'])->save(); // server errors go to technical staff only
         $error = fn (string $fp, int $times) => DB::table('error_logs')->insertGetId([
             'fingerprint' => $fp, 'level' => 'error', 'exception' => 'RuntimeException', 'message' => 'Boom '.$fp,
             'file' => 'app/Foo.php', 'line' => 10, 'occurrences' => $times,

@@ -189,6 +189,29 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Technical department: IT, CTO, developers, engineers. Decided by job title (Team screen),
+     * by an explicit grant of the permission to a limited admin, or by an email in TECHNICAL_STAFF_EMAILS.
+     * A super admin from another department does not count.
+     */
+    public function isTechnicalStaff(string $permission = 'error_logs.view'): bool
+    {
+        if (! $this->is_admin) {
+            return false;
+        }
+
+        $emails = array_filter(array_map('trim', explode(',', strtolower((string) config('permissions.technical_staff_emails')))));
+        if ($emails !== [] && in_array(strtolower((string) $this->email), $emails, true)) {
+            return true;
+        }
+
+        if (is_array($this->permissions) && in_array($permission, $this->permissions, true)) {
+            return true;
+        }
+
+        return $this->job_title !== null && preg_match((string) config('permissions.technical_job_title'), (string) $this->job_title) === 1;
+    }
+
+    /**
      * Does this user hold a specific admin permission?
      *
      * A `permissions` value of null means "unrestricted" — existing admins
@@ -197,6 +220,11 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasPermission(string $key): bool
     {
+        // Server errors are for the technical department only, whatever the role.
+        if (in_array($key, Permissions::TECHNICAL, true)) {
+            return $this->isTechnicalStaff($key);
+        }
+
         if ($this->isSuperAdmin()) {
             return true;
         }
