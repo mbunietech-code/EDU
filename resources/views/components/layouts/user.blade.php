@@ -8,6 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>[x-cloak]{display:none!important;}</style>
     <title>{{ $title ? $title . ' | ' . config('app.name', 'MbunieEduHub') : config('app.name', 'MbunieEduHub') }}</title>
+    <link rel="icon" href="{{ \App\Support\Branding::faviconUrl() ?? asset('images/mbuniehub-logo.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -17,7 +18,7 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-800 px-6">
                 <div class="flex items-center gap-2">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">M</span>
+                    <x-brand-mark class="h-8 w-8" />
                     <span class="text-base font-bold tracking-tight text-white">MbunieEduHub</span>
                 </div>
                 <button type="button" class="lg:hidden text-gray-400 hover:text-white" @click="sidebarOpen = false">

@@ -1,6 +1,7 @@
 @props(['class' => 'h-9 w-9', 'rounded' => 'rounded-lg'])
 
-@php $logo = \App\Support\Branding::logoUrl(); @endphp
+{{-- The logo an admin uploaded in Settings, Branding; otherwise the packaged MbunieHub logo (the same one Finance, HR and DM use). --}}
+@php $logo = \App\Support\Branding::logoUrl() ?: asset('images/mbuniehub-logo.png'); @endphp
 
 @if ($logo)
     <img src="{{ $logo }}" alt="{{ config('app.name', 'MbunieEduHub') }} logo"
