@@ -38,7 +38,8 @@
                 @forelse ($logs as $log)
                     <tr class="cursor-pointer hover:bg-gray-50" onclick="window.location='{{ route('admin.error-logs.show', $log) }}'">
                         <td class="mbui-td">
-                            <p class="font-semibold text-gray-900">{{ class_basename($log->exception) }}</p>
+                            @php($dx = $log->diagnosis())
+                            <p class="font-semibold text-gray-900">{{ class_basename($log->exception) }} <span @class(['ml-1 rounded px-1.5 py-0.5 text-[11px] font-semibold', 'bg-red-50 text-red-700' => $dx['priority'] === 'fix', 'bg-amber-50 text-amber-700' => $dx['priority'] === 'watch', 'bg-gray-100 text-gray-600' => $dx['priority'] === 'noise']) title="{{ $dx['meaning'] }}">{{ $dx['kind'] }}</span></p>
                             <p class="text-xs text-gray-500 line-clamp-2">{{ \Illuminate\Support\Str::limit($log->message, 140) }}</p>
                         </td>
                         <td class="mbui-td">

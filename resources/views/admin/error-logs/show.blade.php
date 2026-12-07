@@ -28,6 +28,12 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2 space-y-6">
+            @php($dx = $errorLog->diagnosis())
+            <div class="mbui-card p-6">
+                <h2 class="mbui-section-label">What this means</h2>
+                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $dx['kind'] }} <span @class(['ml-1 rounded px-1.5 py-0.5 text-xs font-semibold', 'bg-red-50 text-red-700' => $dx['priority'] === 'fix', 'bg-amber-50 text-amber-700' => $dx['priority'] === 'watch', 'bg-gray-100 text-gray-600' => $dx['priority'] === 'noise'])>{{ ['fix' => 'Needs fixing', 'watch' => 'Watch it', 'noise' => 'Usually harmless'][$dx['priority']] }}</span></p>
+                <p class="mt-1 text-sm text-gray-700">{{ $dx['meaning'] }}</p>
+            </div>
             <div class="mbui-card p-6">
                 <h2 class="mbui-section-label">Message</h2>
                 <p class="mt-2 text-sm text-gray-900 whitespace-pre-wrap break-words">{{ $errorLog->message }}</p>

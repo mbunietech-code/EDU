@@ -63,7 +63,7 @@
         {{-- Raise hand (the host runs the class, so only participants get it) --}}
         <template x-if="!isManager">
             <button type="button" @click="toggleHand()" class="{{ $btn }}" :disabled="handBusy"
-                :class="!inCall ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (myHandRaised ? 'bg-gray-500 text-gray-950 hover:bg-gray-500' : 'bg-gray-700 hover:bg-gray-600')"
+                :class="!inCall ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (myHandRaised ? 'bg-amber-500 text-gray-950 hover:bg-amber-400' : 'bg-gray-700 hover:bg-gray-600')"
                 :aria-disabled="(!inCall).toString()"
                 :aria-pressed="myHandRaised.toString()"
                 :aria-label="myHandRaised ? 'Lower your hand' : 'Raise your hand'"
@@ -175,12 +175,12 @@
                 </button>
                 <button type="button" role="menuitemcheckbox" x-show="mini.supported" :aria-checked="mini.auto.toString()" @click="toggleMiniAuto()" class="{{ $menuItem }} pl-10 text-xs">
                     <span class="flex-1">Open it by itself when I switch app</span>
-                    <span class="font-semibold" :class="mini.auto ? 'text-gray-500' : 'text-gray-400'" x-text="mini.auto ? 'On' : 'Off'"></span>
+                    <span class="font-semibold" :class="mini.auto ? 'text-emerald-300' : 'text-gray-400'" x-text="mini.auto ? 'On' : 'Off'"></span>
                 </button>
                 <button type="button" role="menuitem" @click="openCaptions(); open = false" class="{{ $menuItem }}">
                     <span class="w-5 text-center text-[10px] font-bold" aria-hidden="true">CC</span>
                     <span class="flex-1">Captions &amp; transcript</span>
-                    <span x-show="captions.lang" class="text-xs text-gray-500" x-text="captionLangLabel"></span>
+                    <span x-show="captions.lang" class="text-xs text-emerald-300" x-text="captionLangLabel"></span>
                 </button>
                 <button type="button" role="menuitem" @click="openDevices(); open = false" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'adjustments'])
@@ -253,7 +253,7 @@
                                         @click="setGuestWaitingRoom(!guests.waiting_room)" :disabled="guestBusy !== null"
                                         class="flex w-full items-center justify-between rounded-md px-2 py-1 text-xs text-gray-200 hover:bg-gray-700 disabled:opacity-50">
                                         <span>Waiting room (I let guests in)</span>
-                                        <span class="font-semibold" :class="guests.waiting_room ? 'text-gray-500' : 'text-gray-400'" x-text="guests.waiting_room ? 'On' : 'Off'"></span>
+                                        <span class="font-semibold" :class="guests.waiting_room ? 'text-emerald-300' : 'text-gray-400'" x-text="guests.waiting_room ? 'On' : 'Off'"></span>
                                     </button>
                                     <button type="button" @click="setGuestLink(false)" :disabled="guestBusy !== null"
                                         class="w-full rounded-md px-2 py-1 text-left text-xs text-red-300 hover:bg-gray-700 disabled:opacity-50">Turn off the link</button>
@@ -278,13 +278,13 @@
                         @click="setRoomMedia('allow_participant_media', !room.allow_participant_media)" :disabled="busy.mod" class="{{ $menuItem }}">
                         @include('learn.rooms.partials.icon', ['name' => 'mic'])
                         <span class="flex-1">Participants may use mic &amp; camera</span>
-                        <span class="text-xs font-semibold" :class="room.allow_participant_media ? 'text-gray-500' : 'text-gray-400'" x-text="room.allow_participant_media ? 'On' : 'Off'"></span>
+                        <span class="text-xs font-semibold" :class="room.allow_participant_media ? 'text-emerald-300' : 'text-gray-400'" x-text="room.allow_participant_media ? 'On' : 'Off'"></span>
                     </button>
                     <button type="button" role="menuitemcheckbox" :aria-checked="room.allow_screen_share.toString()"
                         @click="setRoomMedia('allow_screen_share', !room.allow_screen_share)" :disabled="busy.mod" class="{{ $menuItem }}">
                         @include('learn.rooms.partials.icon', ['name' => 'screen'])
                         <span class="flex-1">Participants may share screen</span>
-                        <span class="text-xs font-semibold" :class="room.allow_screen_share ? 'text-gray-500' : 'text-gray-400'" x-text="room.allow_screen_share ? 'On' : 'Off'"></span>
+                        <span class="text-xs font-semibold" :class="room.allow_screen_share ? 'text-emerald-300' : 'text-gray-400'" x-text="room.allow_screen_share ? 'On' : 'Off'"></span>
                     </button>
                     <button type="button" role="menuitemcheckbox" :aria-checked="room.is_locked.toString()"
                         @click="toggleLock(); open = false" :disabled="busy.mod" class="{{ $menuItem }}">
@@ -386,7 +386,7 @@
                     x-text="l.label"></button>
             </template>
         </div>
-        <p x-show="captions.lang && !media.mic" x-cloak class="mt-2 text-xs text-gray-500">Turn your microphone on. Your words are captioned while it is on.</p>
+        <p x-show="captions.lang && !media.mic" x-cloak class="mt-2 text-xs text-amber-300">Turn your microphone on. Your words are captioned while it is on.</p>
         <p x-show="captions.error" x-cloak class="mt-2 text-xs text-red-400" role="alert" x-text="captions.error"></p>
 
         <label class="mt-4 flex items-center justify-between gap-3 rounded-lg bg-gray-800 px-3 py-2">

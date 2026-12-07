@@ -32,6 +32,9 @@ class ErrorLogger
         AuthorizationException::class,
         ModelNotFoundException::class,
         TokenMismatchException::class,
+        // Bad host header, malformed request: scanners and bots, not bugs.
+        \Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException::class,
+        \Symfony\Component\HttpFoundation\Exception\BadRequestException::class,
     ];
 
     private const REDACT = [

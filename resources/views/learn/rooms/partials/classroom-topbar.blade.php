@@ -28,7 +28,7 @@
     <div class="flex shrink-0 items-center gap-2">
         {{-- Last 10 minutes: when the class ends for everyone (the host can add time) --}}
         <span x-show="showTimeLeft" x-cloak class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold tabular-nums ring-1 ring-inset"
-            :class="remaining <= 60 ? 'bg-red-600/20 text-red-300 ring-red-500/40' : 'bg-gray-500/15 text-gray-500 ring-gray-300/30'"
+            :class="remaining <= 60 ? 'bg-red-600/20 text-red-300 ring-red-500/40' : 'bg-amber-500/15 text-amber-300 ring-amber-500/30'"
             role="timer" :aria-label="'The class ends in ' + timeLeftLabel">
             @include('learn.rooms.partials.icon', ['name' => 'clock', 'class' => 'h-3.5 w-3.5'])
             <span class="hidden sm:inline">Ends in</span>
@@ -54,23 +54,23 @@
         <span x-show="inCall" x-cloak class="hidden h-6 items-end gap-0.5 rounded px-1 py-1 sm:inline-flex" role="img"
             :title="'Your network: ' + qualityLabel(myQuality)" :aria-label="'Your network: ' + qualityLabel(myQuality)">
             <template x-for="bar in [1, 2, 3]" :key="bar">
-                <span class="w-1 rounded-sm" :style="'height:' + (bar * 4 + 2) + 'px'"
-                    :class="qualityBars(myQuality) >= bar ? (myQuality === 'poor' ? 'bg-gray-500' : (myQuality === 'lost' ? 'bg-red-500' : 'bg-gray-500')) : 'bg-gray-600'"></span>
+                <span class="w-1 rounded-sm transition-all duration-700 ease-in-out" :style="'height:' + (bar * 4 + 2) + 'px'"
+                    :class="qualityBars(myQuality) >= bar ? (myQuality === 'poor' ? 'bg-amber-400' : (myQuality === 'lost' ? 'bg-red-500' : 'bg-emerald-400')) : 'bg-gray-600'"></span>
             </template>
         </span>
         <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset"
             :class="{
-                'bg-gray-500/10 text-gray-500 ring-gray-300/30': connection.key === 'connected',
-                'bg-gray-500/10 text-gray-500 ring-gray-300/30': connection.key === 'connecting',
-                'bg-gray-500/10 text-gray-500 ring-gray-300/30': connection.key === 'reconnecting',
+                'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30': connection.key === 'connected',
+                'bg-sky-500/10 text-sky-300 ring-sky-500/30': connection.key === 'connecting',
+                'bg-amber-500/10 text-amber-300 ring-amber-500/30': connection.key === 'reconnecting',
                 'bg-red-500/10 text-red-300 ring-red-500/30': connection.key === 'offline',
             }"
             role="status" :aria-label="'Connection: ' + connection.label">
             <span class="h-1.5 w-1.5 rounded-full"
                 :class="{
-                    'bg-gray-500': connection.key === 'connected',
-                    'bg-gray-500 animate-pulse': connection.key === 'connecting',
-                    'bg-gray-500 animate-pulse': connection.key === 'reconnecting',
+                    'bg-emerald-400': connection.key === 'connected',
+                    'bg-sky-400 animate-pulse': connection.key === 'connecting',
+                    'bg-amber-400 animate-pulse': connection.key === 'reconnecting',
                     'bg-red-400': connection.key === 'offline',
                 }" aria-hidden="true"></span>
             <span class="hidden sm:inline" x-text="connection.label">Connecting</span>
