@@ -87,7 +87,11 @@
 
                     <button type="button" @click="openSection = openSection === 'management' ? null : 'management'"
                         class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white">
-                        <span>Management</span>
+                        <span class="flex items-center gap-2">Management
+                            @if (($mgmtWaiting = \App\Support\AdminAttention::groupTotal($me, 'management')) > 0)
+                                <span class="rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold normal-case leading-4 text-white">{{ $mgmtWaiting }}</span>
+                            @endif
+                        </span>
                         <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': openSection === 'management' }" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
@@ -141,6 +145,26 @@
                 <x-admin.sidebar-link :route="route('admin.research-requests.index')" :active="request()->routeIs('admin.research-requests.*')" label="Research requests"
                     :badge="\App\Models\ResearchRequest::attentionCount()">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </x-admin.sidebar-link>
+                @endcan
+
+                @can('documents.manage')
+                <x-admin.sidebar-link :route="route('admin.documents.index')" :active="request()->routeIs('admin.documents.*')" label="Documents">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </x-admin.sidebar-link>
+                @endcan
+
+                @can('feedback.manage')
+                <x-admin.sidebar-link :route="route('admin.feedback.index')" :active="request()->routeIs('admin.feedback.*')" label="Customer feedback"
+                    :badge="\App\Models\FeedbackReport::newCount()">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                </x-admin.sidebar-link>
+                @endcan
+
+                @can('testimonials.manage')
+                <x-admin.sidebar-link :route="route('admin.testimonials.index')" :active="request()->routeIs('admin.testimonials.*')" label="Testimonials & Best of"
+                    :badge="\App\Support\AdminAttention::items($me)['stories']['count'] ?? 0">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
                 </x-admin.sidebar-link>
                 @endcan
 
@@ -217,7 +241,11 @@
 
                     <button type="button" @click="openSection = openSection === 'operations' ? null : 'operations'"
                         class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white">
-                        <span>Operations</span>
+                        <span class="flex items-center gap-2">Operations
+                            @if (($opsWaiting = \App\Support\AdminAttention::groupTotal($me, 'operations')) > 0)
+                                <span class="rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold normal-case leading-4 text-white">{{ $opsWaiting }}</span>
+                            @endif
+                        </span>
                         <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': openSection === 'operations' }" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
@@ -464,6 +492,7 @@
                             </span>
                         @endif
                     </a>
+                    <x-message-bell />
                     <livewire:shared.notification-bell />
                     <x-account-menu />
                 </div>

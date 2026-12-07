@@ -256,6 +256,12 @@ class ResearchRequest extends Model
         return $this->files()->whereIn('kind', ['draft', 'final'])->where('is_internal', false)->exists();
     }
 
+    /** Drafts and final work may be downloaded only once the work is finished (completed). Until then: view and comment only. */
+    public function deliverablesUnlocked(): bool
+    {
+        return $this->status === self::COMPLETED;
+    }
+
     /** Ask for changes: once something was delivered (draft or final) and the request is still open. */
     public function canRequestRevision(): bool
     {

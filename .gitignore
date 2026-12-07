@@ -42,3 +42,7 @@ mhub/android/key.properties
 *.keystore
 *.aab
 *.apk
+
+# WordCraft web editor build (117 MB): installed with php artisan wordcraft:install
+/public/vendor/wordcraft
+/public/vendor/wordcraft.tmp

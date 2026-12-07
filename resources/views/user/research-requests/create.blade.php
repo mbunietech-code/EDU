@@ -151,17 +151,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
-                        <label for="budget" class="mbui-label">Budget <span class="font-normal text-gray-400">(optional)</span></label>
-                        <div class="mt-1 flex">
-                            <select name="currency" aria-label="Currency" class="mbui-input !w-24 rounded-r-none">
-                                @foreach (\App\Models\ResearchRequest::CURRENCIES as $c)
-                                    <option value="{{ $c }}" @selected(old('currency', 'TZS') === $c)>{{ $c }}</option>
-                                @endforeach
-                            </select>
-                            <input id="budget" type="number" name="budget" value="{{ old('budget') }}" min="0" step="any" class="mbui-input rounded-l-none border-l-0" placeholder="What you plan to spend">
-                        </div>
-                        <x-input-error :messages="$errors->get('budget')" class="mt-1" />
+                    <div class="sm:col-span-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
+                        You do not need to set a price. Our team will review your request and send you a price to accept.
                     </div>
                     <div class="sm:col-span-2">
                         <span class="mbui-label">Priority</span>

@@ -21,7 +21,7 @@ class UpdateToolRequest extends FormRequest
             'version' => ['nullable', 'string', 'max:255'],
             'license_key' => ['nullable', 'string', 'max:1000'],
             'price' => ['required', 'numeric', 'min:0'],
-            'image' => ['nullable', 'mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif,tiff,tif,ico,heic,heif', 'max:5120'],
+            'image' => ['nullable', 'mimes:jpg,jpeg,png,gif,bmp,webp,avif', 'max:5120'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'is_featured' => ['boolean'],
             'sort_order' => ['nullable', 'integer'],

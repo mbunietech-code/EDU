@@ -91,6 +91,16 @@ class AppServiceProvider extends ServiceProvider
         );
 
         // Website chatbot: each message can cost money at the AI provider.
+        // Secure research reader: own buckets, so reading pages never eats other routes' limits.
+        \Illuminate\Support\Facades\RateLimiter::for('research-viewer', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(240)->by('rv:'.($request->user()?->id ?: $request->ip())));
+        \Illuminate\Support\Facades\RateLimiter::for('research-viewer-stream', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(30)->by('rvs:'.($request->user()?->id ?: $request->ip())));
+        \Illuminate\Support\Facades\RateLimiter::for('research-viewer-send', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('rvx:'.($request->user()?->id ?: $request->ip())));
+
+        // WordCraft document editor: autosave posts often, so it has its own bucket.
+        \Illuminate\Support\Facades\RateLimiter::for('documents-save', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(90)->by('dsv:'.($request->user()?->id ?: $request->ip())));
+
+        \Illuminate\Support\Facades\RateLimiter::for('documents-grammar', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(12)->by('dgr:'.($request->user()?->id ?: $request->ip())));
+
         \Illuminate\Support\Facades\RateLimiter::for('chatbot', fn (\Illuminate\Http\Request $request) => [
             \Illuminate\Cache\RateLimiting\Limit::perMinute(6)->by('chatbot-min:'.$request->ip()),
             \Illuminate\Cache\RateLimiting\Limit::perDay(60)->by('chatbot-day:'.$request->ip()),

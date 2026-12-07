@@ -25,8 +25,6 @@ class StoreResearchRequest extends FormRequest
             'academic_level' => ['required', Rule::in(array_keys(ResearchRequest::LEVELS))],
             'purpose' => ['nullable', 'string', 'max:200'],
             'deadline' => ['nullable', 'date', 'after_or_equal:today', 'before:'.now()->addYears(3)->toDateString()],
-            'budget' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-            'currency' => ['nullable', Rule::in(ResearchRequest::CURRENCIES)],
             'pages' => ['nullable', 'integer', 'min:1', 'max:2000'],
             'citation_style' => ['nullable', Rule::in(array_keys(ResearchRequest::CITATION_STYLES))],
             'priority' => ['nullable', Rule::in(array_keys(ResearchRequest::PRIORITIES))],

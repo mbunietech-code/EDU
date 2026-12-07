@@ -48,6 +48,13 @@ Route::get('/up', function () {
 });
 
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
+// Small face photos for testimonials and Best-of spotlights (kept on the private disk).
+Route::get('/media/testimonials/{testimonial}', [\App\Http\Controllers\Public\MediaController::class, 'testimonial'])
+    ->whereNumber('testimonial')->middleware('throttle:120,1')->name('public.media.testimonial');
+Route::get('/media/avatars/{user}', [\App\Http\Controllers\Public\MediaController::class, 'avatar'])
+    ->middleware(['auth', 'throttle:240,1'])->whereNumber('user')->name('public.media.avatar');
+Route::get('/media/spotlights/{spotlight}', [\App\Http\Controllers\Public\MediaController::class, 'spotlight'])
+    ->whereNumber('spotlight')->middleware('throttle:120,1')->name('public.media.spotlight');
 
 // Counted MHub app download: records it for Reports -> Analytics, then
 // redirects to the file / store link from Settings -> App downloads.
@@ -164,7 +171,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/video-help/{videoHelpRequest}/cancel', [\App\Http\Controllers\User\VideoHelpController::class, 'cancel'])
         ->whereNumber('videoHelpRequest')->middleware('throttle:20,1')->name('user.video-help.cancel');
 
+    // My story: the customer's testimonial for the home page (shown after an admin approves it).
+    // Feedback: a customer reports a problem or an idea; the team reads it in admin.
+    Route::get('/feedback', [\App\Http\Controllers\User\FeedbackController::class, 'create'])->name('user.feedback.create');
+    Route::post('/feedback', [\App\Http\Controllers\User\FeedbackController::class, 'store'])->middleware('throttle:10,10')->name('user.feedback.store');
+    Route::get('/my-story', [\App\Http\Controllers\User\TestimonialController::class, 'show'])->name('user.testimonial.show');
+    Route::post('/my-story', [\App\Http\Controllers\User\TestimonialController::class, 'store'])->middleware('throttle:10,1')->name('user.testimonial.store');
+
     // Research work requests: the customer orders research work and follows it to delivery (own requests only).
+    // Secure view-only reader: watermarked pages, no download until the work is complete, notes pinned on pages.
+    Route::controller(\App\Http\Controllers\User\ResearchFileViewerController::class)
+        ->prefix('research-requests')->name('user.research-requests.')
+        ->whereNumber(['researchRequest', 'file', 'annotation'])
+        ->group(function () {
+            Route::get('/{researchRequest}/files/{file}/view', 'show')->middleware('throttle:research-viewer')->name('viewer');
+            Route::get('/{researchRequest}/files/{file}/stream', 'stream')->middleware('throttle:research-viewer-stream')->name('viewer.stream');
+            Route::post('/{researchRequest}/files/{file}/event', 'event')->middleware('throttle:research-viewer')->name('viewer.event');
+            Route::get('/{researchRequest}/files/{file}/notes', 'annotations')->middleware('throttle:research-viewer')->name('viewer.notes');
+            Route::post('/{researchRequest}/files/{file}/notes', 'storeAnnotation')->middleware('throttle:research-viewer')->name('viewer.notes.store');
+            Route::delete('/{researchRequest}/files/{file}/notes/{annotation}', 'destroyAnnotation')->middleware('throttle:research-viewer')->name('viewer.notes.destroy');
+            Route::post('/{researchRequest}/notes/send', 'sendAnnotations')->middleware('throttle:research-viewer-send')->name('viewer.notes.send');
+        });
+
     Route::controller(\App\Http\Controllers\User\ResearchRequestController::class)
         ->prefix('research-requests')->name('user.research-requests.')
         ->whereNumber(['researchRequest', 'file'])
@@ -182,6 +210,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{researchRequest}/files/{file}', 'file')->name('file');
         });
 
+    Route::get('/messages-bell', \App\Http\Controllers\MessageBellController::class)->middleware('throttle:60,1')->name('messages.bell');
     Route::get('/messages', [UserChatController::class, 'index'])->name('user.chat.index');
     Route::get('/messages/{conversation}', [UserChatController::class, 'show'])->name('user.chat.show');
     Route::get('/messages/{conversation}/fetch', [UserChatController::class, 'fetch'])->name('user.chat.fetch');
@@ -636,6 +665,48 @@ Route::prefix('admin')
         });
 
 
+        // --- Home page people: testimonials to approve + Best of month / year ---
+        Route::middleware('can:testimonials.manage')->prefix('testimonials')->name('testimonials.')->whereNumber(['testimonial', 'spotlight'])
+            ->controller(\App\Http\Controllers\Admin\TestimonialController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/spotlights', 'storeSpotlight')->middleware('throttle:20,1')->name('spotlights.store');
+                Route::post('/spotlights/{spotlight}/toggle', 'toggleSpotlight')->name('spotlights.toggle');
+                Route::delete('/spotlights/{spotlight}', 'destroySpotlight')->name('spotlights.destroy');
+                Route::post('/{testimonial}/approve', 'approve')->name('approve');
+                Route::post('/{testimonial}/reject', 'reject')->name('reject');
+                Route::post('/{testimonial}/feature', 'feature')->name('feature');
+                Route::delete('/{testimonial}', 'destroy')->name('destroy');
+            });
+
+        // --- Documents edited in the browser (WordCraft) ---
+        Route::middleware('can:documents.manage')->prefix('documents')->name('documents.')->whereNumber(['document', 'version', 'share'])
+            ->controller(\App\Http\Controllers\Admin\DocumentController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+                Route::get('/lookup/requests', 'requests')->middleware('throttle:60,1')->name('requests');
+                Route::get('/{document}', 'show')->name('show');
+                Route::get('/{document}/file', 'file')->name('file');
+                Route::post('/{document}/save', 'save')->middleware('throttle:documents-save')->name('save');
+                Route::patch('/{document}', 'rename')->name('rename');
+                Route::post('/{document}/attach-pdf', 'attachPdf')->middleware('throttle:20,1')->name('attach-pdf');
+                Route::post('/{document}/grammar', 'grammar')->middleware('throttle:documents-grammar')->name('grammar');
+                Route::get('/{document}/versions', 'versions')->name('versions');
+                Route::get('/{document}/versions/{version}/download', 'download')->name('download');
+                Route::post('/{document}/versions/{version}/restore', 'restore')->name('restore');
+                Route::post('/{document}/share', 'share')->name('share');
+                Route::delete('/{document}/share/{share}', 'unshare')->name('unshare');
+                Route::delete('/{document}', 'destroy')->name('destroy');
+            });
+
+        // --- Customer feedback inbox ---
+        Route::middleware('can:feedback.manage')->prefix('feedback')->name('feedback.')->whereNumber('feedback')
+            ->controller(\App\Http\Controllers\Admin\FeedbackController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{feedback}/screenshot', 'screenshot')->name('screenshot');
+                Route::patch('/{feedback}', 'update')->name('update');
+                Route::delete('/{feedback}', 'destroy')->name('destroy');
+            });
+
         // --- Research library -----------------------------------------
         // --- Research work requests (customers ordering research work) ---------
         Route::prefix('research-requests')->name('research-requests.')->whereNumber(['researchRequest', 'file', 'stage'])->group(function () {
@@ -654,6 +725,7 @@ Route::prefix('admin')
                 Route::post('/{researchRequest}/assign', [$rr, 'assign'])->name('assign');
                 Route::post('/{researchRequest}/quote', [$rr, 'quote'])->name('quote');
                 Route::post('/{researchRequest}/messages', [$rr, 'message'])->middleware('throttle:30,1')->name('message');
+                Route::post('/{researchRequest}/files/{file}/edit', [$rr, 'editInWordcraft'])->middleware('throttle:20,1')->name('file.edit');
                 Route::post('/{researchRequest}/deliver', [$rr, 'deliver'])->middleware('throttle:20,1')->name('deliver');
                 Route::put('/{researchRequest}/details', [$rr, 'details'])->name('details');
                 Route::post('/{researchRequest}/cancel', [$rr, 'cancel'])->name('cancel');

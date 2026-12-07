@@ -59,6 +59,8 @@
         </div>
     </section>
 
+    <x-public.hall-of-fame :spotlights="$spotlights ?? collect()" />
+
     <x-public.ticker :items="$tickerItems ?? []" />
 
     <x-public.research-marquee :items="$researchMarquee ?? []" />
@@ -103,5 +105,7 @@
             </div>
         </section>
     @endif
+
+    <x-public.testimonials :testimonials="$testimonials ?? collect()" />
 
 </x-layouts.public>

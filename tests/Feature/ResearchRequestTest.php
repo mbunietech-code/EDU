@@ -243,11 +243,13 @@ class ResearchRequestTest extends TestCase
         $this->assertNotNull($rr->delivered_at);
 
         $final = $rr->files()->where('kind', 'final')->firstOrFail();
-        $this->actingAs($customer)->get(route('user.research-requests.file', [$rr, $final]))->assertOk()->assertDownload('final.pdf');
+        // Locked until the work is complete: view only, no download.
+        $this->actingAs($customer)->get(route('user.research-requests.file', [$rr, $final]))->assertForbidden();
 
         $this->actingAs($customer)->post(route('user.research-requests.complete', $rr), ['rating' => 5, 'review' => 'Excellent work'])->assertRedirect();
         $rr->refresh();
         $this->assertSame(ResearchRequest::COMPLETED, $rr->status);
+        $this->actingAs($customer)->get(route('user.research-requests.file', [$rr, $final]))->assertOk()->assertDownload('final.pdf');
         $this->assertSame(ResearchRequestStage::CLOSED, $rr->stage->key);
         $this->assertSame(100, $rr->progress);
         $this->assertSame(5, $rr->rating);

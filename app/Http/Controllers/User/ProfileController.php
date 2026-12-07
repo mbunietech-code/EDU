@@ -5,7 +5,9 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Hr\Services\PeopleService;
 use Illuminate\Http\Request;
+use App\Support\ProfilePhoto;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -19,9 +21,30 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'institution' => ['nullable', 'string', 'max:160'],
+            'country' => ['nullable', 'string', 'max:80'],
+            'bio' => ['nullable', 'string', 'max:300'],
+            'photo' => ProfilePhoto::rule(),
+            'remove_photo' => ['nullable', 'boolean'],
         ]);
 
-        auth()->user()->update($validated);
+        $user = $request->user();
+        $data = collect($validated)->except(['photo', 'remove_photo'])->all();
+
+        // Any picture goes in as a small WebP; the old one is deleted so the server never fills up.
+        if ($request->hasFile('photo')) {
+            $new = ProfilePhoto::store($request->file('photo'), 'private', 'avatars');
+            if ($user->avatar_path) {
+                Storage::disk('private')->delete($user->avatar_path);
+            }
+            $data['avatar_path'] = $new;
+        } elseif ($request->boolean('remove_photo') && $user->avatar_path) {
+            Storage::disk('private')->delete($user->avatar_path);
+            $data['avatar_path'] = null;
+        }
+
+        $user->forceFill($data)->save();
 
         return back()->with('success', 'Profile updated successfully.');
     }

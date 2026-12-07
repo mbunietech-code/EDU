@@ -14,7 +14,7 @@ class UploadPaymentMethodQrRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'qr_image' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif,tiff,tif,ico,heic,heif', 'max:2048'],
+            'qr_image' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,bmp,webp,avif', 'max:2048'],
         ];
     }
 }

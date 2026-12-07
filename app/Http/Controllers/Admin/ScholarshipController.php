@@ -30,7 +30,7 @@ class ScholarshipController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('scholarships', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'scholarships', 1200, 80);
         }
 
         $scholarship = Scholarship::create($validated);
@@ -56,7 +56,7 @@ class ScholarshipController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('scholarships', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'scholarships', 1200, 80);
         }
 
         $scholarship->update($validated);

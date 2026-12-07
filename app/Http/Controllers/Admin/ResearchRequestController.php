@@ -124,7 +124,15 @@ class ResearchRequestController extends Controller
         $customerHistory = ResearchRequest::query()->where('user_id', $rr->user_id)->whereKeyNot($rr->id)
             ->with('stage')->latest('id')->limit(5)->get();
 
+        // What the customer did in the secure reader (empty before the alter is applied).
+        try {
+            $reading = \App\Models\ResearchFileViewLog::with('file:id,original_name')->where('research_request_id', $rr->id)->latest('id')->limit(25)->get();
+        } catch (\Throwable) {
+            $reading = collect();
+        }
+
         return view('admin.research-requests.show', [
+            'reading' => $reading,
             'rr' => $rr,
             'tracker' => $this->service->tracker($rr),
             'stages' => ResearchRequestStage::flow(),
@@ -250,6 +258,23 @@ class ResearchRequestController extends Controller
         $deletion->delete($researchRequest, $data['reason']);
 
         return redirect()->route('admin.research-requests.index')->with('success', 'Request deleted.');
+    }
+
+    /** Open a copy of a Word file on this request in the team's editor. The original on the request is never touched. */
+    public function editInWordcraft(Request $request, ResearchRequest $researchRequest, ResearchRequestFile $file, \App\Services\DocumentStore $store): RedirectResponse
+    {
+        abort_unless($request->user()->can('documents.manage'), 403);
+        abort_unless((int) $file->research_request_id === (int) $researchRequest->id, 404);
+        abort_unless(strtolower(pathinfo($file->original_name, PATHINFO_EXTENSION)) === 'docx', 422, 'Only .docx files can be edited here.');
+        abort_unless(Storage::disk(ResearchRequestFile::DISK)->exists($file->path), 404, 'This file is no longer on the server.');
+
+        try {
+            $doc = $store->create($request->user(), pathinfo($file->original_name, PATHINFO_FILENAME).' ('.$researchRequest->reference.')', Storage::disk(ResearchRequestFile::DISK)->get($file->path), 'upload', $researchRequest->id);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'That file could not be opened in the editor: it does not look like a valid Word document.');
+        }
+
+        return redirect()->route('admin.documents.show', $doc);
     }
 
     public function file(ResearchRequest $researchRequest, ResearchRequestFile $file)

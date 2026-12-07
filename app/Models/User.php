@@ -32,6 +32,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'status',
         'can_write_research',
         'can_teach',
+        'phone',
+        'institution',
+        'country',
+        'bio',
     ];
 
     protected $hidden = [
@@ -367,12 +371,14 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->is_admin) {
             return ChatMessage::where('is_from_admin', false)
                 ->where('is_read', false)
+                ->where('is_deleted', false)
                 ->count();
         }
 
         return ChatMessage::whereHas('conversation', fn ($query) => $query->where('user_id', $this->id))
             ->where('is_from_admin', true)
             ->where('is_read', false)
+            ->where('is_deleted', false)
             ->count();
     }
 
@@ -385,6 +391,17 @@ class User extends Authenticatable implements MustVerifyEmail
      * A meeting guest: joined one room through its guest link with just a
      * name. Restricted to that room (RestrictGuests); never emailed.
      */
+    /** The profile photo (a small WebP kept on the private disk), or null. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('public.media.avatar', [$this, 'v' => $this->updated_at?->timestamp]) : null;
+    }
+
+    public function initial(): string
+    {
+        return strtoupper(mb_substr((string) $this->name, 0, 1)) ?: '?';
+    }
+
     public function isGuest(): bool
     {
         return (bool) $this->is_guest;

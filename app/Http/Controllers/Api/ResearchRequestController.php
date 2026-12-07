@@ -156,6 +156,7 @@ class ResearchRequestController extends Controller
     public function file(Request $request, ResearchRequest $researchRequest, ResearchRequestFile $file)
     {
         $file = $this->ownedFile($request, $researchRequest, $file);
+        abort_unless($file->customerMayDownload($researchRequest), 403, 'Downloads open when your work is 100% complete.');
 
         return Storage::disk(ResearchRequestFile::DISK)->download($file->path, $file->original_name);
     }
@@ -164,6 +165,7 @@ class ResearchRequestController extends Controller
     public function fileUrl(Request $request, ResearchRequest $researchRequest, ResearchRequestFile $file): JsonResponse
     {
         $file = $this->ownedFile($request, $researchRequest, $file);
+        abort_unless($file->customerMayDownload($researchRequest), 403, 'Downloads open when your work is 100% complete.');
 
         return response()->json([
             'url' => URL::temporarySignedRoute('signed.research-requests.file', now()->addMinutes(5), ['file' => $file->id]),
@@ -175,6 +177,7 @@ class ResearchRequestController extends Controller
     public function signedFile(ResearchRequestFile $file)
     {
         abort_if($file->is_internal, 404);
+        abort_unless($file->customerMayDownload(), 403);
         abort_unless(Storage::disk(ResearchRequestFile::DISK)->exists($file->path), 404);
 
         return Storage::disk(ResearchRequestFile::DISK)->download($file->path, $file->original_name);

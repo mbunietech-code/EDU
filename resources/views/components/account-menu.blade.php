@@ -3,8 +3,8 @@
 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
     <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu"
         class="inline-flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500">
-        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white" aria-hidden="true">
-            {{ strtoupper(substr($me->name, 0, 1)) }}
+        <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-xs font-semibold text-white" aria-hidden="true">
+            @if ($me->avatarUrl())<img src="{{ $me->avatarUrl() }}" alt="" class="h-full w-full object-cover">@else{{ $me->initial() }}@endif
         </span>
         <span class="hidden max-w-[10rem] truncate md:inline">{{ $me->name }}</span>
         <svg class="h-4 w-4 text-gray-400 transition-transform" :class="open && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">

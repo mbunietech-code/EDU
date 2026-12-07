@@ -43,7 +43,7 @@ class ProductController extends Controller
         unset($validated['features_list']);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'products', 1200, 80);
         }
 
         if ($request->hasFile('software_file')) {
@@ -95,7 +95,7 @@ class ProductController extends Controller
         unset($validated['features_list']);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'products', 1200, 80);
         }
 
         if ($request->hasFile('software_file')) {

@@ -21,7 +21,7 @@ class StoreScholarshipRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'deadline' => ['nullable', 'date'],
             'apply_url' => ['nullable', 'url', 'max:2048'],
-            'image' => ['nullable', 'mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif,tiff,tif,ico,heic,heif', 'max:5120'],
+            'image' => ['nullable', 'mimes:jpg,jpeg,png,gif,bmp,webp,avif', 'max:5120'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'is_featured' => ['boolean'],
             'sort_order' => ['nullable', 'integer'],

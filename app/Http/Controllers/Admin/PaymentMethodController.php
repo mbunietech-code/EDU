@@ -182,7 +182,7 @@ class PaymentMethodController extends Controller
         }
 
         $paymentMethod->forceFill([
-            'qr_image' => $request->file('qr_image')->store('payment-methods', 'public'),
+            'qr_image' => \App\Support\ImageStore::store($request->file('qr_image'), 'public', 'payment-methods', 1200, 90, false, 'qr_image'),
         ])->save();
 
         ActivityLog::log(

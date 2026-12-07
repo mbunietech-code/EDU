@@ -31,7 +31,7 @@ class ToolController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('tools', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'tools', 1200, 80);
         }
 
         $fileData = null;
@@ -72,7 +72,7 @@ class ToolController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('tools', 'public');
+            $validated['image'] = \App\Support\ImageStore::store($request->file('image'), 'public', 'tools', 1200, 80);
         }
 
         if ($request->boolean('remove_file')) {

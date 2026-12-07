@@ -166,6 +166,7 @@ class ResearchRequestController extends Controller
         $rr = $this->owned($request, $researchRequest);
         abort_unless((int) $file->research_request_id === (int) $rr->id && ! $file->is_internal, 404);
         abort_unless(Storage::disk(ResearchRequestFile::DISK)->exists($file->path), 404, 'This file is no longer on the server.');
+        abort_unless($file->customerMayDownload($rr), 403, 'Downloads open when your work is 100% complete. Until then you can view it and send your changes.');
 
         return Storage::disk(ResearchRequestFile::DISK)->download($file->path, $file->original_name);
     }

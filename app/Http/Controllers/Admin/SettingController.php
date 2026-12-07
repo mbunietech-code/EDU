@@ -141,7 +141,10 @@ class SettingController extends Controller
             if ($current && $disk->exists($current)) {
                 $disk->delete($current);
             }
-            $path = $request->file($field)->store('branding', 'public');
+            // The logo is shrunk to WebP; the favicon must stay a real .png/.ico file for browsers.
+            $path = $field === 'logo'
+                ? \App\Support\ImageStore::store($request->file($field), 'public', 'branding', 800, 90, false, $field)
+                : $request->file($field)->store('branding', 'public');
             Setting::set($key, $path, 'string', Branding::GROUP);
 
             return;

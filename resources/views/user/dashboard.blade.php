@@ -1,14 +1,130 @@
 <x-layouts.user title="Dashboard" header="Dashboard">
 
-    <div class="mbui-page-header">
-        <div>
-            <h1 class="mbui-title">Welcome back, {{ auth()->user()->name }}</h1>
-            <p class="mt-1 text-sm text-gray-500">Here's an overview of your active access.</p>
+    <style>
+        @keyframes dash-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes dash-fill { from { width: 0; } }
+        @keyframes dash-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,.35); } 50% { box-shadow: 0 0 0 8px rgba(99,102,241,0); } }
+        .dash-rise { animation: dash-rise .55s cubic-bezier(.2,.7,.2,1) both; }
+        .dash-fill { animation: dash-fill 1.1s cubic-bezier(.2,.7,.2,1) both; }
+        .dash-glow { animation: dash-glow 2.4s ease-in-out infinite; }
+        .dash-lift { transition: transform .25s ease, box-shadow .25s ease; }
+        .dash-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgba(30,41,59,.28); }
+        @media (prefers-reduced-motion: reduce) { .dash-rise, .dash-fill, .dash-glow { animation: none; } .dash-lift:hover { transform: none; } }
+    </style>
+
+    @php($hour = (int) now()->format('G'))
+    @php($greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening'))
+
+    {{-- Hero --}}
+    <div class="dash-rise relative overflow-hidden rounded-2xl bg-slate-900 p-6 text-white shadow-lg sm:p-8">
+        {{-- Same education photo as the home hero, under an indigo wash. --}}
+        <img src="{{ asset('images/home-education-bg.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover" style="object-position: 0% 50%;">
+        <div class="absolute inset-0" style="background: linear-gradient(100deg, rgba(49,46,129,.93) 0%, rgba(55,48,163,.72) 45%, rgba(15,23,42,.3) 100%);"></div>
+        <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-amber-300/10 blur-3xl"></div>
+        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm font-medium text-indigo-100">{{ $greeting }}</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{{ auth()->user()->name }}</h1>
+                <p class="mt-1 text-sm text-indigo-100">Here is what needs you today.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('user.research-requests.create') }}" class="inline-flex items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">New research request</a>
+                <a href="{{ route('public.products.index') }}" class="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">Browse AI Tools</a>
+            </div>
         </div>
-        <a href="{{ route('public.products.index') }}" class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
-            Browse AI Tools
-        </a>
     </div>
+
+    {{-- Next for you --}}
+    @php($tones = ['amber' => 'border-amber-200 bg-amber-50', 'green' => 'border-green-200 bg-green-50', 'indigo' => 'border-indigo-200 bg-indigo-50', 'red' => 'border-red-200 bg-red-50'])
+    @php($dots = ['amber' => 'bg-amber-500', 'green' => 'bg-green-500', 'indigo' => 'bg-indigo-500', 'red' => 'bg-red-500'])
+    <section class="mt-6" aria-labelledby="dash-next">
+        <h2 id="dash-next" class="mbui-section-label">Next for you</h2>
+        <div class="mt-3 grid gap-3 md:grid-cols-3">
+            @foreach ($nextActions as $i => $a)
+                <a href="{{ $a['href'] }}" style="animation-delay: {{ $i * 90 }}ms" class="dash-rise dash-lift group flex items-start gap-3 rounded-xl border p-4 {{ $tones[$a['tone']] ?? $tones['indigo'] }}">
+                    <span class="dash-glow mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full {{ $dots[$a['tone']] ?? $dots['indigo'] }}"></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-semibold text-gray-900">{{ $a['title'] }}</span>
+                        <span class="mt-0.5 block text-sm text-gray-600 [overflow-wrap:anywhere]">{{ $a['text'] }}</span>
+                        <span class="mt-2 inline-block text-sm font-semibold text-indigo-700 group-hover:underline">{{ $a['cta'] }} &rarr;</span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- My research work --}}
+    <section class="mt-8" aria-labelledby="dash-research">
+        <div class="flex items-end justify-between gap-3">
+            <h2 id="dash-research" class="mbui-section-label">My research work</h2>
+            <a href="{{ route('user.research-requests.index') }}" class="mbui-anchor text-sm">All requests</a>
+        </div>
+        @if ($research->isEmpty())
+            <div class="dash-rise mt-3 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-indigo-200 bg-white p-8 text-center">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                </span>
+                <p class="text-base font-semibold text-gray-900">Your first research request starts here</p>
+                <p class="max-w-md text-sm text-gray-500">Thesis, proposal, chapters, data analysis. Tell us what you need and we send you a price to accept.</p>
+                <a href="{{ route('user.research-requests.create') }}" class="inline-flex items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">Start a request</a>
+            </div>
+        @else
+            <div class="mt-3 grid gap-4 lg:grid-cols-3">
+                @foreach ($research as $i => $rr)
+                    <a href="{{ route('user.research-requests.show', $rr) }}" style="animation-delay: {{ $i * 90 }}ms" class="dash-rise dash-lift mbui-card block p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $rr->reference }}</p>
+                                <p class="truncate text-sm font-semibold text-gray-900">{{ $rr->title }}</p>
+                            </div>
+                            <span class="shrink-0 text-lg font-extrabold text-indigo-600">{{ (int) $rr->progress }}%</span>
+                        </div>
+                        <div class="mt-3 h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuenow="{{ (int) $rr->progress }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="dash-fill h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" style="width: {{ max(3, min(100, (int) $rr->progress)) }}%"></div>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">{{ $rr->stage?->name ?? 'Received' }}@if ($rr->deadline) · {{ $rr->deadlineLabel() }}@endif</p>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- Scholarships closing soon --}}
+    @if ($closingScholarships->isNotEmpty())
+        <section class="mt-8" aria-labelledby="dash-schol">
+            <div class="flex items-end justify-between gap-3">
+                <h2 id="dash-schol" class="mbui-section-label">Scholarships closing soon</h2>
+                <a href="{{ route('public.scholarships.index') }}" class="mbui-anchor text-sm">See all</a>
+            </div>
+            <div class="mt-3 grid gap-3 md:grid-cols-3">
+                @foreach ($closingScholarships as $i => $sc)
+                    @php($days = (int) now()->startOfDay()->diffInDays($sc->deadline, false))
+                    <a href="{{ route('public.scholarships.show', $sc) }}" style="animation-delay: {{ $i * 90 }}ms" class="dash-rise dash-lift mbui-card flex items-center gap-3 p-4">
+                        <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg {{ $days <= 7 ? 'bg-red-50 text-red-600' : 'bg-indigo-50 text-indigo-600' }}">
+                            <span class="text-base font-extrabold leading-none">{{ max($days, 0) }}</span>
+                            <span class="text-[10px] font-semibold uppercase">days</span>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block truncate text-sm font-semibold text-gray-900">{{ $sc->title }}</span>
+                            <span class="block truncate text-xs text-gray-500">{{ $sc->country ?: 'Open to apply' }} · {{ $sc->deadline->format('d M Y') }}</span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Share your story --}}
+    @if ($canShareStory)
+        <section class="dash-rise mt-8 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm font-semibold text-gray-900">Happy with MbunieEduHub? Inspire the next person.</p>
+                <p class="text-sm text-gray-600">Write a few lines and add your photo. Once approved, it appears on our home page.</p>
+            </div>
+            <a href="{{ route('user.testimonial.show') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-400">Share your story</a>
+        </section>
+    @endif
 
     {{-- My Learning (hidden when the learning feature is unavailable) --}}
     @if (! empty($learning))
@@ -228,5 +344,9 @@
             </x-mbui.table>
         </div>
     @endif
+
+    <a href="{{ route('user.research-requests.create') }}" class="fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:bg-indigo-500 sm:hidden" aria-label="New research request">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+    </a>
 
 </x-layouts.user>

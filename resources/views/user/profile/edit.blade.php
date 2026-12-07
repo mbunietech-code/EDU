@@ -2,17 +2,61 @@
 <x-dynamic-component :component="auth()->user()->is_admin ? 'layouts.admin' : 'layouts.user'" title="Profile & settings" header="Profile & settings">
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <div class="mbui-card p-6">
+        @php $me = auth()->user(); @endphp
+        <div class="mbui-card p-6 lg:col-span-2">
             <h2 class="mbui-section-label">Profile information</h2>
-            <form method="POST" action="{{ route('user.profile.update') }}" class="mt-4 space-y-4">
+            <p class="mt-1 text-sm text-gray-500">A complete profile helps our team serve you better. Your photo is private: only you and our team can see it.</p>
+            <form method="POST" action="{{ route('user.profile.update') }}" enctype="multipart/form-data" class="mt-5 grid gap-5 sm:grid-cols-2"
+                x-data="{ preview: @js($me->avatarUrl()), bio: @js(old('bio', $me->bio ?? '')), remove: false }">
                 @csrf
                 @method('PATCH')
+
+                <div class="flex items-center gap-4 sm:col-span-2">
+                    <div class="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-3xl font-bold text-indigo-600 shadow ring-4 ring-white">
+                        <img x-show="preview && !remove" :src="preview" alt="" class="h-full w-full object-cover" x-cloak>
+                        <span x-show="!preview || remove">{{ $me->initial() }}</span>
+                    </div>
+                    <div class="min-w-0">
+                        <label for="photo" class="mbui-label">Profile photo</label>
+                        <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" class="mt-1 block max-w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                            @change="if ($event.target.files[0]) { preview = URL.createObjectURL($event.target.files[0]); remove = false }">
+                        <p class="mt-1 text-xs text-gray-400">Any picture up to 6 MB. We shrink it to a small WebP file automatically.</p>
+                        <x-input-error :messages="$errors->get('photo')" class="mt-1" />
+                        @if ($me->avatar_path)
+                            <label class="mt-2 inline-flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" name="remove_photo" value="1" x-model="remove" class="rounded border-gray-300"> Remove my photo</label>
+                        @endif
+                    </div>
+                </div>
+
                 <div>
-                    <x-input-label for="name" value="Name" />
-                    <x-text-input id="name" class="mbui-input mt-1" type="text" name="name" :value="old('name', auth()->user()->name)" required />
+                    <x-input-label for="name" value="Full name" />
+                    <x-text-input id="name" class="mbui-input mt-1" type="text" name="name" :value="old('name', $me->name)" required />
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </div>
-                <x-mbui.button type="submit" variant="secondary">Save changes</x-mbui.button>
+                <div>
+                    <x-input-label for="phone" value="Phone (WhatsApp if you can)" />
+                    <x-text-input id="phone" class="mbui-input mt-1" type="text" name="phone" :value="old('phone', $me->phone)" placeholder="+255 ..." autocomplete="tel" />
+                    <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+                </div>
+                <div>
+                    <x-input-label for="institution" value="University / institution" />
+                    <x-text-input id="institution" class="mbui-input mt-1" type="text" name="institution" :value="old('institution', $me->institution)" placeholder="e.g. University of Dar es Salaam" />
+                    <x-input-error :messages="$errors->get('institution')" class="mt-2" />
+                </div>
+                <div>
+                    <x-input-label for="country" value="Country" />
+                    <x-text-input id="country" class="mbui-input mt-1" type="text" name="country" :value="old('country', $me->country)" placeholder="Tanzania" autocomplete="country-name" />
+                    <x-input-error :messages="$errors->get('country')" class="mt-2" />
+                </div>
+                <div class="sm:col-span-2">
+                    <x-input-label for="bio" value="About you" />
+                    <textarea id="bio" name="bio" rows="3" maxlength="300" x-model="bio" class="mbui-input mt-1" placeholder="What are you studying or working on?">{{ old('bio', $me->bio) }}</textarea>
+                    <p class="mt-1 text-right text-xs text-gray-400"><span x-text="bio.length"></span> / 300</p>
+                    <x-input-error :messages="$errors->get('bio')" class="mt-2" />
+                </div>
+                <div class="sm:col-span-2">
+                    <x-mbui.button type="submit">Save changes</x-mbui.button>
+                </div>
             </form>
         </div>
 

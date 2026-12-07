@@ -294,7 +294,7 @@ class CatalogueController extends Controller
             Storage::disk('public')->delete($model->image);
         }
 
-        $model->image = $request->file('image')->store($folder, 'public');
+        $model->image = \App\Support\ImageStore::store($request->file('image'), 'public', $folder, 1200, 80);
         $model->save();
 
         ActivityLog::log(class_basename($model).'_image_updated', class_basename($model), $model->getKey());

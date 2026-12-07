@@ -70,6 +70,18 @@ return [
             'research_requests.manage' => 'Move stages, quote, assign, reply, upload drafts/finals & set up the process stages',
         ],
 
+        'Documents' => [
+            'documents.manage' => 'Create, edit and share Word documents in the browser editor (WordCraft)',
+        ],
+
+        'Customer feedback' => [
+            'feedback.manage' => 'Read customer feedback (problems, ideas), reply and mark it resolved',
+        ],
+
+        'Home page people' => [
+            'testimonials.manage' => 'Approve customer testimonials and choose the Best of the month / year shown on the home page',
+        ],
+
         'Learning & live rooms' => [
             'learning.view'   => 'View learning content, analytics, learner progress',
             'learning.manage' => 'Manage categories, courses, topics, videos, enrolments & instructors',

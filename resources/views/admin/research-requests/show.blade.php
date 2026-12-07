@@ -85,6 +85,7 @@
                     <div class="mt-4 grid gap-2 sm:grid-cols-2">
                         @foreach ($brief as $file)
                             <x-research-requests.file-link :file="$file" :href="route('admin.research-requests.file', [$rr, $file])" />
+                            <x-research-requests.edit-in-wordcraft :rr="$rr" :file="$file" />
                         @endforeach
                     </div>
                 @endif
@@ -203,6 +204,27 @@
                     </form>
                 </section>
 
+                {{-- What the customer did in the secure reader --}}
+                <section class="mbui-card p-5">
+                    <h2 class="text-sm font-semibold text-gray-900">Reading activity</h2>
+                    <p class="mt-1 text-xs text-gray-500">Who opened the drafts in the secure reader, and blocked attempts to copy, print or screenshot.</p>
+                    @php($labels = ['open' => 'Opened the reader', 'stream' => 'Loaded the file', 'blocked' => 'Blocked: direct file request', 'copy_attempt' => 'Tried to copy', 'print_attempt' => 'Tried to print', 'screenshot_key' => 'Pressed the screenshot key'])
+                    @php($risky = ['blocked', 'copy_attempt', 'print_attempt', 'screenshot_key'])
+                    <ul class="mt-3 divide-y divide-gray-100 text-sm">
+                        @forelse ($reading as $log)
+                            <li class="flex items-start justify-between gap-3 py-2">
+                                <div class="min-w-0">
+                                    <p class="{{ in_array($log->action, $risky, true) ? 'font-medium text-red-700' : 'text-gray-800' }}">{{ $labels[$log->action] ?? $log->action }}</p>
+                                    <p class="truncate text-xs text-gray-500">{{ $log->file->original_name ?? 'file' }} · {{ $log->ip }}</p>
+                                </div>
+                                <span class="shrink-0 text-xs text-gray-400" title="{{ $log->created_at }}">{{ $log->created_at->diffForHumans() }}</span>
+                            </li>
+                        @empty
+                            <li class="py-3 text-gray-400">The customer has not opened a draft yet.</li>
+                        @endforelse
+                    </ul>
+                </section>
+
                 {{-- Quote --}}
                 <section class="mbui-card p-5">
                     <div class="flex items-center justify-between">
@@ -264,6 +286,7 @@
                     <div class="mt-2">
                         <p class="mb-1 text-[11px] font-semibold uppercase {{ $file->kind === 'final' ? 'text-gray-700' : 'text-gray-700' }}">{{ $file->kindLabel() }} · {{ $file->user?->name }}</p>
                         <x-research-requests.file-link :file="$file" :href="route('admin.research-requests.file', [$rr, $file])" />
+                        <x-research-requests.edit-in-wordcraft :rr="$rr" :file="$file" />
                     </div>
                 @empty
                     <p class="mt-2 text-sm text-gray-400">Nothing delivered yet.</p>

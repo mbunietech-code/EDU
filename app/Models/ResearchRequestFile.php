@@ -62,6 +62,20 @@ class ResearchRequestFile extends Model
         return in_array($this->kind, ['draft', 'final'], true);
     }
 
+    /** The customer's own uploads download freely; the team's drafts and final work only after the request is completed. */
+    public function customerMayDownload(?ResearchRequest $request = null): bool
+    {
+        if ($this->is_internal) {
+            return false;
+        }
+        if (! $this->isDeliverable()) {
+            return true;
+        }
+        $request ??= $this->request;
+
+        return $request !== null && $request->deliverablesUnlocked();
+    }
+
     public function kindLabel(): string
     {
         return self::KINDS[$this->kind] ?? ucfirst($this->kind);

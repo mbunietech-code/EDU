@@ -23,6 +23,30 @@
         </div>
     </div>
 
+    {{-- What is waiting for this person on the team (only what their permissions allow). --}}
+    @php $waiting = \App\Support\AdminAttention::items(auth()->user()); @endphp
+    <section class="mt-6" aria-labelledby="attention-title">
+        <h2 id="attention-title" class="mbui-section-label">Needs your attention</h2>
+        @if (count($waiting))
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($waiting as $w)
+                    <a href="{{ route($w['route']) }}" class="mbui-card group flex items-start gap-3 p-4 transition hover:border-indigo-300 hover:shadow-md">
+                        <span class="flex h-10 min-w-10 items-center justify-center rounded-lg bg-indigo-50 px-2 text-lg font-bold text-indigo-700">{{ $w['count'] > 99 ? '99+' : $w['count'] }}</span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-gray-900">{{ $w['label'] }}</span>
+                            <span class="block text-xs text-gray-500">{{ $w['hint'] }}</span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <div class="mbui-card mt-3 flex items-center gap-3 border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Nothing is waiting. Payments, messages, research and feedback are all up to date.
+            </div>
+        @endif
+    </section>
+
     <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <x-mbui.stats-card title="Total Users" :value="number_format($metrics['total_users'])" />
         <x-mbui.stats-card title="Total Products" :value="number_format($metrics['total_products'])" />

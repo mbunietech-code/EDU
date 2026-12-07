@@ -71,7 +71,7 @@
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="font-semibold text-gray-900">{{ $rr->canBeCompletedByCustomer() ? 'Your work is delivered' : 'A draft is ready for you' }}</p>
-                    <p class="text-sm text-gray-600">Download it below. {{ $rr->canBeCompletedByCustomer() ? 'Happy with it? Accept and rate it — or ask for changes.' : 'Read it and tell us what to change.' }}</p>
+                    <p class="text-sm text-gray-600">{{ $rr->canBeCompletedByCustomer() ? 'Happy with it? Accept and rate it — or ask for changes. You can download it after you accept.' : 'Read it and tell us what to change.' }}</p>
                 </div>
                 <div class="flex shrink-0 gap-2">
                     @if ($rr->canBeCompletedByCustomer())
@@ -140,7 +140,7 @@
                     <span class="text-xs text-gray-500">{{ $deliverables->count() }} file{{ $deliverables->count() === 1 ? '' : 's' }}</span>
                 </div>
                 @if ($deliverables->isEmpty())
-                    <p class="mt-3 rounded-lg bg-gray-50 p-4 text-center text-sm text-gray-500">Drafts and the final work will appear here to download.</p>
+                    <p class="mt-3 rounded-lg bg-gray-50 p-4 text-center text-sm text-gray-500">Drafts and the final work will appear here. Download opens when the work is 100% complete.</p>
                 @else
                     <div class="mt-3 space-y-4">
                         @foreach (['final' => 'Final work', 'draft' => 'Drafts'] as $kind => $label)
@@ -150,7 +150,19 @@
                                     <p @class(['mb-2 text-xs font-semibold uppercase tracking-wider', 'text-gray-700' => $kind === 'final', 'text-gray-700' => $kind === 'draft'])>{{ $label }}</p>
                                     <div class="grid gap-2 sm:grid-cols-2">
                                         @foreach ($group as $file)
-                                            <x-research-requests.file-link :file="$file" :href="route('user.research-requests.file', [$rr, $file])" />
+                                            @if ($file->customerMayDownload($rr))
+                                                <x-research-requests.file-link :file="$file" :href="route('user.research-requests.file', [$rr, $file])" />
+                                            @else
+                                                <a href="{{ route('user.research-requests.viewer', [$rr, $file]) }}" class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5 transition hover:border-indigo-300">
+                                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-gray-600">
+                                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+                                                    </span>
+                                                    <span class="min-w-0 flex-1">
+                                                        <span class="block truncate text-sm font-medium text-gray-900">{{ $file->original_name }}</span>
+                                                        <span class="block text-xs text-gray-500">Open to read &amp; add notes &middot; download opens when the work is 100% complete</span>
+                                                    </span>
+                                                </a>
+                                            @endif
                                         @endforeach
                                     </div>
                                 </div>
@@ -211,7 +223,6 @@
                     <div><dt class="text-xs text-gray-500">Field</dt><dd class="font-medium text-gray-900">{{ $rr->field_of_study ?: '—' }}</dd></div>
                     <div><dt class="text-xs text-gray-500">Length</dt><dd class="font-medium text-gray-900">{{ $rr->pages ? $rr->pages.' pages' : '—' }}</dd></div>
                     <div><dt class="text-xs text-gray-500">Citation</dt><dd class="font-medium text-gray-900">{{ $rr->citationLabel() ?? '—' }}</dd></div>
-                    <div><dt class="text-xs text-gray-500">Your budget</dt><dd class="font-medium text-gray-900">{{ $rr->budgetLabel() ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-gray-500">Price</dt><dd class="font-medium text-gray-900">{{ $rr->quoteLabel() ?? 'Not quoted yet' }}@if ($rr->quote_status && $rr->quote_status !== 'pending') <span class="text-xs text-gray-500">({{ $rr->quote_status }})</span>@endif</dd></div>
                     @if ($rr->purpose)<div class="col-span-2"><dt class="text-xs text-gray-500">Purpose</dt><dd class="text-gray-900">{{ $rr->purpose }}</dd></div>@endif
                     <div class="col-span-2"><dt class="text-xs text-gray-500">Handled by</dt><dd class="font-medium text-gray-900">{{ $rr->assignee?->name ?? 'Our research team' }}@if ($rr->assignee?->job_title) <span class="text-xs font-normal text-gray-500">· {{ $rr->assignee->job_title }}</span>@endif</dd></div>
