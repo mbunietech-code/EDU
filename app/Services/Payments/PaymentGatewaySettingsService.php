@@ -38,6 +38,14 @@ class PaymentGatewaySettingsService
         'clickpesa_card' => [
             'enabled' => ['Enabled', 'toggle'],
         ],
+        'snippe_card' => [
+            'enabled' => ['Enabled', 'toggle'],
+            'api_key' => ['API key', 'secret'],
+            'billing_address' => ['Billing address (sent for every card payment)', 'text'],
+            'billing_city' => ['Billing city', 'text'],
+            'billing_state' => ['Billing state/region', 'text'],
+            'billing_postcode' => ['Billing postcode', 'text'],
+        ],
         'pesapal' => [
             'enabled' => ['Enabled', 'toggle'],
             'environment' => ['Environment', 'mode'],

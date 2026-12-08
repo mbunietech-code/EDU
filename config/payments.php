@@ -75,6 +75,23 @@ return [
             'poll_seconds' => 45,
         ],
 
+        'snippe_card' => [
+            'label' => 'Card (Visa / Mastercard)',
+            // Uses a Snippe API key; no OAuth token, no callback URL to
+            // register (sent with every payment request instead).
+            'enabled' => (bool) env('SNIPPE_CARD_ENABLED', false),
+            'base_url' => env('SNIPPE_BASE_URL', 'https://api.snippe.sh'),
+            'api_key' => env('SNIPPE_API_KEY'),
+            // Billing details Snippe requires but checkout does not ask the
+            // customer for; set your business address here.
+            'billing_address' => env('SNIPPE_BILLING_ADDRESS', 'N/A'),
+            'billing_city' => env('SNIPPE_BILLING_CITY', 'Dar es Salaam'),
+            'billing_state' => env('SNIPPE_BILLING_STATE', 'DSM'),
+            'billing_postcode' => env('SNIPPE_BILLING_POSTCODE', '00000'),
+            'timeout_minutes' => 60,
+            'poll_seconds' => 45,
+        ],
+
         'pesapal' => [
             'label' => 'PesaPal',
             // Mobile money (M-Pesa, Airtel Money, Mixx by Yas), cards and bank

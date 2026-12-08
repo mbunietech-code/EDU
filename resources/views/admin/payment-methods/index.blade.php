@@ -166,6 +166,7 @@
                                 @if ($key === 'azampay') M-Pesa, Mixx by Yas, Airtel, Halopesa, AzamPesa (USSD push)
                                 @elseif ($key === 'clickpesa') All Tanzanian mobile money (USSD push)
                                 @elseif ($key === 'clickpesa_card') Visa, Mastercard, Amex, UnionPay via ClickPesa, charged in USD
+                                @elseif ($key === 'snippe_card') Visa, Mastercard via Snippe, charged in TZS (no exchange rate)
                                 @elseif ($key === 'pesapal') M-Pesa, Airtel Money, Mixx by Yas, cards and bank in TZS, on a PesaPal form inside checkout
                                 @else PayPal balance or card, charged in USD
                                 @endif
@@ -216,6 +217,8 @@
 
                         @if ($key === 'clickpesa_card')
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the ClickPesa keys and the ClickPesa callback URL above. Card payments only work after ClickPesa approves your KYC.</p>
+                        @elseif ($key === 'snippe_card')
+                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Get the API key from your Snippe dashboard. No callback URL to paste anywhere: it is sent automatically with every payment. The billing address fields are required by Snippe but never shown to the customer.</p>
                         @elseif ($key === 'pesapal')
                             <div class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
                                 <p>Get the consumer key and secret from your PesaPal merchant dashboard (sandbox keys for Sandbox). The payment notification (IPN) URL is registered with PesaPal automatically.</p>

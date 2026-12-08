@@ -25,6 +25,7 @@ class GatewayPaymentService
         ClickPesaBillPayGateway $clickPesaBillPay,
         PayPalGateway $payPal,
         PesaPalGateway $pesaPal,
+        SnippeCardGateway $snippeCard,
         protected PaymentApprovalService $approvals,
         protected NotificationService $notifications,
     ) {
@@ -35,6 +36,7 @@ class GatewayPaymentService
             $clickPesaBillPay->key() => $clickPesaBillPay,
             $payPal->key() => $payPal,
             $pesaPal->key() => $pesaPal,
+            $snippeCard->key() => $snippeCard,
         ];
     }
 

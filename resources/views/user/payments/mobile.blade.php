@@ -1,5 +1,5 @@
 @php
-    $retryTab = ['clickpesa_card' => 'card', 'paypal' => 'paypal', 'pesapal' => null][$gatewayPayment->gateway] ?? 'mobile';
+    $retryTab = ['clickpesa_card' => 'card', 'snippe_card' => 'card', 'paypal' => 'paypal', 'pesapal' => null][$gatewayPayment->gateway] ?? 'mobile';
     // PesaPal and ClickPesa card forms are shown inside this page.
     $embedded = ! ($returned ?? false)
         && in_array($gatewayPayment->gateway, ['pesapal', 'clickpesa_card'], true)
@@ -59,6 +59,14 @@
                             <span class="font-semibold">{{ $gatewayPayment->charged_currency }} {{ number_format((float) $gatewayPayment->charged_amount, 2) }}</span>.
                             You can leave this page; your order is confirmed automatically once PayPal finishes.
                         </p>
+                    @elseif ($gatewayPayment->gateway === 'snippe_card')
+                        <h1 class="mt-5 text-lg font-semibold text-gray-900">Confirming your card payment</h1>
+                        <p class="mt-2 text-sm text-gray-600">
+                            {{ $gatewayLabel }} is finalising your payment of
+                            <span class="font-semibold">TZS {{ number_format((float) ($gatewayPayment->charged_amount ?: $gatewayPayment->amount)) }}</span>.
+                            You can leave this page; your order is confirmed automatically once it finishes.
+                        </p>
+                        <a href="{{ $gatewayPayment->redirect_url }}" class="mt-4 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Open the secure card page</a>
                     @elseif ($isBill)
                         <h1 class="text-lg font-semibold text-gray-900">Pay with {{ $gatewayPayment->network }}</h1>
                         <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Control number</p>

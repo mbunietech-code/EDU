@@ -55,8 +55,9 @@ class ChannelPaymentController extends Controller
 
         $payment = $payment->fresh();
 
-        // PayPal does not allow its page inside another site.
-        if ($channel->flow() === 'paypal' && $payment->redirect_url) {
+        // PayPal and Snippe's card page do not allow being shown inside
+        // another site, so the customer is sent there and comes back.
+        if ($payment->redirect_url && in_array($channel->gateway, ['paypal', 'snippe_card'], true)) {
             return redirect()->away($payment->redirect_url);
         }
 

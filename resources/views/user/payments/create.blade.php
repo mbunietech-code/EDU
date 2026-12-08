@@ -96,8 +96,12 @@
                 @elseif ($option['flow'] === 'card')
                     <h2 class="text-base font-semibold text-gray-900">Pay by card (Visa / Mastercard)</h2>
                     <p class="mt-1 text-sm text-gray-500">
-                        You will be charged <span class="font-semibold text-gray-900">{{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}</span>
-                        (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card form, shown on this page. We never see your card number.
+                        @if ($option['charge']['currency'] === 'TZS')
+                            You will be charged <span class="font-semibold text-gray-900">TZS {{ number_format($option['charge']['amount']) }}</span> on {{ $option['via'] }}'s secure card page. We never see your card number.
+                        @else
+                            You will be charged <span class="font-semibold text-gray-900">{{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}</span>
+                            (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card form, shown on this page. We never see your card number.
+                        @endif
                     </p>
                 @elseif ($option['flow'] === 'billpay')
                     <h2 class="text-base font-semibold text-gray-900">{{ $option['name'] }}</h2>
@@ -147,7 +151,7 @@
                                     @if ($option['flow'] === 'billpay')
                                         Get control number
                                     @elseif ($option['charge'])
-                                        Pay {{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}
+                                        Pay {{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], $option['charge']['currency'] === 'TZS' ? 0 : 2) }}
                                     @else
                                         Pay TZS {{ number_format($order->amount) }}
                                     @endif

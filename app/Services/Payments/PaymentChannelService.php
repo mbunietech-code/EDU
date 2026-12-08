@@ -41,6 +41,7 @@ class PaymentChannelService
         'pesapal_card' => ['Card (Visa / Mastercard)', 'card', 'pesapal', null, 'Card in TZS through PesaPal'],
         'pesapal_bank' => ['Bank', 'bank', 'pesapal', null, 'Bank payment, where your PesaPal account supports it'],
         'clickpesa_card' => ['Card (Visa / Mastercard)', 'card', 'clickpesa_card', null, 'Card in USD through ClickPesa (needs ClickPesa KYC)'],
+        'snippe_card' => ['Card (Visa / Mastercard)', 'card', 'snippe_card', null, 'Card in TZS through Snippe'],
         'paypal' => ['PayPal', 'wallet', 'paypal', null, 'PayPal balance or card, in USD'],
         'manual' => ['Pay manually (QR code)', 'manual', null, null, 'Scan a QR code, pay, upload proof'],
         // Main manual methods shown as their own option; network = the
