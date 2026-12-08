@@ -957,9 +957,9 @@ window.learnClassroom = (cfg = {}) => {
         const result = await this.requestToken(this.urls.join);
         if (!(await this.handleTokenResult(result))) return;
 
-        // Hosts and meeting guests start with camera + microphone on (guests came to see each other).
-        // So does someone sent in by an answered video help call (?live=1): they came to talk face to face.
-        await this.connect(result.data.config, this.isManager || !!this.viewer.is_guest || this.goLive);
+        // Everyone (hosts, guests, ?live=1 arrivals) joins with camera and microphone OFF;
+        // they switch them on themselves with the mic / camera controls.
+        await this.connect(result.data.config, false);
     },
 
     /** Maps token errors to screens. Returns true when a config is available. */
