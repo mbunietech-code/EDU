@@ -223,7 +223,16 @@
                         @elseif ($key === 'abliner_card')
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the Abliner keys and webhook secret saved on the Abliner card. Cards are charged in USD (minimum USD 0.50) at today's rate.</p>
                         @elseif ($key === 'abliner')
-                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Create the API key (tsl_live_...) and the webhook secret (whsec_...) under Dashboard, API Keys on abliner.net. The callback URL is sent with every payment, nothing to paste there. Abliner has no sandbox: a first test uses real money (minimum TZS 500). Your Abliner account must be business-verified before live payments work.</p>
+                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Create the API key (tsl_live_...) and the webhook secret (whsec_...) under Dashboard, API Keys on abliner.net. The callback URL is also sent with every payment. Abliner has no sandbox: a first test uses real money (minimum TZS 500). Your Abliner account must be business-verified before live payments work.</p>
+                            <div class="rounded-lg bg-gray-50 p-3" x-data="{ copied: false }">
+                                <p class="text-xs font-medium text-gray-600">Callback URL (optional: paste under Dashboard, API Keys on abliner.net)</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <code class="block flex-1 truncate text-xs text-gray-800">{{ $gw['callback_url'] }}</code>
+                                    <button type="button" class="shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-500"
+                                        @click="navigator.clipboard.writeText(@js($gw['callback_url'])).then(() => { copied = true; setTimeout(() => copied = false, 1500) })"
+                                        x-text="copied ? 'Copied' : 'Copy'"></button>
+                                </div>
+                            </div>
                         @elseif ($gw['callback_url'])
                             <div class="rounded-lg bg-gray-50 p-3" x-data="{ copied: false }">
                                 <p class="text-xs font-medium text-gray-600">Callback URL (paste on the {{ $gw['label'] }} dashboard)</p>
