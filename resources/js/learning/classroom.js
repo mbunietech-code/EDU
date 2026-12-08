@@ -201,6 +201,8 @@ window.learnClassroom = (cfg = {}) => {
     // auto: open it by itself when I switch to another app or tab (remembered on this device).
     mini: { supported: false, active: false, auto: true },
     loud: false, // loud speaker (remembered on this device)
+    silenced: false, // triple-tap on the speaker: all other voices off, this session only
+    speakerTaps: [],
     ask: { open: false, kind: '', from: '' }, // the host asks me to turn on my mic / camera
     isFullscreen: false,
     devices: { open: false, cams: [], mics: [], speakers: [], cam: '', mic: '', speaker: '' },
@@ -1114,6 +1116,7 @@ window.learnClassroom = (cfg = {}) => {
                     el.dataset.lkAudio = '1';
                     this.$refs.audioSink && this.$refs.audioSink.appendChild(el);
                     if (this.loud) this.applyLoud();
+                    if (this.silenced) this.applySilence();
                     this.recAttachAudio(); // their voice goes into a recording in progress
                 }
                 refresh();
@@ -1321,6 +1324,37 @@ window.learnClassroom = (cfg = {}) => {
      * goes through a gain and a limiter (so it does not crackle) instead of playing
      * from the <audio> elements, which stay attached but muted. Off = the normal path.
      */
+    /**
+     * The speaker button: one tap = loud speaker on/off; three quick taps = silence
+     * everyone else on this device (and again to bring the sound back). The first two
+     * taps flip the loud speaker twice, so it ends exactly as it was.
+     */
+    speakerTap() {
+        const now = Date.now();
+        this.speakerTaps = (this.speakerTaps || []).filter((t) => now - t < 900);
+        this.speakerTaps.push(now);
+        if (this.speakerTaps.length >= 3) {
+            this.speakerTaps = [];
+            this.toggleSilence();
+            return;
+        }
+        this.toggleLoud();
+    },
+
+    /** Silence (or restore) every other voice, for this device only. */
+    toggleSilence() {
+        this.silenced = !this.silenced;
+        this.applySilence();
+        this.flash(this.silenced ? 'Class sound is off on this device. Tap the speaker 3 times to hear again.' : 'Class sound is back on.', this.silenced ? 6000 : undefined);
+    },
+
+    applySilence() {
+        const sink = this.$refs.audioSink;
+        // Loud speaker keeps the elements muted (it plays through its own gain).
+        if (sink) sink.querySelectorAll('audio').forEach((el) => { el.muted = this.silenced || !!lk.loud; });
+        if (lk.loud) lk.loud.gain.gain.value = this.silenced ? 0 : LOUD_GAIN;
+    },
+
     toggleLoud() {
         this.loud = !this.loud;
         try { window.localStorage.setItem('classroom.loud', this.loud ? '1' : '0'); } catch (e) { /* storage unavailable */ }
@@ -1344,7 +1378,7 @@ window.learnClassroom = (cfg = {}) => {
             }
             const ctx = new Ctx();
             const gain = ctx.createGain();
-            gain.gain.value = LOUD_GAIN;
+            gain.gain.value = this.silenced ? 0 : LOUD_GAIN;
             const limiter = ctx.createDynamicsCompressor();
             limiter.threshold.value = -12;
             limiter.knee.value = 6;
@@ -1390,7 +1424,7 @@ window.learnClassroom = (cfg = {}) => {
             boost.ctx.close().catch(() => {});
         }
         const sink = this.$refs.audioSink;
-        if (sink) sink.querySelectorAll('audio').forEach((el) => { el.muted = false; });
+        if (sink) sink.querySelectorAll('audio').forEach((el) => { el.muted = this.silenced; });
     },
 
     // --- Asking someone to unmute ------------------------------------------------
