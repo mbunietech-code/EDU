@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 
 /**
  * Pay an order through the channel the customer picked at checkout
- * (M-Pesa via ClickPesa, card via PesaPal, ...). Everything happens on our
- * own pages: a USSD push, or the provider's form shown inside checkout.
+ * (M-Pesa via ClickPesa, card via Snippe, ...). A USSD push, or the provider's
+ * secure card page.
  */
 class ChannelPaymentController extends Controller
 {

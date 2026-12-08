@@ -40,7 +40,7 @@ class Payment extends Model
     }
 
     /**
-     * The automatic payment (PesaPal, ClickPesa, AzamPay, PayPal) this came
+     * The automatic payment (ClickPesa, AzamPay, PayPal, cards) this came
      * from: its confirmation from the provider is the proof of payment.
      */
     public function gatewayPayment(): HasOne

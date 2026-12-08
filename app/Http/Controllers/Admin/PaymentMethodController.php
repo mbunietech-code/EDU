@@ -13,7 +13,6 @@ use App\Services\Payments\GatewayException;
 use App\Services\Payments\GatewayPaymentService;
 use App\Services\Payments\PaymentChannelService;
 use App\Services\Payments\PaymentGatewaySettingsService;
-use App\Services\Payments\PesaPalGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -28,10 +27,6 @@ class PaymentMethodController extends Controller
 
         $onlineGateways = [];
         foreach (PaymentGatewaySettingsService::FIELDS as $key => $fields) {
-            // PesaPal is retired: no channel, no admin card, no new payments.
-            if ($key === 'pesapal') {
-                continue;
-            }
             $gateway = $gateways->gateway($key);
             $onlineGateways[$key] = [
                 'label' => $gateway->label(),
@@ -40,7 +35,6 @@ class PaymentMethodController extends Controller
                 'ready' => $gateway->isEnabled(),
                 'redirect' => $gateway->usesRedirect(),
                 'callback_url' => $gateway->usesRedirect() ? null : route('api.payments.callback', [$key, $callbackToken]),
-                'ipn_id' => $gateway instanceof PesaPalGateway ? $gateway->savedIpnId() : null,
             ];
         }
 
@@ -56,7 +50,7 @@ class PaymentMethodController extends Controller
             'gateway_label' => $channel->gateway ? ($gateways->gateway($channel->gateway)?->label() ?? $channel->gateway) : 'QR code',
             // Live for customers only when its gateway is live too.
             'gateway_ready' => match (true) {
-                (bool) $channel->gateway => $channel->gateway !== 'pesapal' && (bool) $gateways->gateway($channel->gateway)?->isEnabled(),
+                (bool) $channel->gateway => (bool) $gateways->gateway($channel->gateway)?->isEnabled(),
                 // WeChat Pay / Alipay: live while that manual method is on with a QR code.
                 filled($channel->network) => $paymentMethods->where('enabled', true)->whereNotNull('qr_image')->contains('code', $channel->network),
                 default => $manualReady,
@@ -88,7 +82,6 @@ class PaymentMethodController extends Controller
 
     public function updateGateway(Request $request, string $gateway, PaymentGatewaySettingsService $settings, GatewayPaymentService $gateways)
     {
-        abort_if($gateway === 'pesapal', 404);
         abort_unless(isset(PaymentGatewaySettingsService::FIELDS[$gateway]), 404);
 
         $rules = [];
@@ -120,7 +113,6 @@ class PaymentMethodController extends Controller
 
     public function testGateway(string $gateway, GatewayPaymentService $gateways)
     {
-        abort_if($gateway === 'pesapal', 404);
         abort_unless(isset(PaymentGatewaySettingsService::FIELDS[$gateway]), 404);
 
         $driver = $gateways->gateway($gateway);
@@ -144,7 +136,7 @@ class PaymentMethodController extends Controller
 
         ActivityLog::log('payment_callback_token_regenerated', 'PaymentGateway', null, []);
 
-        return back()->with('success', 'New callback URLs created. Update them on the AzamPay and ClickPesa dashboards now. PesaPal is updated automatically on its next payment.');
+        return back()->with('success', 'New callback URLs created. Update them on the AzamPay and ClickPesa dashboards now.');
     }
 
     public function store(StorePaymentMethodRequest $request)

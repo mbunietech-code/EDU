@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One way to pay at checkout (M-Pesa via ClickPesa, card via PesaPal, ...).
+ * One way to pay at checkout (M-Pesa via ClickPesa, card via Snippe, ...).
  * kind: mobile | card | bank | wallet | manual.
  */
 class PaymentChannel extends Model
@@ -29,9 +29,9 @@ class PaymentChannel extends Model
     /**
      * How checkout collects the payment:
      * push   – USSD prompt on the customer's phone (ClickPesa, AzamPay)
-     * hosted – PesaPal's form inside our checkout page
      * card   – a card gateway's own secure page (ClickPesa: inside this
-     *           page; Snippe: the customer is sent there and back)
+     *           page; Snippe: the customer is sent there and back; Abliner:
+     *           opened in a new tab while this page waits)
      * billpay – ClickPesa control number the customer pays from their phone
      * paypal – PayPal
      * manual – QR code and proof upload
@@ -41,16 +41,14 @@ class PaymentChannel extends Model
         return match (true) {
             $this->kind === 'manual' => 'manual',
             $this->gateway === 'paypal' => 'paypal',
-            in_array($this->gateway, ['clickpesa_card', 'snippe_card'], true) => 'card',
+            in_array($this->gateway, ['clickpesa_card', 'snippe_card', 'abliner_card'], true) => 'card',
             $this->gateway === 'clickpesa_billpay' => 'billpay',
-            $this->gateway === 'pesapal' => 'hosted',
             default => 'push',
         };
     }
 
     /**
-     * Only our own forms ask for the number. PesaPal asks on its own form,
-     * so asking here too would make the customer type it twice.
+     * Only push and card forms ask for the number on our page.
      */
     public function needsPhone(): bool
     {
@@ -60,7 +58,7 @@ class PaymentChannel extends Model
     /** Pay straight away: no fields to fill on our page. */
     public function isOneClick(): bool
     {
-        return in_array($this->flow(), ['hosted', 'paypal', 'billpay'], true);
+        return in_array($this->flow(), ['paypal', 'billpay'], true);
     }
 
     public function needsName(): bool

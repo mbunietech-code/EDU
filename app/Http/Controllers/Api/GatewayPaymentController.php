@@ -15,8 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Automatic payments for the mobile app: mobile money push, PesaPal, ClickPesa
- * card and PayPal. Same rules and channel order as the web checkout; provider
+ * Automatic payments for the mobile app: mobile money push, card (ClickPesa,
+ * Snippe, Abliner) and PayPal. Same rules and channel order as the web checkout; provider
  * pages open inside the app and return to a page that needs no web login.
  * `channels` (priority order) is the current list; mobile / card / paypal
  * stay for older app versions.
@@ -217,7 +217,7 @@ class GatewayPaymentController extends Controller
     protected function channelRow(PaymentChannel $channel, Order $order, ?float $cardCharge, ?float $payPalCharge, bool $manual): ?array
     {
         $charge = match ($channel->flow()) {
-            'card' => $cardCharge ? ['amount' => $cardCharge, 'currency' => 'USD'] : false,
+            'card' => $this->cardCharge($channel, $order),
             'paypal' => $payPalCharge ? ['amount' => $payPalCharge, 'currency' => $this->gateways->gateway('paypal')->currency()] : false,
             // WeChat Pay / Alipay have their own option (method checked in available()).
             'manual' => ($channel->network || $manual) ? [] : false,
@@ -244,6 +244,18 @@ class GatewayPaymentController extends Controller
             'amount' => $charge['amount'] ?? null,
             'currency' => $charge['currency'] ?? null,
         ];
+    }
+
+    /**
+     * What a card channel charges, from its own gateway (USD for ClickPesa and
+     * Abliner, TZS for Snippe); false when there is no exchange rate today.
+     */
+    protected function cardCharge(PaymentChannel $channel, Order $order): array|false
+    {
+        $driver = $this->gateways->gateway((string) $channel->gateway);
+        $amount = $driver && method_exists($driver, 'chargeFor') ? $driver->chargeFor((float) $order->amount) : null;
+
+        return $amount ? ['amount' => $amount, 'currency' => $driver->currency()] : false;
     }
 
     protected function ownOrder(Request $request, Order $order): void

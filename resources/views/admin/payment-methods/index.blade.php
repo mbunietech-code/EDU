@@ -149,7 +149,7 @@
             </div>
         </form>
 
-        <p class="mt-3 text-xs text-gray-500">Mobile money through ClickPesa or AzamPay sends a PIN prompt to the customer's phone. PesaPal and ClickPesa card forms open inside our own checkout page, so customers never leave MbunieHub. PayPal is the only one that opens PayPal's own page.</p>
+        <p class="mt-3 text-xs text-gray-500">Mobile money through ClickPesa or AzamPay sends a PIN prompt to the customer's phone. The ClickPesa card form opens inside our own checkout page. Snippe, Abliner and PayPal cards open the provider's own secure page.</p>
     </section>
 
     {{-- ================= Automatic (online) payments ================= --}}
@@ -167,7 +167,8 @@
                                 @elseif ($key === 'clickpesa') All Tanzanian mobile money (USSD push)
                                 @elseif ($key === 'clickpesa_card') Visa, Mastercard, Amex, UnionPay via ClickPesa, charged in USD
                                 @elseif ($key === 'snippe_card') Visa, Mastercard via Snippe, charged in TZS (no exchange rate)
-                                @elseif ($key === 'pesapal') M-Pesa, Airtel Money, Mixx by Yas, cards and bank in TZS, on a PesaPal form inside checkout
+                                @elseif ($key === 'abliner') Mobile money (USSD push) in TZS through Abliner
+                                @elseif ($key === 'abliner_card') Visa and Mastercard via Abliner, charged in USD
                                 @else PayPal balance or card, charged in USD
                                 @endif
                             </p>
@@ -219,13 +220,10 @@
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the ClickPesa keys and the ClickPesa callback URL above. Card payments only work after ClickPesa approves your KYC.</p>
                         @elseif ($key === 'snippe_card')
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Get the API key from your Snippe dashboard. No callback URL to paste anywhere: it is sent automatically with every payment. The billing address fields are required by Snippe but never shown to the customer.</p>
-                        @elseif ($key === 'pesapal')
-                            <div class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
-                                <p>Get the consumer key and secret from your PesaPal merchant dashboard (sandbox keys for Sandbox). The payment notification (IPN) URL is registered with PesaPal automatically.</p>
-                                <p class="mt-1.5 font-medium {{ $gw['ipn_id'] ? 'text-gray-700' : 'text-gray-500' }}">
-                                    {{ $gw['ipn_id'] ? 'IPN registered for this environment.' : 'IPN not registered yet: it registers on Test connection or the first payment.' }}
-                                </p>
-                            </div>
+                        @elseif ($key === 'abliner_card')
+                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the Abliner keys and webhook secret saved on the Abliner card. Cards are charged in USD (minimum USD 0.50) at today's rate.</p>
+                        @elseif ($key === 'abliner')
+                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Create the API key (tsl_live_...) and the webhook secret (whsec_...) under Dashboard, API Keys on abliner.net. The callback URL is sent with every payment, nothing to paste there. Abliner has no sandbox: a first test uses real money (minimum TZS 500). Your Abliner account must be business-verified before live payments work.</p>
                         @elseif ($gw['callback_url'])
                             <div class="rounded-lg bg-gray-50 p-3" x-data="{ copied: false }">
                                 <p class="text-xs font-medium text-gray-600">Callback URL (paste on the {{ $gw['label'] }} dashboard)</p>

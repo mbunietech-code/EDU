@@ -7,7 +7,7 @@ return [
     | it when registering callback URLs on the AzamPay / ClickPesa dashboards:
     |   https://YOUR-DOMAIN/api/payments/callback/azampay/{PAYMENT_CALLBACK_TOKEN}
     |   https://YOUR-DOMAIN/api/payments/callback/clickpesa/{PAYMENT_CALLBACK_TOKEN}
-    | PesaPal's IPN URL is registered automatically through its API.
+    | Abliner and Snippe get their callback URL with every payment request.
     */
     'callback_token' => env('PAYMENT_CALLBACK_TOKEN'),
 
@@ -92,19 +92,25 @@ return [
             'poll_seconds' => 45,
         ],
 
-        'pesapal' => [
-            'label' => 'PesaPal',
-            // Mobile money (M-Pesa, Airtel Money, Mixx by Yas), cards and bank
-            // on PesaPal's secure page, charged in TZS.
-            'enabled' => (bool) env('PESAPAL_ENABLED', false),
-            'environment' => env('PESAPAL_ENV', 'sandbox'), // sandbox | live
-            'consumer_key' => env('PESAPAL_CONSUMER_KEY'),
-            'consumer_secret' => env('PESAPAL_CONSUMER_SECRET'),
-            'urls' => [
-                'sandbox' => 'https://cybqa.pesapal.com/pesapalv3',
-                'live' => 'https://pay.pesapal.com/v3',
-            ],
-            // Customers may take a while on PesaPal's page.
+        'abliner' => [
+            'label' => 'Abliner',
+            // Mobile money push (USSD) in TZS. Shares the API key and webhook
+            // secret with abliner_card below. There is no sandbox: tests use
+            // real money (minimum TZS 500).
+            'enabled' => (bool) env('ABLINER_ENABLED', false),
+            'base_url' => env('ABLINER_BASE_URL', 'https://abliner.net/api/v1'),
+            'api_key' => env('ABLINER_API_KEY'),
+            // whsec_... : signs requests to Abliner and verifies its webhooks.
+            'webhook_secret' => env('ABLINER_WEBHOOK_SECRET'),
+            'timeout_minutes' => 10,
+            'poll_seconds' => 10,
+        ],
+
+        'abliner_card' => [
+            'label' => 'Card (Visa / Mastercard)',
+            // Uses the Abliner keys above. Cards are charged in USD
+            // (minimum USD 0.50) on Abliner's hosted page.
+            'enabled' => (bool) env('ABLINER_CARD_ENABLED', false),
             'timeout_minutes' => 60,
             'poll_seconds' => 20,
         ],

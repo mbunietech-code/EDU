@@ -46,11 +46,13 @@ class PaymentGatewaySettingsService
             'billing_state' => ['Billing state/region', 'text'],
             'billing_postcode' => ['Billing postcode', 'text'],
         ],
-        'pesapal' => [
+        'abliner' => [
             'enabled' => ['Enabled', 'toggle'],
-            'environment' => ['Environment', 'mode'],
-            'consumer_key' => ['Consumer key', 'secret'],
-            'consumer_secret' => ['Consumer secret', 'secret'],
+            'api_key' => ['API key (tsl_live_...)', 'secret'],
+            'webhook_secret' => ['Webhook secret (whsec_...)', 'secret'],
+        ],
+        'abliner_card' => [
+            'enabled' => ['Enabled', 'toggle'],
         ],
         'paypal' => [
             'enabled' => ['Enabled', 'toggle'],

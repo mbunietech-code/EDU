@@ -6,7 +6,7 @@ use App\Models\GatewayPayment;
 use Illuminate\Http\Request;
 
 /**
- * A gateway that expects a specific JSON reply to its callback (PesaPal IPN).
+ * A gateway that expects a specific JSON reply to its callback (a provider IPN).
  */
 interface AcknowledgesCallback
 {

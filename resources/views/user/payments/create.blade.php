@@ -18,7 +18,7 @@
         }
 
         $firstOf = fn (array $flows) => collect($options)->first(fn ($o) => in_array($o['flow'], $flows, true))['code'] ?? null;
-        $legacyTabs = ['mobile' => $firstOf(['push', 'hosted']), 'card' => $firstOf(['card']), 'paypal' => $firstOf(['paypal'])];
+        $legacyTabs = ['mobile' => $firstOf(['push']), 'card' => $firstOf(['card']), 'paypal' => $firstOf(['paypal'])];
 
         // Reopen the option whose form came back with errors, else ?tab=, else the first.
         $activeTab = match (true) {
@@ -35,7 +35,6 @@
 
         $hint = fn (array $o) => match ($o['flow']) {
             'push' => 'PIN prompt on your phone',
-            'hosted' => 'Secure form via '.$o['via'],
             'card' => 'Charged in '.$o['charge']['currency'],
             'billpay' => 'Pay a control number',
             'paypal' => 'PayPal balance or card',
@@ -85,14 +84,6 @@
                 @if ($option['flow'] === 'push')
                     <h2 class="text-base font-semibold text-gray-900">Pay instantly with mobile money</h2>
                     <p class="mt-1 text-sm text-gray-500">We send a payment request to your {{ $option['name'] }} number. Enter your PIN and your order is confirmed automatically, with no screenshot needed.</p>
-                @elseif ($option['flow'] === 'hosted')
-                    <h2 class="text-base font-semibold text-gray-900">
-                        @if ($option['kind'] === 'card') Pay by card (Visa / Mastercard)
-                        @elseif ($option['kind'] === 'bank') Pay from your bank
-                        @else Pay with {{ $option['name'] }}
-                        @endif
-                    </h2>
-                    <p class="mt-1 text-sm text-gray-500">Press pay and {{ $option['via'] }}'s secure form opens right here on this page{{ $option['kind'] === 'mobile' ? ': enter your '.$option['name'].' number there' : ($option['kind'] === 'card' ? ': enter your card there' : '') }}. You pay <span class="font-semibold text-gray-900">TZS {{ number_format($order->amount) }}</span> and your order is confirmed automatically.</p>
                 @elseif ($option['flow'] === 'card')
                     <h2 class="text-base font-semibold text-gray-900">Pay by card (Visa / Mastercard)</h2>
                     <p class="mt-1 text-sm text-gray-500">
@@ -100,7 +91,7 @@
                             You will be charged <span class="font-semibold text-gray-900">TZS {{ number_format($option['charge']['amount']) }}</span> on {{ $option['via'] }}'s secure card page. We never see your card number.
                         @else
                             You will be charged <span class="font-semibold text-gray-900">{{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}</span>
-                            (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card form, shown on this page. We never see your card number.
+                            (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card {{ $option['code'] === 'clickpesa_card' ? 'form, shown on this page' : 'page, which opens in a new tab' }}. We never see your card number.
                         @endif
                     </p>
                 @elseif ($option['flow'] === 'billpay')
@@ -121,7 +112,7 @@
                     @csrf
                     <input type="hidden" name="channel" value="{{ $code }}">
 
-                    {{-- PesaPal and PayPal ask for the number / card on their own form: one click here. --}}
+                    {{-- PayPal and bill-pay need nothing from the customer here: one click. --}}
                     @if (in_array($option['flow'], ['push', 'card'], true))
                         <div class="grid gap-4 sm:grid-cols-2">
                             @if ($option['flow'] === 'card')

@@ -72,13 +72,10 @@ class MobilePaymentController extends Controller
 
         $gatewayLabel = $this->gateways->gateway($gatewayPayment->gateway)?->label() ?? $gatewayPayment->gateway;
 
-        // Back from PesaPal's form (it reloads this page): confirm right away
-        // instead of showing the form again.
-        $returned = filled($gatewayPayment->provider_transaction_id)
-            && hash_equals((string) $gatewayPayment->provider_transaction_id, (string) request()->query('OrderTrackingId', ''));
-
-        if ($returned) {
-            $gatewayPayment = $this->gateways->refresh($gatewayPayment, force: true);
+        // The customer may land here straight after the provider's page
+        // (card): confirm right away instead of waiting for the next check.
+        if ($gatewayPayment->isPending() && filled($gatewayPayment->redirect_url)) {
+            $gatewayPayment = $this->gateways->refresh($gatewayPayment);
 
             if ($gatewayPayment->isSuccessful()) {
                 return redirect()->route('user.orders.show', $order)->with('success', 'Payment received through '.$gatewayLabel.'. Thank you!');
@@ -86,7 +83,6 @@ class MobilePaymentController extends Controller
         }
 
         return view('user.payments.mobile', [
-            'returned' => $returned,
             'order' => $order,
             'gatewayPayment' => $gatewayPayment,
             'gatewayLabel' => $gatewayLabel,

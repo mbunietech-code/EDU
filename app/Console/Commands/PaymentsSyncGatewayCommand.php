@@ -14,7 +14,7 @@ class PaymentsSyncGatewayCommand extends Command
 {
     protected $signature = 'payments:sync-gateway';
 
-    protected $description = 'Check pending online payments with AzamPay / ClickPesa / PesaPal / PayPal';
+    protected $description = 'Check pending online payments with AzamPay / ClickPesa / Snippe / Abliner / PayPal';
 
     public function handle(GatewayPaymentService $gateways): int
     {

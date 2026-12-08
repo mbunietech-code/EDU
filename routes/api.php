@@ -38,7 +38,7 @@ Route::post('/webhooks/livekit', \App\Http\Controllers\Api\LiveKitWebhookControl
     ->middleware('throttle:600,1')
     ->name('api.webhooks.livekit');
 
-// AzamPay / ClickPesa / PesaPal payment results — authenticated by the secret token in the URL.
+// AzamPay / ClickPesa / Abliner payment results — authenticated by the secret token in the URL.
 Route::post('/payments/callback/{gateway}/{token}', \App\Http\Controllers\Api\PaymentCallbackController::class)
     ->middleware('throttle:120,1')
     ->name('api.payments.callback');
@@ -529,7 +529,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{group}/messages/{message}/file', 'attachment')->whereNumber(['group', 'message']);
         });
 
-        // Automatic payment gateways (AzamPay, ClickPesa, PesaPal, card, PayPal) and checkout channels.
+        // Automatic payment gateways (AzamPay, ClickPesa, Abliner, card, PayPal) and checkout channels.
         Route::controller(\App\Http\Controllers\Api\Admin\PaymentGatewayController::class)->prefix('payment-gateways')->group(function () {
             Route::get('/', 'index');
             Route::get('/channels', 'channels');
