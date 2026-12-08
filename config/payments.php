@@ -7,7 +7,7 @@ return [
     | it when registering callback URLs on the AzamPay / ClickPesa dashboards:
     |   https://YOUR-DOMAIN/api/payments/callback/azampay/{PAYMENT_CALLBACK_TOKEN}
     |   https://YOUR-DOMAIN/api/payments/callback/clickpesa/{PAYMENT_CALLBACK_TOKEN}
-    | Abliner and Snippe get their callback URL with every payment request.
+    | Snippe gets its callback URL with every payment request.
     */
     'callback_token' => env('PAYMENT_CALLBACK_TOKEN'),
 
@@ -90,29 +90,6 @@ return [
             'billing_postcode' => env('SNIPPE_BILLING_POSTCODE', '00000'),
             'timeout_minutes' => 60,
             'poll_seconds' => 45,
-        ],
-
-        'abliner' => [
-            'label' => 'Abliner',
-            // Mobile money push (USSD) in TZS. Shares the API key and webhook
-            // secret with abliner_card below. There is no sandbox: tests use
-            // real money (minimum TZS 500).
-            'enabled' => (bool) env('ABLINER_ENABLED', false),
-            'base_url' => env('ABLINER_BASE_URL', 'https://abliner.net/api/v1'),
-            'api_key' => env('ABLINER_API_KEY'),
-            // whsec_... : signs requests to Abliner and verifies its webhooks.
-            'webhook_secret' => env('ABLINER_WEBHOOK_SECRET'),
-            'timeout_minutes' => 10,
-            'poll_seconds' => 10,
-        ],
-
-        'abliner_card' => [
-            'label' => 'Card (Visa / Mastercard)',
-            // Uses the Abliner keys above. Cards are charged in USD
-            // (minimum USD 0.50) on Abliner's hosted page.
-            'enabled' => (bool) env('ABLINER_CARD_ENABLED', false),
-            'timeout_minutes' => 60,
-            'poll_seconds' => 20,
         ],
 
         'clickpesa' => [

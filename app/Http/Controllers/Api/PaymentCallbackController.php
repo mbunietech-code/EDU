@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Payment results posted by AzamPay / ClickPesa / Abliner. Authenticated by
- * the secret token in the URL; ClickPesa and Abliner results are re-checked
+ * Payment results posted by AzamPay / ClickPesa. Authenticated by
+ * the secret token in the URL; ClickPesa results are re-checked
  * with the provider itself before anything is marked paid.
  */
 class PaymentCallbackController extends Controller

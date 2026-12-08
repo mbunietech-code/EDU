@@ -49,7 +49,7 @@ class PaymentGatewayAdminTest extends TestCase
         $html = $this->actingAs($admin)->get(route('admin.payment-methods.index'))
             ->assertOk()
             ->assertSee('role="tablist"', false)
-            ->assertSeeInOrder(['Checkout order', 'Gateways', 'Manual', 'AzamPay', 'ClickPesa', 'Abliner', 'PayPal', 'Add payment method'])
+            ->assertSeeInOrder(['Checkout order', 'Gateways', 'Manual', 'AzamPay', 'ClickPesa', 'PayPal', 'Add payment method'])
             ->assertSee(url('/api/payments/callback/azampay/'.config('payments.callback_token')))
             ->getContent();
 

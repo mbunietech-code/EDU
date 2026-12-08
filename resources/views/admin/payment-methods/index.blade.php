@@ -149,7 +149,7 @@
             </div>
         </form>
 
-        <p class="mt-3 text-xs text-gray-500">Mobile money through ClickPesa or AzamPay sends a PIN prompt to the customer's phone. The ClickPesa card form opens inside our own checkout page. Snippe, Abliner and PayPal cards open the provider's own secure page.</p>
+        <p class="mt-3 text-xs text-gray-500">Mobile money through ClickPesa or AzamPay sends a PIN prompt to the customer's phone. The ClickPesa card form opens inside our own checkout page. Snippe and PayPal cards open the provider's own secure page.</p>
     </section>
 
     {{-- ================= Automatic (online) payments ================= --}}
@@ -167,8 +167,6 @@
                                 @elseif ($key === 'clickpesa') All Tanzanian mobile money (USSD push)
                                 @elseif ($key === 'clickpesa_card') Visa, Mastercard, Amex, UnionPay via ClickPesa, charged in USD
                                 @elseif ($key === 'snippe_card') Visa, Mastercard via Snippe, charged in TZS (no exchange rate)
-                                @elseif ($key === 'abliner') Mobile money (USSD push) in TZS through Abliner
-                                @elseif ($key === 'abliner_card') Visa and Mastercard via Abliner, charged in USD
                                 @else PayPal balance or card, charged in USD
                                 @endif
                             </p>
@@ -220,19 +218,6 @@
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the ClickPesa keys and the ClickPesa callback URL above. Card payments only work after ClickPesa approves your KYC.</p>
                         @elseif ($key === 'snippe_card')
                             <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Get the API key from your Snippe dashboard. No callback URL to paste anywhere: it is sent automatically with every payment. The billing address fields are required by Snippe but never shown to the customer.</p>
-                        @elseif ($key === 'abliner_card')
-                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Uses the Abliner keys and webhook secret saved on the Abliner card. Cards are charged in USD (minimum USD 0.50) at today's rate.</p>
-                        @elseif ($key === 'abliner')
-                            <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Create the API key (tsl_live_...) and the webhook secret (whsec_...) under Dashboard, API Keys on abliner.net. The callback URL is also sent with every payment. Abliner has no sandbox: a first test uses real money (minimum TZS 500). Your Abliner account must be business-verified before live payments work.</p>
-                            <div class="rounded-lg bg-gray-50 p-3" x-data="{ copied: false }">
-                                <p class="text-xs font-medium text-gray-600">Callback URL (optional: paste under Dashboard, API Keys on abliner.net)</p>
-                                <div class="mt-1 flex items-center gap-2">
-                                    <code class="block flex-1 truncate text-xs text-gray-800">{{ $gw['callback_url'] }}</code>
-                                    <button type="button" class="shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-500"
-                                        @click="navigator.clipboard.writeText(@js($gw['callback_url'])).then(() => { copied = true; setTimeout(() => copied = false, 1500) })"
-                                        x-text="copied ? 'Copied' : 'Copy'"></button>
-                                </div>
-                            </div>
                         @elseif ($gw['callback_url'])
                             <div class="rounded-lg bg-gray-50 p-3" x-data="{ copied: false }">
                                 <p class="text-xs font-medium text-gray-600">Callback URL (paste on the {{ $gw['label'] }} dashboard)</p>

@@ -91,7 +91,7 @@
                             You will be charged <span class="font-semibold text-gray-900">TZS {{ number_format($option['charge']['amount']) }}</span> on {{ $option['via'] }}'s secure card page. We never see your card number.
                         @else
                             You will be charged <span class="font-semibold text-gray-900">{{ $option['charge']['currency'] }} {{ number_format($option['charge']['amount'], 2) }}</span>
-                            (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card {{ $option['code'] === 'clickpesa_card' ? 'form, shown on this page' : 'page, which opens in a new tab' }}. We never see your card number.
+                            (TZS {{ number_format($order->amount) }} at today's rate) on {{ $option['via'] }}'s secure card form, shown on this page. We never see your card number.
                         @endif
                     </p>
                 @elseif ($option['flow'] === 'billpay')

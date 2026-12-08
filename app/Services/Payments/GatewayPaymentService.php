@@ -24,8 +24,6 @@ class GatewayPaymentService
         ClickPesaCardGateway $clickPesaCard,
         ClickPesaBillPayGateway $clickPesaBillPay,
         PayPalGateway $payPal,
-        AblinerGateway $abliner,
-        AblinerCardGateway $ablinerCard,
         SnippeCardGateway $snippeCard,
         protected PaymentApprovalService $approvals,
         protected NotificationService $notifications,
@@ -36,8 +34,6 @@ class GatewayPaymentService
             $clickPesaCard->key() => $clickPesaCard,
             $clickPesaBillPay->key() => $clickPesaBillPay,
             $payPal->key() => $payPal,
-            $abliner->key() => $abliner,
-            $ablinerCard->key() => $ablinerCard,
             $snippeCard->key() => $snippeCard,
         ];
     }
@@ -101,7 +97,7 @@ class GatewayPaymentService
             ->where('status', 'pending')
             // Pages the customer opens (PayPal, cards) and control numbers
             // waiting to be paid do not block a new push.
-            ->whereNotIn('gateway', ['paypal', 'snippe_card', 'abliner_card', 'clickpesa_card', 'clickpesa_billpay'])
+            ->whereNotIn('gateway', ['paypal', 'snippe_card', 'clickpesa_card', 'clickpesa_billpay'])
             ->where('created_at', '>=', now()->subMinutes($this->timeoutMinutes()))
             ->latest('id')
             ->first();

@@ -35,8 +35,6 @@ class PaymentChannelService
         'azampay_airtel' => ['Airtel Money', 'mobile', 'azampay', 'Airtel', 'USSD push to the customer\'s phone'],
         'azampay_halopesa' => ['HaloPesa', 'mobile', 'azampay', 'Halopesa', 'USSD push to the customer\'s phone'],
         'azampay_azampesa' => ['AzamPesa', 'mobile', 'azampay', 'Azampesa', 'USSD push to the customer\'s phone'],
-        'abliner_mobile' => ['Mobile money', 'mobile', 'abliner', null, 'USSD push to the customer\'s phone through Abliner'],
-        'abliner_card' => ['Card (Visa / Mastercard)', 'card', 'abliner_card', null, 'Card in USD through Abliner'],
         'clickpesa_card' => ['Card (Visa / Mastercard)', 'card', 'clickpesa_card', null, 'Card in USD through ClickPesa (needs ClickPesa KYC)'],
         'snippe_card' => ['Card (Visa / Mastercard)', 'card', 'snippe_card', null, 'Card in TZS through Snippe'],
         'paypal' => ['PayPal', 'wallet', 'paypal', null, 'PayPal balance or card, in USD'],

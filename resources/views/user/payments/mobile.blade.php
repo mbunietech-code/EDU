@@ -1,5 +1,5 @@
 @php
-    $retryTab = ['clickpesa_card' => 'card', 'snippe_card' => 'card', 'abliner_card' => 'card', 'paypal' => 'paypal'][$gatewayPayment->gateway] ?? 'mobile';
+    $retryTab = ['clickpesa_card' => 'card', 'snippe_card' => 'card', 'paypal' => 'paypal'][$gatewayPayment->gateway] ?? 'mobile';
     // The ClickPesa card form is shown inside this page.
     $embedded = $gatewayPayment->gateway === 'clickpesa_card'
         && $gatewayPayment->isPending()
@@ -58,18 +58,14 @@
                             <span class="font-semibold">{{ $gatewayPayment->charged_currency }} {{ number_format((float) $gatewayPayment->charged_amount, 2) }}</span>.
                             You can leave this page; your order is confirmed automatically once PayPal finishes.
                         </p>
-                    @elseif (in_array($gatewayPayment->gateway, ['snippe_card', 'abliner_card'], true))
-                        <h1 class="mt-5 text-lg font-semibold text-gray-900">{{ $gatewayPayment->gateway === 'abliner_card' ? 'Pay by card' : 'Confirming your card payment' }}</h1>
+                    @elseif ($gatewayPayment->gateway === 'snippe_card')
+                        <h1 class="mt-5 text-lg font-semibold text-gray-900">Confirming your card payment</h1>
                         <p class="mt-2 text-sm text-gray-600">
-                            @if ($gatewayPayment->gateway === 'abliner_card')
-                                Open the secure card page and pay
-                            @else
-                                {{ $gatewayLabel }} is finalising your payment of
-                            @endif
+                            {{ $gatewayLabel }} is finalising your payment of
                             <span class="font-semibold">{{ $gatewayPayment->charged_currency ?: 'TZS' }} {{ number_format((float) ($gatewayPayment->charged_amount ?: $gatewayPayment->amount), $gatewayPayment->charged_currency === 'USD' ? 2 : 0) }}</span>.
-                            Keep this page open or leave it; your order is confirmed automatically once the payment finishes.
+                            You can leave this page; your order is confirmed automatically once the payment finishes.
                         </p>
-                        <a href="{{ $gatewayPayment->redirect_url }}" @if ($gatewayPayment->gateway === 'abliner_card') target="_blank" rel="noopener" @endif class="mt-4 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">{{ $gatewayPayment->gateway === 'abliner_card' ? 'Pay by card (opens a new tab)' : 'Open the secure card page' }}</a>
+                        <a href="{{ $gatewayPayment->redirect_url }}" class="mt-4 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Open the secure card page</a>
                     @elseif ($isBill)
                         <h1 class="text-lg font-semibold text-gray-900">Pay with {{ $gatewayPayment->network }}</h1>
                         <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Control number</p>

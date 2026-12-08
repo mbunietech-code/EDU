@@ -30,8 +30,7 @@ class PaymentChannel extends Model
      * How checkout collects the payment:
      * push   – USSD prompt on the customer's phone (ClickPesa, AzamPay)
      * card   – a card gateway's own secure page (ClickPesa: inside this
-     *           page; Snippe: the customer is sent there and back; Abliner:
-     *           opened in a new tab while this page waits)
+     *           page; Snippe: the customer is sent there and back)
      * billpay – ClickPesa control number the customer pays from their phone
      * paypal – PayPal
      * manual – QR code and proof upload
@@ -41,7 +40,7 @@ class PaymentChannel extends Model
         return match (true) {
             $this->kind === 'manual' => 'manual',
             $this->gateway === 'paypal' => 'paypal',
-            in_array($this->gateway, ['clickpesa_card', 'snippe_card', 'abliner_card'], true) => 'card',
+            in_array($this->gateway, ['clickpesa_card', 'snippe_card'], true) => 'card',
             $this->gateway === 'clickpesa_billpay' => 'billpay',
             default => 'push',
         };

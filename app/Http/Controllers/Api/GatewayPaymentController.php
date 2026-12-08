@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Automatic payments for the mobile app: mobile money push, card (ClickPesa,
- * Snippe, Abliner) and PayPal. Same rules and channel order as the web checkout; provider
+ * Snippe) and PayPal. Same rules and channel order as the web checkout; provider
  * pages open inside the app and return to a page that needs no web login.
  * `channels` (priority order) is the current list; mobile / card / paypal
  * stay for older app versions.
@@ -247,8 +247,8 @@ class GatewayPaymentController extends Controller
     }
 
     /**
-     * What a card channel charges, from its own gateway (USD for ClickPesa and
-     * Abliner, TZS for Snippe); false when there is no exchange rate today.
+     * What a card channel charges, from its own gateway (USD for ClickPesa,
+     * TZS for Snippe); false when there is no exchange rate today.
      */
     protected function cardCharge(PaymentChannel $channel, Order $order): array|false
     {
