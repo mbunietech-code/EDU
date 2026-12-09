@@ -76,6 +76,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 return \App\Http\Controllers\User\OrderController::renewFailed($m[1], 'Your page expired before Renew was pressed.');
             }
 
+            // A sign-in / sign-up form left open until its session timed out:
+            // no error page, a fresh form with the email kept (never the password).
+            if ($e->getStatusCode() === 419 && $request->isMethod('POST') && ! $request->expectsJson()) {
+                $form = match ($request->path()) {
+                    'login' => 'login',
+                    'register' => 'register',
+                    'forgot-password' => 'password.request',
+                    default => null,
+                };
+
+                if ($form && \Illuminate\Support\Facades\Route::has($form)) {
+                    return redirect()->route($form)
+                        ->withInput($request->only('email'))
+                        ->with('status', 'Your page expired, so we refreshed it. Please try again.');
+                }
+            }
+
             return null;
         });
 
