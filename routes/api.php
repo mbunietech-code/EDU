@@ -216,7 +216,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Automatic payments (mobile money push, card, PayPal) from the app.
     Route::get('/orders/{order}/payment-options', [\App\Http\Controllers\Api\GatewayPaymentController::class, 'options']);
-    Route::middleware('throttle:6,1')->group(function () {
+    Route::middleware('throttle:6,1,api-pay')->group(function () {
         Route::post('/orders/{order}/payments/mobile', [\App\Http\Controllers\Api\GatewayPaymentController::class, 'mobile']);
         Route::post('/orders/{order}/payments/card', [\App\Http\Controllers\Api\GatewayPaymentController::class, 'card']);
         Route::post('/orders/{order}/payments/paypal', [\App\Http\Controllers\Api\GatewayPaymentController::class, 'paypal']);

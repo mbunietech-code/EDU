@@ -150,16 +150,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/orders/{order}/pay', [UserPaymentController::class, 'create'])->name('user.payments.create');
     Route::post('/orders/{order}/pay', [UserPaymentController::class, 'store'])->name('user.payments.store');
     Route::post('/orders/{order}/pay/mobile', [\App\Http\Controllers\User\MobilePaymentController::class, 'store'])
-        ->middleware('throttle:6,1')->name('user.payments.mobile.store');
+        ->middleware('throttle:6,1,pay-mobile')->name('user.payments.mobile.store');
     Route::get('/orders/{order}/pay/mobile/{gatewayPayment}', [\App\Http\Controllers\User\MobilePaymentController::class, 'show'])->name('user.payments.mobile.show');
     Route::get('/orders/{order}/pay/mobile/{gatewayPayment}/status', [\App\Http\Controllers\User\MobilePaymentController::class, 'status'])
-        ->middleware('throttle:60,1')->name('user.payments.mobile.status');
+        ->middleware('throttle:60,1,pay-status')->name('user.payments.mobile.status');
     Route::post('/orders/{order}/pay/channel', [\App\Http\Controllers\User\ChannelPaymentController::class, 'store'])
-        ->middleware('throttle:6,1')->name('user.payments.channel.store');
+        ->middleware('throttle:6,1,pay-channel')->name('user.payments.channel.store');
     Route::post('/orders/{order}/pay/card', [\App\Http\Controllers\User\CardPaymentController::class, 'store'])
-        ->middleware('throttle:6,1')->name('user.payments.card.store');
+        ->middleware('throttle:6,1,pay-card')->name('user.payments.card.store');
     Route::post('/orders/{order}/pay/paypal', [\App\Http\Controllers\User\PayPalPaymentController::class, 'start'])
-        ->middleware('throttle:6,1')->name('user.payments.paypal.start');
+        ->middleware('throttle:6,1,pay-paypal')->name('user.payments.paypal.start');
     Route::get('/orders/{order}/pay/paypal/return', [\App\Http\Controllers\User\PayPalPaymentController::class, 'return'])->name('user.payments.paypal.return');
     Route::get('/orders/{order}/pay/paypal/cancel', [\App\Http\Controllers\User\PayPalPaymentController::class, 'cancel'])->name('user.payments.paypal.cancel');
 
