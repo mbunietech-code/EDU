@@ -192,6 +192,19 @@ class ResearchRequestController extends Controller
         return back()->with('success', 'Price sent to the customer.');
     }
 
+    public function acceptCounter(Request $request, ResearchRequest $researchRequest): RedirectResponse
+    {
+        $data = $request->validate(['counter_amount' => ['required', 'numeric']]);
+
+        try {
+            $this->service->acceptCounterOffer($researchRequest, $request->user(), (float) $data['counter_amount']);
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'You accepted the customer\'s price. They were told.');
+    }
+
     public function message(Request $request, ResearchRequest $researchRequest): RedirectResponse
     {
         $request->validate([

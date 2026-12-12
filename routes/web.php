@@ -206,6 +206,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('/{researchRequest}/messages/{message}', 'destroyMessage')->middleware('throttle:30,1')->name('message.destroy');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1')->name('quote.accept');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1')->name('quote.decline');
+            Route::post('/{researchRequest}/quote/counter', 'counterQuote')->middleware('throttle:10,1')->name('quote.counter');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1')->name('revision');
             Route::post('/{researchRequest}/complete', 'complete')->middleware('throttle:10,1')->name('complete');
             Route::post('/{researchRequest}/cancel', 'cancel')->middleware('throttle:10,1')->name('cancel');
@@ -742,6 +743,7 @@ Route::prefix('admin')
                 Route::post('/{researchRequest}/stage', [$rr, 'stage'])->middleware('throttle:60,1')->name('stage');
                 Route::post('/{researchRequest}/assign', [$rr, 'assign'])->name('assign');
                 Route::post('/{researchRequest}/quote', [$rr, 'quote'])->name('quote');
+                Route::post('/{researchRequest}/quote/accept-counter', [$rr, 'acceptCounter'])->middleware('throttle:20,1')->name('quote.accept-counter');
                 Route::post('/{researchRequest}/messages', [$rr, 'message'])->middleware('throttle:30,1')->name('message');
                 Route::put('/{researchRequest}/messages/{message}', [$rr, 'updateMessage'])->middleware('throttle:30,1')->name('message.update');
                 Route::delete('/{researchRequest}/messages/{message}', [$rr, 'destroyMessage'])->middleware('throttle:30,1')->name('message.destroy');

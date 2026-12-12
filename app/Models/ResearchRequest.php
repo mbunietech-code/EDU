@@ -93,6 +93,8 @@ class ResearchRequest extends Model
         'rating' => 'integer',
         'revision_count' => 'integer',
         'quoted_at' => 'datetime',
+        'counter_amount' => 'decimal:2',
+        'counter_at' => 'datetime',
         'quote_answered_at' => 'datetime',
         'delivered_at' => 'datetime',
         'completed_at' => 'datetime',
@@ -279,6 +281,22 @@ class ResearchRequest extends Model
     public function hasPendingQuote(): bool
     {
         return $this->isActive() && $this->quote_status === 'pending' && $this->quote_amount !== null;
+    }
+
+    /** The customer may propose a price while the quoted one is not agreed (waiting or declined). */
+    public function canCounterQuote(): bool
+    {
+        return $this->isActive() && $this->quote_amount !== null && in_array($this->quote_status, ['pending', 'declined'], true);
+    }
+
+    public function hasCounterOffer(): bool
+    {
+        return $this->counter_amount !== null && $this->canCounterQuote();
+    }
+
+    public function counterLabel(): ?string
+    {
+        return self::money($this->counter_amount, $this->quote_currency ?: $this->currency);
     }
 
     /** Drafts / final work the customer can download. */

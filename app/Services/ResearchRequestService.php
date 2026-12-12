@@ -110,6 +110,7 @@ class ResearchRequestService
         }
 
         DB::transaction(function () use ($request, $customer, $accept, $reason) {
+            $this->clearCounterOffer($request);
             $request->forceFill([
                 'quote_status' => $accept ? 'accepted' : 'declined',
                 'quote_answered_at' => now(),
@@ -123,18 +124,72 @@ class ResearchRequestService
                     : 'You declined the price'.($reason ? ': '.trim($reason) : '.'),
             ]);
 
-            // Accepting moves a quoted request on to the next stage (normally "In progress").
-            if ($accept && $request->stage?->key === ResearchRequestStage::QUOTED) {
-                $next = ResearchRequestStage::byKey(ResearchRequestStage::IN_PROGRESS)
-                    ?? ResearchRequestStage::query()->where('is_active', true)->where('sort_order', '>', $request->stage->sort_order)->ordered()->first();
-                if ($next) {
-                    $this->applyStage($request, $customer, $next, null, 'Work starts now that the price is agreed.', null);
-                }
+            if ($accept) {
+                $this->startAgreedWork($request, $customer);
             }
         });
 
         $this->notifyStaff($request, $customer, $accept ? 'quote_accepted' : 'quote_declined',
             $customer->name.($accept ? ' accepted the quote (' : ' declined the quote (').$request->quoteLabel().') on '.$request->reference.($reason ? ': '.Str::limit($reason, 100) : '.'));
+    }
+
+    /** The customer proposes their own price instead of accepting or just declining. */
+    public function proposePrice(ResearchRequest $request, User $customer, float $amount, ?string $reason = null): void
+    {
+        $this->assertOwner($request, $customer);
+        if (! $request->canCounterQuote()) {
+            throw ValidationException::withMessages(['counter_amount' => 'There is no price you can still discuss.']);
+        }
+        if (round($amount, 2) === round((float) $request->quote_amount, 2)) {
+            throw ValidationException::withMessages(['counter_amount' => 'That is the price already offered. Press "Accept price" instead.']);
+        }
+
+        $reason = $this->clean($reason);
+        DB::transaction(function () use ($request, $customer, $amount, $reason) {
+            $request->forceFill([
+                'counter_amount' => $amount,
+                'counter_note' => $reason ? Str::limit($reason, 990) : null,
+                'counter_at' => now(),
+                'customer_activity_at' => now(),
+                'customer_seen_at' => now(),
+            ])->save();
+
+            $this->log($request, $customer, 'counter_offer', [
+                'note' => 'You proposed '.$request->counterLabel().' instead of '.$request->quoteLabel().($reason ? ': '.$reason : '.'),
+                'meta' => ['amount' => $amount],
+            ]);
+        });
+
+        $this->notifyStaff($request, $customer, 'counter_offer',
+            $customer->name.' proposed '.$request->counterLabel().' instead of '.$request->quoteLabel().' on '.$request->reference.($reason ? ': '.Str::limit($reason, 100) : '.'));
+    }
+
+    /**
+     * Staff agree to the customer's price. $amount is the one they were looking
+     * at, so a proposal changed in the meantime is not accepted by mistake.
+     */
+    public function acceptCounterOffer(ResearchRequest $request, User $admin, float $amount): void
+    {
+        if (! $request->hasCounterOffer() || round($amount, 2) !== round((float) $request->counter_amount, 2)) {
+            throw ValidationException::withMessages(['counter_amount' => 'The proposal has changed. Look at it again before accepting.']);
+        }
+
+        DB::transaction(function () use ($request, $admin) {
+            $agreed = $request->counterLabel();
+            $request->forceFill([
+                'quote_amount' => $request->counter_amount,
+                'quote_status' => 'accepted',
+                'quote_answered_at' => now(),
+            ])->save();
+            $this->clearCounterOffer($request);
+            $request->save();
+
+            $this->log($request, $admin, 'quote_accepted', ['note' => 'We accepted your price of '.$agreed.'.']);
+            $this->startAgreedWork($request, $admin);
+        });
+
+        $this->touchStaff($request, $admin, customerVisible: true);
+        $this->notifyCustomer($request, 'quote', 'Your price of '.$request->quoteLabel().' for '.$request->reference.' was accepted.', true);
     }
 
     /** @param  array<int,UploadedFile>  $files */
@@ -272,6 +327,7 @@ class ResearchRequestService
         }
 
         DB::transaction(function () use ($request, $admin, $amount, $currency, $note) {
+            $this->clearCounterOffer($request);
             $request->forceFill([
                 'quote_amount' => $amount,
                 'quote_currency' => $currency,
@@ -498,6 +554,27 @@ class ResearchRequestService
         ])->values()->all();
     }
 
+    /** An agreed price moves a quoted request on to the next stage (normally "In progress"). */
+    private function startAgreedWork(ResearchRequest $request, User $by): void
+    {
+        if ($request->stage?->key !== ResearchRequestStage::QUOTED) {
+            return;
+        }
+        $next = ResearchRequestStage::byKey(ResearchRequestStage::IN_PROGRESS)
+            ?? ResearchRequestStage::query()->where('is_active', true)->where('sort_order', '>', $request->stage->sort_order)->ordered()->first();
+        if ($next) {
+            $this->applyStage($request, $by, $next, null, 'Work starts now that the price is agreed.', null);
+        }
+    }
+
+    /** Only touches the columns when there is a proposal, so quoting does not depend on them. */
+    private function clearCounterOffer(ResearchRequest $request): void
+    {
+        if ($request->counter_amount !== null) {
+            $request->forceFill(['counter_amount' => null, 'counter_note' => null, 'counter_at' => null]);
+        }
+    }
+
     private function applyStage(ResearchRequest $request, User $by, ResearchRequestStage $stage, ?int $progress, ?string $note, ?string $internalNote): void
     {
         $from = $request->stage_id;
@@ -649,7 +726,7 @@ class ResearchRequestService
         $available = $assignee && $assignee->is_admin && $assignee->status === 'active'
             && ($assignee->hasPermission('research_requests.view') || $assignee->hasPermission('research_requests.supervise'));
         // Price talk is for the coordinators, not for an instructor.
-        if ($available && in_array($event, ['quote_accepted', 'quote_declined'], true) && $assignee->supervisesResearchOnly()) {
+        if ($available && in_array($event, ['quote_accepted', 'quote_declined', 'counter_offer'], true) && $assignee->supervisesResearchOnly()) {
             $available = false;
         }
         if ($event === 'quote_accepted' && ! $assignee) {

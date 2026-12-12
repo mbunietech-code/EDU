@@ -157,6 +157,18 @@ class ResearchRequestController extends Controller
         return back()->with('success', 'You declined the price. The team will get back to you.');
     }
 
+    public function counterQuote(Request $request, ResearchRequest $researchRequest): RedirectResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+        $data = $request->validate([
+            'counter_amount' => ['required', 'numeric', 'min:1', 'max:9999999999'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $this->service->proposePrice($rr, $request->user(), (float) $data['counter_amount'], $data['reason'] ?? null);
+
+        return back()->with('success', 'Your price was sent to the team.');
+    }
+
     public function revision(Request $request, ResearchRequest $researchRequest): RedirectResponse
     {
         $rr = $this->owned($request, $researchRequest);

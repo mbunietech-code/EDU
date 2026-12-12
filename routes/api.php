@@ -239,6 +239,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{researchRequest}/messages/{message}', 'destroyMessage')->middleware('throttle:30,1');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1');
+            Route::post('/{researchRequest}/quote/counter', 'counterQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/complete', 'complete')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/cancel', 'cancel')->middleware('throttle:10,1');

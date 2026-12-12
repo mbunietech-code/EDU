@@ -257,6 +257,21 @@
                     @elseif ($rr->budgetLabel())
                         <p class="mt-2 text-xs text-gray-500">Customer budget: <span class="font-semibold text-gray-800">{{ $rr->budgetLabel() }}</span></p>
                     @endif
+                    @if ($rr->hasCounterOffer())
+                        <div class="mt-3 rounded-lg border border-gray-200 bg-gray-100 p-3">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Customer proposes</p>
+                            <p class="mt-1 text-xl font-bold text-gray-900">{{ $rr->counterLabel() }}</p>
+                            @if ($rr->counter_note)<p class="mt-1 whitespace-pre-line text-sm text-gray-700 [overflow-wrap:anywhere]">{{ $rr->counter_note }}</p>@endif
+                            <p class="mt-1 text-xs text-gray-500">{{ $rr->counter_at?->diffForHumans() }}. Accept it, or send another price below.</p>
+                            @if ($canManage)
+                                <form method="POST" action="{{ route('admin.research-requests.quote.accept-counter', $rr) }}" class="mt-2">
+                                    @csrf
+                                    <input type="hidden" name="counter_amount" value="{{ (float) $rr->counter_amount }}">
+                                    <x-mbui.button type="submit" variant="success" class="w-full">Accept {{ $rr->counterLabel() }}</x-mbui.button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                     @if ($rr->isActive())
                         <form method="POST" action="{{ route('admin.research-requests.quote', $rr) }}" class="mt-3 space-y-2">
                             @csrf

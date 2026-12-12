@@ -137,6 +137,18 @@ class ResearchRequestController extends Controller
         return response()->json(['message' => 'Price declined.', 'data' => $this->detail($rr->fresh())]);
     }
 
+    public function counterQuote(Request $request, ResearchRequest $researchRequest): JsonResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+        $data = $request->validate([
+            'counter_amount' => ['required', 'numeric', 'min:1', 'max:9999999999'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $this->service->proposePrice($rr, $request->user(), (float) $data['counter_amount'], $data['reason'] ?? null);
+
+        return response()->json(['message' => 'Your price was sent to the team.', 'data' => $this->detail($rr->fresh())]);
+    }
+
     public function revision(Request $request, ResearchRequest $researchRequest): JsonResponse
     {
         $rr = $this->owned($request, $researchRequest);
@@ -276,6 +288,11 @@ class ResearchRequestController extends Controller
                 'note' => $rr->quote_note,
                 'status' => $rr->quote_status,
                 'quoted_at' => $rr->quoted_at?->toIso8601String(),
+                'counter' => $rr->hasCounterOffer() ? [
+                    'amount' => (float) $rr->counter_amount,
+                    'label' => $rr->counterLabel(),
+                    'note' => $rr->counter_note,
+                ] : null,
             ] : null,
             'handled_by' => $rr->assignee ? ['name' => $rr->assignee->name, 'job_title' => $rr->assignee->job_title] : null,
             'revision_count' => $rr->revision_count,
@@ -285,6 +302,7 @@ class ResearchRequestController extends Controller
             'can' => [
                 'cancel' => $rr->canBeCancelledByCustomer(),
                 'answer_quote' => $rr->hasPendingQuote(),
+                'counter_quote' => $rr->canCounterQuote(),
                 'request_revision' => $rr->canRequestRevision(),
                 'complete' => $rr->canBeCompletedByCustomer(),
                 'message' => $rr->isActive(),

@@ -39,7 +39,7 @@
 
     {{-- Things waiting for the customer --}}
     @if ($rr->hasPendingQuote())
-        <div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-gray-100" x-data="{ decline: false }">
+        <div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-gray-100" x-data="{ decline: false, counter: {{ $errors->has('counter_amount') ? 'true' : 'false' }} }">
             <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-700">Price for this work</p>
@@ -54,15 +54,27 @@
                         @csrf
                         <x-mbui.button type="submit" variant="success">Accept price</x-mbui.button>
                     </form>
-                    <x-mbui.button variant="secondary" @click="decline = ! decline">Decline</x-mbui.button>
+                    <x-mbui.button variant="secondary" @click="counter = ! counter; decline = false">Propose my price</x-mbui.button>
+                    <x-mbui.button variant="secondary" @click="decline = ! decline; counter = false">Decline</x-mbui.button>
                 </div>
             </div>
+            @if ($rr->hasCounterOffer())
+                <p class="border-t border-gray-200 px-5 py-3 text-sm text-gray-700">You proposed <span class="font-semibold">{{ $rr->counterLabel() }}</span>. The team will answer.</p>
+            @endif
+            <x-research-requests.counter-offer :rr="$rr" x-show="counter" x-cloak class="border-t border-gray-200 bg-white/60 p-5" />
             <form x-show="decline" x-cloak method="POST" action="{{ route('user.research-requests.quote.decline', $rr) }}" class="border-t border-gray-200 bg-white/60 p-5">
                 @csrf
                 <label for="decline_reason" class="mbui-label">Tell the team why (e.g. your budget) so they can adjust</label>
                 <textarea id="decline_reason" name="reason" rows="2" maxlength="1000" class="mbui-input mt-1"></textarea>
                 <div class="mt-2 flex justify-end"><x-mbui.button type="submit" variant="danger">Decline price</x-mbui.button></div>
             </form>
+        </div>
+    @endif
+
+    @if ($rr->canCounterQuote() && ! $rr->hasPendingQuote())
+        <div class="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-5">
+            <p class="mb-3 font-semibold text-gray-900">You declined {{ $rr->quoteLabel() }}. Propose the price that works for you.</p>
+            <x-research-requests.counter-offer :rr="$rr" />
         </div>
     @endif
 

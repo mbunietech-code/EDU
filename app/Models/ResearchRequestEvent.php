@@ -21,6 +21,7 @@ class ResearchRequestEvent extends Model
         'quote_sent' => 'Price quoted',
         'quote_accepted' => 'Quote accepted',
         'quote_declined' => 'Quote declined',
+        'counter_offer' => 'Price proposed',
         'files' => 'Files delivered',
         'revision' => 'Revision requested',
         'details' => 'Details changed',
