@@ -3,40 +3,81 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\NotificationSeen;
 use App\Support\NotificationTarget;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Opening the page a notification points to counts as seeing it, so it leaves
- * the bell without anyone having to clear it. Runs before the page is drawn,
- * so the counts on that same page are already right. The row is only marked
- * read, never deleted.
+ * Opening the thing a notification is about counts as seeing it, so it leaves the bell without
+ * anyone having to clear it: on the website (by the page's address, and by which record it shows),
+ * in the app, and when the thing is acted on (approve, reject, resolve). Staff alerts leave every
+ * admin's bell, not just the viewer's (see NotificationSeen). Rows are only marked read.
  */
 class ClearViewedNotifications
 {
     /** Landing pages: arriving there says nothing about what was read. */
     private const IGNORED = ['', 'dashboard', 'admin'];
 
+    public function __construct(private NotificationSeen $seen)
+    {
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
+        // A page a person opens is cleared before it is drawn, so its own counts are already right.
+        $page = $this->isPageVisit($request);
+        if ($page) {
+            $this->safely(function () use ($request) {
+                $this->clearByAddress($request);
+                $this->clearByRecord($request);
+            });
+        }
+
+        $response = $next($request);
+
+        // App screens and actions count only once they have succeeded.
+        if (! $page && $response->getStatusCode() < 400 && (! $request->isMethod('GET') || $request->is('api/*'))) {
+            $this->safely(fn () => $this->clearByRecord($request));
+        }
+
+        return $response;
+    }
+
+    private function safely(Closure $clear): void
+    {
         try {
-            $this->clear($request);
+            $clear();
         } catch (\Throwable $e) {
             report($e); // never block a page because of a notice
         }
-
-        return $next($request);
     }
 
-    private function clear(Request $request): void
+    /** Only a page a person opens on the website: not saves, background polling or browser prefetching. */
+    private function isPageVisit(Request $request): bool
+    {
+        return $request->isMethod('GET') && ! $request->is('api/*') && ! $request->ajax() && ! $request->expectsJson()
+            && ! str_contains((string) $request->headers->get('Sec-Purpose', $request->headers->get('Purpose', '')), 'prefetch');
+    }
+
+    private function clearByRecord(Request $request): void
     {
         $user = $request->user();
+        $route = $request->route();
+        $action = $route?->getActionName();
+        if (! $user instanceof User || ! isset(NotificationSeen::ACTIONS[$action])) {
+            return;
+        }
 
-        // Only a page a person opens: not saves, background polling or browser prefetching.
-        if (! $user instanceof User || ! $request->isMethod('GET') || $request->ajax() || $request->expectsJson()
-            || str_contains((string) $request->headers->get('Sec-Purpose', $request->headers->get('Purpose', '')), 'prefetch')) {
+        $param = NotificationSeen::ACTIONS[$action][1];
+        $this->seen->saw($user, $action, $param === null ? null : $route->parameter($param));
+    }
+
+    private function clearByAddress(Request $request): void
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
             return;
         }
 
@@ -54,6 +95,7 @@ class ClearViewedNotifications
 
         if ($seen->isNotEmpty()) {
             $user->unreadNotifications()->whereKey($seen->modelKeys())->update(['read_at' => now()]);
+            $seen->each(fn ($notification) => $this->seen->shareWithTeam($notification, $user));
         }
     }
 

@@ -43,7 +43,7 @@ class ResearchReviewed extends Notification implements ShouldQueue
             'action' => $this->action,
             'comment' => $this->comment,
             'message' => $this->headline(),
-            'url' => url('/my-research/'.$this->research->id),
+            'url' => route('research.contributor.edit', $this->research->id),
         ];
     }
 
@@ -57,6 +57,6 @@ class ResearchReviewed extends Notification implements ShouldQueue
             $mail->line('Reviewer note: '.$this->comment);
         }
 
-        return $mail->action('Open in My Research', url('/my-research/'.$this->research->id));
+        return $mail->action('Open in My Research', route('research.contributor.edit', $this->research->id));
     }
 }

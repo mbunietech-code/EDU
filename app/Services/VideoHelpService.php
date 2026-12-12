@@ -107,10 +107,16 @@ class VideoHelpService
     /** The member hangs up before anyone answered. */
     public function cancel(VideoHelpRequest $call): bool
     {
-        return VideoHelpRequest::query()
+        $won = VideoHelpRequest::query()
             ->whereKey($call->id)
             ->ringing()
             ->update(['status' => VideoHelpRequest::CANCELLED, 'ended_at' => now(), 'updated_at' => now()]) === 1;
+
+        if ($won) {
+            app(NotificationSeen::class)->callOver($call);
+        }
+
+        return $won;
     }
 
     /**
@@ -147,6 +153,8 @@ class VideoHelpService
         if (! $won) {
             return false;
         }
+
+        app(NotificationSeen::class)->callOver($call);
 
         // A class whose time is up is ended first, then the room is opened quietly.
         $this->rooms->endIfOverdue($room);
@@ -219,6 +227,10 @@ class VideoHelpService
             ->whereKey($call->id)
             ->ringing()
             ->update(['status' => VideoHelpRequest::MISSED, 'ended_at' => now(), 'updated_at' => now()]) === 1;
+
+        if ($won) {
+            app(NotificationSeen::class)->callOver($call);
+        }
 
         if ($won && $notify) {
             $this->notify($this->answerers(), new VideoHelpMissed($call->fresh(['user']) ?? $call));

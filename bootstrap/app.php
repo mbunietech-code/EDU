@@ -39,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'research.contribute' => \App\Http\Middleware\EnsureCanWriteResearch::class,
         ]);
 
+        // The app: looking at (or acting on) something reads its notification there too.
+        $middleware->api(append: [\App\Http\Middleware\ClearViewedNotifications::class]);
+
         // Already signed in and opening the sign-in page (e.g. in a new tab):
         // admins go to the admin panel, everyone else to their dashboard.
         $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $request) => $request->user()?->is_admin

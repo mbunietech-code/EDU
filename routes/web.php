@@ -261,6 +261,8 @@ Route::patch('/profile/hr', [ProfileController::class, 'updateHr'])->name('user.
         Route::get('/my-research/create', [\App\Http\Controllers\Research\ContributorController::class, 'create'])->name('research.contributor.create');
         Route::post('/my-research', [\App\Http\Controllers\Research\ContributorController::class, 'store'])->name('research.contributor.store');
         Route::get('/my-research/{research}/edit', [\App\Http\Controllers\Research\ContributorController::class, 'edit'])->name('research.contributor.edit');
+        // Links in review notifications and emails already sent point here.
+        Route::get('/my-research/{research}', fn (string $research) => redirect()->route('research.contributor.edit', $research))->whereNumber('research');
         Route::put('/my-research/{research}', [\App\Http\Controllers\Research\ContributorController::class, 'update'])->name('research.contributor.update');
         Route::delete('/my-research/{research}', [\App\Http\Controllers\Research\ContributorController::class, 'destroy'])->name('research.contributor.destroy');
         Route::post('/my-research/{research}/submit', [\App\Http\Controllers\Research\ContributorController::class, 'submit'])->name('research.contributor.submit');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Services\NotificationSeen;
 use App\Support\NotificationTarget;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,7 @@ trait ManagesOwnNotifications
     {
         $notification = $request->user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
-        $this->markTeamCopiesRead($notification);
+        app(NotificationSeen::class)->shareWithTeam($notification, $request->user());
 
         $url = NotificationTarget::url($notification, $request->user());
         if ($url !== null) {
@@ -54,7 +55,7 @@ trait ManagesOwnNotifications
     {
         $notification = $request->user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
-        $this->markTeamCopiesRead($notification);
+        app(NotificationSeen::class)->shareWithTeam($notification, $request->user());
 
         return back();
     }
@@ -63,36 +64,9 @@ trait ManagesOwnNotifications
     {
         $unread = $request->user()->unreadNotifications()->limit(500)->get();
         $unread->markAsRead();
-        $unread->each(fn ($n) => $this->markTeamCopiesRead($n));
+        $unread->each(fn ($n) => app(NotificationSeen::class)->shareWithTeam($n, $request->user()));
 
         return back()->with('success', 'All notifications marked as read.');
-    }
-
-    /**
-     * Staff alerts go to every team member as separate copies. When one person has seen it,
-     * the same alert (same type and text, sent within a couple of minutes) counts as seen for the other admins too.
-     * Customers never share notifications.
-     */
-    protected function markTeamCopiesRead(\Illuminate\Notifications\DatabaseNotification $notification): void
-    {
-        if ($this->side() !== 'admin') {
-            return;
-        }
-
-        try {
-            \Illuminate\Notifications\DatabaseNotification::query()
-                ->whereNull('read_at')
-                ->where('type', $notification->type)
-                ->where('data', $notification->getRawOriginal('data'))
-                ->where('id', '!=', $notification->id)
-                ->where('notifiable_type', $notification->notifiable_type)
-                ->where('notifiable_id', '!=', $notification->notifiable_id)
-                ->whereBetween('created_at', [$notification->created_at->copy()->subMinutes(2), $notification->created_at->copy()->addMinutes(2)])
-                ->whereIn('notifiable_id', \App\Models\User::where('is_admin', true)->select('id'))
-                ->update(['read_at' => now()]);
-        } catch (\Throwable $e) {
-            report($e); // the person's own mark-as-read must never fail because of this
-        }
     }
 
     public function destroy(Request $request, string $notificationId)

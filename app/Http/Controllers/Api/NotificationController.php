@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\NotificationSeen;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -36,17 +37,21 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function read(Request $request, string $id): JsonResponse
+    public function read(Request $request, string $id, NotificationSeen $seen): JsonResponse
     {
         $n = $request->user()->notifications()->findOrFail($id);
         $n->markAsRead();
+        $seen->shareWithTeam($n, $request->user());
 
         return response()->json(['message' => 'read']);
     }
 
-    public function readAll(Request $request): JsonResponse
+    public function readAll(Request $request, NotificationSeen $seen): JsonResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $unread = $request->user()->unreadNotifications()->limit(500)->get();
+        $unread->markAsRead();
+        $unread->each(fn ($n) => $seen->shareWithTeam($n, $request->user()));
+        $request->user()->unreadNotifications()->update(['read_at' => now()]); // any beyond the first 500
 
         return response()->json(['message' => 'all read']);
     }
