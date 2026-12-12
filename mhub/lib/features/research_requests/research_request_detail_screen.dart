@@ -67,13 +67,13 @@ class _ResearchRequestDetailScreenState extends ConsumerState<ResearchRequestDet
     }
   }
 
-  Future<String?> _ask(String title, String hint, {bool required = false, int minLength = 0, String action = 'Send'}) async {
-    final c = TextEditingController();
+  Future<String?> _ask(String title, String hint, {bool required = false, int minLength = 0, String action = 'Send', String initial = '', int? maxLength}) async {
+    final c = TextEditingController(text: initial);
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
-        content: TextField(controller: c, minLines: 3, maxLines: 6, autofocus: true, decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder())),
+        content: TextField(controller: c, minLines: 3, maxLines: 6, maxLength: maxLength, autofocus: true, decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder())),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
           FilledButton(
@@ -150,6 +150,28 @@ class _ResearchRequestDetailScreenState extends ConsumerState<ResearchRequestDet
       _message.clear();
       setState(_files.clear);
     }, 'Message sent.');
+  }
+
+  Future<void> _edit(ResearchRequest rr, RrMessage msg) async {
+    final current = msg.body ?? '';
+    final body = await _ask('Edit message', 'Your message', action: 'Save', initial: current, maxLength: 5000, required: msg.files.isEmpty, minLength: 1);
+    if (body == null || body == current.trim()) return;
+    await _run(() => _repo.editMessage(rr.id, msg.id, body), 'Message updated.');
+  }
+
+  Future<void> _delete(ResearchRequest rr, RrMessage msg) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this message?'),
+        content: const Text('Any files attached to it are removed too.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok == true) await _run(() => _repo.deleteMessage(rr.id, msg.id), 'Message deleted.');
   }
 
   @override
@@ -450,7 +472,16 @@ class _ResearchRequestDetailScreenState extends ConsumerState<ResearchRequestDet
                   reverse: true,
                   padding: const EdgeInsets.all(16),
                   itemCount: rr.messages.length,
-                  itemBuilder: (_, i) => _Bubble(msg: rr.messages[rr.messages.length - 1 - i], onFile: _open),
+                  itemBuilder: (_, i) {
+                    final msg = rr.messages[rr.messages.length - 1 - i];
+                    final change = msg.canEdit && !_busy;
+                    return _Bubble(
+                      msg: msg,
+                      onFile: _open,
+                      onEdit: change ? () => _edit(rr, msg) : null,
+                      onDelete: change ? () => _delete(rr, msg) : null,
+                    );
+                  },
                 ),
         ),
         if (rr.canMessage)
@@ -641,9 +672,11 @@ class _FileTile extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.msg, required this.onFile});
+  const _Bubble({required this.msg, required this.onFile, this.onEdit, this.onDelete});
   final RrMessage msg;
   final void Function(RrFile) onFile;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -667,7 +700,7 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${msg.fromTeam ? '${msg.author} · Team' : 'You'} · ${msg.time}',
+            Text('${msg.fromTeam ? '${msg.author} · Team' : 'You'} · ${msg.time}${msg.edited ? ' · edited' : ''}',
                 style: TextStyle(fontSize: 11, color: mine ? const Color(0xFFC7D2FE) : AppColors.gray500)),
             if (msg.body != null && msg.body!.isNotEmpty) ...[
               const SizedBox(height: 2),
@@ -685,6 +718,11 @@ class _Bubble extends StatelessWidget {
                   ]),
                 ),
               ),
+            if (onEdit != null)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(tooltip: 'Edit message', visualDensity: VisualDensity.compact, iconSize: 18, color: fg, icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
+                IconButton(tooltip: 'Delete message', visualDensity: VisualDensity.compact, iconSize: 18, color: fg, icon: const Icon(Icons.delete_outline), onPressed: onDelete),
+              ]),
           ],
         ),
       ),

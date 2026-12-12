@@ -42,6 +42,15 @@ class ResearchRequestsRepository {
     await _api.post('/research-requests/$id/messages', data: form);
   }
 
+  /// Own messages only (the server checks); attached files stay as they are.
+  Future<void> editMessage(int id, int messageId, String body) async {
+    await _api.put('/research-requests/$id/messages/$messageId', data: {'body': body});
+  }
+
+  Future<void> deleteMessage(int id, int messageId) async {
+    await _api.delete('/research-requests/$id/messages/$messageId');
+  }
+
   Future<ResearchRequest> acceptQuote(int id) async => _one(await _api.post('/research-requests/$id/quote/accept'));
 
   Future<ResearchRequest> declineQuote(int id, String reason) async =>

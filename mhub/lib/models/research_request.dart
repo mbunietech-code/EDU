@@ -118,7 +118,7 @@ class RrFile {
 }
 
 class RrMessage {
-  const RrMessage({required this.id, required this.fromTeam, required this.author, this.body, required this.files, required this.time});
+  const RrMessage({required this.id, required this.fromTeam, required this.author, this.body, required this.files, required this.time, this.edited = false, this.canEdit = false});
 
   final int id;
   final bool fromTeam;
@@ -126,6 +126,8 @@ class RrMessage {
   final String? body;
   final List<RrFile> files;
   final String time;
+  final bool edited;
+  final bool canEdit;
 
   factory RrMessage.fromJson(Map<String, dynamic> j) => RrMessage(
         id: _int(j['id']),
@@ -136,6 +138,8 @@ class RrMessage {
             .map((e) => RrFile.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(),
         time: j['time'] as String? ?? '',
+        edited: j['edited'] == true,
+        canEdit: j['can_edit'] == true,
       );
 }
 
