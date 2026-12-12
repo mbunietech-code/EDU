@@ -710,6 +710,22 @@ Route::prefix('admin')
             });
 
         // --- Research library -----------------------------------------
+        // --- Research instructors: only their assigned work, student's name hidden ---
+        Route::controller(\App\Http\Controllers\Admin\ResearchSupervisionController::class)
+            ->prefix('research-supervision')->name('research-supervision.')
+            ->middleware('can:research_requests.supervise')
+            ->whereNumber(['researchRequest', 'file', 'message'])
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{researchRequest}', 'show')->name('show');
+                Route::get('/{researchRequest}/files/{file}', 'file')->name('file');
+                Route::post('/{researchRequest}/messages', 'message')->middleware('throttle:30,1')->name('message');
+                Route::put('/{researchRequest}/messages/{message}', 'updateMessage')->middleware('throttle:30,1')->name('message.update');
+                Route::delete('/{researchRequest}/messages/{message}', 'destroyMessage')->middleware('throttle:30,1')->name('message.destroy');
+                Route::post('/{researchRequest}/deliver', 'deliver')->middleware('throttle:20,1')->name('deliver');
+                Route::post('/{researchRequest}/stage', 'stage')->middleware('throttle:30,1')->name('stage');
+            });
+
         // --- Research work requests (customers ordering research work) ---------
         Route::prefix('research-requests')->name('research-requests.')->whereNumber(['researchRequest', 'file', 'stage', 'message'])->group(function () {
             $rr = \App\Http\Controllers\Admin\ResearchRequestController::class;

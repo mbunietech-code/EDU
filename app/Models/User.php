@@ -290,6 +290,17 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // --- Learning (ROOM) ------------------------------------------------
+    /**
+     * A research instructor who works only on what is assigned to them and is
+     * never told who the student is: the supervise permission without "view".
+     */
+    public function supervisesResearchOnly(): bool
+    {
+        return (bool) $this->is_admin
+            && $this->hasPermission('research_requests.supervise')
+            && ! $this->hasPermission('research_requests.view');
+    }
+
     /** Admin-granted instructor flag (users.can_teach). */
     public function isInstructor(): bool
     {

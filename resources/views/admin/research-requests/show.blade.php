@@ -1,5 +1,9 @@
 <x-layouts.admin :title="$rr->reference.' · '.$rr->title" header="Research">
 
+    @if ($rr->quote_status === 'accepted' && ! $rr->assigned_to && $rr->isActive())
+        <x-mbui.alert type="warning" class="mb-4">The student accepted the price. <a href="#assigned_to" class="font-semibold underline">Choose an instructor</a> to supervise this work until it is finished.</x-mbui.alert>
+    @endif
+
     <div class="mbui-page-header">
         <div class="min-w-0">
             <a href="{{ route('admin.research-requests.index') }}" class="mbui-anchor text-sm">&larr; Research requests</a>
@@ -313,12 +317,12 @@
                 @if ($canManage)
                     <form method="POST" action="{{ route('admin.research-requests.assign', $rr) }}" class="mt-3">
                         @csrf
-                        <label for="assigned_to" class="mbui-label">Assigned researcher</label>
+                        <label for="assigned_to" class="mbui-label">Instructor (supervises this work)</label>
                         <div class="mt-1 flex gap-2">
                             <select id="assigned_to" name="assigned_to" class="mbui-input">
                                 <option value="">Nobody yet</option>
                                 @foreach ($people as $p)
-                                    <option value="{{ $p->id }}" @selected((int) $rr->assigned_to === $p->id)>{{ $p->name }}{{ $p->job_title ? ' — '.$p->job_title : '' }}</option>
+                                    <option value="{{ $p->id }}" @selected((int) $rr->assigned_to === $p->id)>{{ $p->name }}{{ $p->job_title ? ' — '.$p->job_title : '' }}{{ $p->supervisesResearchOnly() ? ' (student name hidden)' : '' }}</option>
                                 @endforeach
                             </select>
                             <x-mbui.button type="submit" variant="secondary">Save</x-mbui.button>

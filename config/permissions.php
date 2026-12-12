@@ -68,6 +68,7 @@ return [
         'Research work requests' => [
             'research_requests.view'   => 'View research work requests: board, details, files, messages & internal notes',
             'research_requests.manage' => 'Move stages, quote, assign, reply, upload drafts/finals & set up the process stages',
+            'research_requests.supervise' => 'Instructor: supervise only the work assigned to them, with the student\'s name hidden (give it WITHOUT "view")',
         ],
 
         'Documents' => [

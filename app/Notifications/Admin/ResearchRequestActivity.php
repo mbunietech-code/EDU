@@ -27,13 +27,17 @@ class ResearchRequestActivity extends Notification implements ShouldQueue
 
     public function toDatabase($notifiable): array
     {
+        // An instructor is never told who the student is, and gets their own page.
+        $hidden = $notifiable instanceof \App\Models\User && $notifiable->supervisesResearchOnly();
+        $safe = fn (string $text) => $hidden ? $this->request->hideStudent($text) : $text;
+
         return [
             'type' => 'research_request_admin',
             'event' => $this->event,
             'research_request_id' => $this->request->id,
-            'title' => $this->request->reference.' · '.$this->request->title,
-            'message' => $this->message,
-            'url' => route('admin.research-requests.show', $this->request->id),
+            'title' => $safe($this->request->reference.' · '.$this->request->title),
+            'message' => $safe($this->message),
+            'url' => route($hidden ? 'admin.research-supervision.show' : 'admin.research-requests.show', $this->request->id),
         ];
     }
 }

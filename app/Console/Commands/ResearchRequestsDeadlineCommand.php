@@ -40,7 +40,7 @@ class ResearchRequestsDeadlineCommand extends Command
                 $message = 'Deadline: '.$rr->reference.' "'.$rr->title.'" '.$when.' (now at '.($rr->stage?->name ?? 'Received').', '.$rr->progress.'%).';
 
                 $assignee = $rr->assignee;
-                $recipients = $assignee && $assignee->status === 'active' && $assignee->hasPermission('research_requests.view')
+                $recipients = $assignee && $assignee->status === 'active' && ($assignee->hasPermission('research_requests.view') || $assignee->hasPermission('research_requests.supervise'))
                     ? collect([$assignee])
                     : AdminNotifications::recipients('research_requests.view');
 

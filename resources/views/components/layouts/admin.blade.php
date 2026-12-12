@@ -39,7 +39,7 @@
                     $systemSectionVisible = $canAny('settings.manage', 'chatbot.manage', 'finance.access', 'vault.view', 'database.access', 'ai.access', 'team.manage');
                     $adminNavSection = match (true) {
                         request()->routeIs('admin.tasks.*', 'admin.assets.*') => 'company',
-                        request()->routeIs('admin.research-requests.*', 'admin.users.*', 'admin.products.*', 'admin.plans.*', 'admin.accounts.*', 'admin.tools.*', 'admin.scholarships.*', 'admin.research.*', 'library.*', 'research.contributor.*') => 'management',
+                        request()->routeIs('admin.research-requests.*', 'admin.research-supervision.*', 'admin.users.*', 'admin.products.*', 'admin.plans.*', 'admin.accounts.*', 'admin.tools.*', 'admin.scholarships.*', 'admin.research.*', 'library.*', 'research.contributor.*') => 'management',
                         request()->routeIs('admin.learning.*', 'studio.*', 'learn.*') => 'learning',
                         request()->routeIs('admin.orders.*', 'admin.payments.*', 'admin.chat.*', 'admin.team-chat.*', 'admin.contact-messages.*', 'admin.payment-methods.*', 'admin.subscriptions.*') => 'operations',
                         request()->routeIs('admin.reports.*', 'admin.notifications.*') => 'insights',
@@ -140,6 +140,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                 </x-admin.sidebar-link>
                 @endcan
+
+                @if ($me->supervisesResearchOnly())
+                <x-admin.sidebar-link :route="route('admin.research-supervision.index')" :active="request()->routeIs('admin.research-supervision.*')" label="My supervised work">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </x-admin.sidebar-link>
+                @endif
 
                 @can('research_requests.view')
                 <x-admin.sidebar-link :route="route('admin.research-requests.index')" :active="request()->routeIs('admin.research-requests.*')" label="Research requests"

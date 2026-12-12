@@ -191,6 +191,37 @@ class ResearchRequest extends Model
             ->latest('id');
     }
 
+    // --- What an instructor sees -------------------------------------------
+
+    /** @var list<string>|null Names of the files the student uploaded (they often carry the student's name). */
+    private ?array $studentFileNames = null;
+
+    /**
+     * Text with the student taken out: e-mail, name (and each part of it) and
+     * the names of their files. Best effort: what is written inside a file, or
+     * a nickname, cannot be caught.
+     */
+    public function hideStudent(?string $text): ?string
+    {
+        if ($text === null || $text === '') {
+            return $text;
+        }
+
+        $this->studentFileNames ??= $this->files()->where('user_id', $this->user_id)->pluck('original_name')->all();
+        $student = $this->user;
+
+        $text = str_ireplace(array_filter([$student?->email]), '[student]', $text);
+        $text = str_ireplace($this->studentFileNames, 'attached file', $text);
+
+        $name = trim((string) $student?->name);
+        $parts = array_filter(preg_split('/\s+/u', $name) ?: [], fn ($p) => mb_strlen($p) >= 3);
+        foreach (array_filter(array_merge([$name], $parts)) as $term) {
+            $text = preg_replace('/(?<![\pL\pN])'.preg_quote($term, '/').'(?![\pL\pN])/iu', '[student]', $text) ?? $text;
+        }
+
+        return $text;
+    }
+
     // --- State -------------------------------------------------------------
 
     public function isActive(): bool
@@ -345,7 +376,7 @@ class ResearchRequest extends Model
         return User::query()->where('is_admin', true)->where('is_guest', false)->where('status', 'active')
             ->orderByRaw('job_title IS NULL')->orderBy('job_title')->orderBy('name')
             ->get(['id', 'name', 'job_title', 'role', 'permissions', 'is_admin'])
-            ->filter(fn (User $u) => $u->hasPermission('research_requests.view'))
+            ->filter(fn (User $u) => $u->hasPermission('research_requests.view') || $u->hasPermission('research_requests.supervise'))
             ->values();
     }
 

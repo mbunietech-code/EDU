@@ -248,7 +248,7 @@ class ResearchRequestService
 
     public function assign(ResearchRequest $request, User $admin, ?User $assignee): void
     {
-        if ($assignee && ! ($assignee->is_admin && $assignee->hasPermission('research_requests.view'))) {
+        if ($assignee && ! ($assignee->is_admin && ($assignee->hasPermission('research_requests.view') || $assignee->hasPermission('research_requests.supervise')))) {
             throw ValidationException::withMessages(['assigned_to' => 'Pick a team member who can open research requests.']);
         }
 
@@ -646,7 +646,17 @@ class ResearchRequestService
         $request->loadMissing('assignee');
         $assignee = $request->assignee;
 
-        $recipients = $assignee && $assignee->is_admin && $assignee->status === 'active' && $assignee->hasPermission('research_requests.view')
+        $available = $assignee && $assignee->is_admin && $assignee->status === 'active'
+            && ($assignee->hasPermission('research_requests.view') || $assignee->hasPermission('research_requests.supervise'));
+        // Price talk is for the coordinators, not for an instructor.
+        if ($available && in_array($event, ['quote_accepted', 'quote_declined'], true) && $assignee->supervisesResearchOnly()) {
+            $available = false;
+        }
+        if ($event === 'quote_accepted' && ! $assignee) {
+            $message .= ' Choose an instructor to supervise the work.';
+        }
+
+        $recipients = $available
             ? collect([$assignee])
             : AdminNotifications::recipients('research_requests.view');
 

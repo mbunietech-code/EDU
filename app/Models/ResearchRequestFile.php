@@ -92,6 +92,14 @@ class ResearchRequestFile extends Model
         };
     }
 
+    /** The file's name as an instructor may see it: the student's own uploads are renamed. */
+    public function nameForInstructor(ResearchRequest $request): string
+    {
+        return (int) $this->user_id === (int) $request->user_id
+            ? 'student-file-'.$this->id.($this->extension() !== '' ? '.'.$this->extension() : '')
+            : (string) $request->hideStudent($this->original_name);
+    }
+
     public function extension(): string
     {
         return strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION));

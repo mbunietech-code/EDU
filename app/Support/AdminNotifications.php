@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
  */
 final class AdminNotifications
 {
-    /** Notification class => permission needed to receive and see it. */
+    /** Notification class => permission needed to receive and see it (a list: any one of them). */
     public const PERMISSIONS = [
         NewOrder::class => 'orders.view',
         NewPaymentProof::class => 'payments.view',
@@ -33,7 +33,7 @@ final class AdminNotifications
         ErrorOccurred::class => 'error_logs.view',
         \App\Notifications\Admin\SecurityAlert::class => 'settings.manage',
         \App\Notifications\Admin\NewResearchRequest::class => 'research_requests.view',
-        \App\Notifications\Admin\ResearchRequestActivity::class => 'research_requests.view',
+        \App\Notifications\Admin\ResearchRequestActivity::class => ['research_requests.view', 'research_requests.supervise'],
     ];
 
     /**
@@ -53,7 +53,10 @@ final class AdminNotifications
     /** @return Collection<int,User> */
     public static function recipientsFor(string $notificationClass): Collection
     {
-        return self::recipients(self::PERMISSIONS[$notificationClass]);
+        return collect((array) self::PERMISSIONS[$notificationClass])
+            ->flatMap(fn (string $permission) => self::recipients($permission))
+            ->unique('id')
+            ->values();
     }
 
     /**
@@ -67,7 +70,7 @@ final class AdminNotifications
         $hidden = [];
         foreach (self::PERMISSIONS as $class => $permission) {
             // is_admin first: a demoted admin whose old role still says super_admin is a customer now.
-            if (! $user->is_admin || ! $user->hasPermission($permission)) {
+            if (! $user->is_admin || ! collect((array) $permission)->contains(fn (string $p) => $user->hasPermission($p))) {
                 $hidden[] = $class;
             }
         }
