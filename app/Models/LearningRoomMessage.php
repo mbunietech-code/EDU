@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class LearningRoomMessage extends Model
 {
     protected $fillable = [
-        'learning_room_id', 'learning_room_session_id', 'user_id', 'type', 'body',
+        'learning_room_id', 'learning_room_session_id', 'user_id', 'reply_to_id', 'type', 'body',
         'is_answered', 'answered_by', 'answered_at', 'is_deleted', 'breakout_number',
     ];
 
@@ -41,6 +41,12 @@ class LearningRoomMessage extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The chat message this one answers. */
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reply_to_id');
     }
 
     public function answerer(): BelongsTo

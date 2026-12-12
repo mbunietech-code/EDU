@@ -92,11 +92,12 @@ class ResearchRequestController extends Controller
         $rr = $this->owned($request, $researchRequest);
         $request->validate([
             'body' => ['nullable', 'string', 'max:5000'],
+            'reply_to_id' => ['nullable', 'integer'],
             'files' => ['nullable', 'array', 'max:'.ResearchRequestFile::MAX_FILES],
             'files.*' => ResearchRequestFile::rule(),
         ]);
 
-        $msg = $this->service->customerMessage($rr, $request->user(), $request->input('body'), $request->file('files', []));
+        $msg = $this->service->customerMessage($rr, $request->user(), $request->input('body'), $request->file('files', []), $request->integer('reply_to_id') ?: null);
 
         return response()->json(['data' => $this->messageRow($rr, $msg->load(['user', 'files']))], 201);
     }
@@ -254,7 +255,7 @@ class ResearchRequestController extends Controller
     {
         $rr->load([
             'stage', 'assignee:id,name,job_title',
-            'messages' => fn ($q) => $q->forCustomer()->with(['user:id,name,is_admin', 'files' => fn ($f) => $f->forCustomer()]),
+            'messages' => fn ($q) => $q->forCustomer()->with(['user:id,name,is_admin', 'replyTo.user:id,name', 'files' => fn ($f) => $f->forCustomer()]),
             'events' => fn ($q) => $q->forCustomer()->with('toStage'),
         ]);
         $files = $rr->files()->forCustomer()->get();
@@ -309,8 +310,18 @@ class ResearchRequestController extends Controller
     {
         $viewer = request()->user();
 
+        // Never quote a staff-only note to the customer.
+        $quoted = $m->reply_to_id ? $m->replyTo : null;
+        $quoted = $quoted?->is_internal ? null : $quoted;
+
         return [
             'id' => $m->id,
+            'reply_to' => $m->reply_to_id ? [
+                'id' => $quoted?->id,
+                'author' => $quoted ? ($quoted->is_from_admin ? ($quoted->user?->name ?? 'MbunieEduHub team') : 'You') : null,
+                'body' => $quoted?->quoteText(),
+                'is_deleted' => $quoted === null,
+            ] : null,
             'from_team' => (bool) $m->is_from_admin,
             'author' => $m->is_from_admin ? ($m->user?->name ?? 'MbunieEduHub team') : 'You',
             'body' => $m->body,

@@ -852,9 +852,10 @@ class LearningController extends Controller
         $data = $request->validate([
             'type' => ['required', 'string', 'in:chat,question'],
             'body' => ['required', 'string', 'max:'.RoomService::MAX_MESSAGE_LENGTH],
+            'reply_to_id' => ['nullable', 'integer'],
         ]);
 
-        $message = app(RoomService::class)->postMessage($room, $user, $data['type'], $data['body']);
+        $message = app(RoomService::class)->postMessage($room, $user, $data['type'], $data['body'], $data['reply_to_id'] ?? null);
 
         return response()->json(app(RoomService::class)->messagePayload($message->setRelation('room', $room), $user), 201);
     }

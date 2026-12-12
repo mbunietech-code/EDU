@@ -107,7 +107,7 @@ class ResearchRequestController extends Controller
         $rr = $this->owned($request, $researchRequest);
         $request->validate($this->messageRules());
 
-        $this->service->customerMessage($rr, $request->user(), $request->input('body'), $request->file('files', []));
+        $this->service->customerMessage($rr, $request->user(), $request->input('body'), $request->file('files', []), $request->integer('reply_to_id') ?: null);
 
         return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('success', 'Message sent.');
     }
@@ -213,6 +213,7 @@ class ResearchRequestController extends Controller
     {
         return [
             'body' => ['nullable', 'string', 'max:5000'],
+            'reply_to_id' => ['nullable', 'integer'],
             'files' => ['nullable', 'array', 'max:'.ResearchRequestFile::MAX_FILES],
             'files.*' => ResearchRequestFile::rule(),
         ];

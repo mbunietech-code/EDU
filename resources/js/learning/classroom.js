@@ -282,6 +282,7 @@ window.learnClassroom = (cfg = {}) => {
     unread: { chat: 0, qa: 0, polls: 0 },
     qaFilter: 'all',
     drafts: { chat: '', question: '' },
+    replyingTo: null, // the chat message being answered
     announceMode: false,
     sending: { chat: false, question: false },
     composerError: { chat: '', question: '' },
@@ -448,6 +449,24 @@ window.learnClassroom = (cfg = {}) => {
 
     get chatMessages() {
         return this.messages.filter((m) => m.type === 'chat');
+    },
+
+    startReply(m) {
+        this.replyingTo = m;
+        this.announceMode = false;
+        this.$nextTick(() => document.getElementById('chat-input')?.focus());
+    },
+
+    /** The quoted line of a reply. The loaded message wins: it may have been removed since the reply arrived. */
+    quoteOf(m) {
+        if (!m.reply_to) return { name: '', body: '', is_deleted: true };
+        const target = this.messages.find((x) => x.id === m.reply_to.id);
+
+        return target && target.is_deleted ? { ...m.reply_to, is_deleted: true } : m.reply_to;
+    },
+
+    showQuoted(m) {
+        document.getElementById('room-msg-' + (m.reply_to && m.reply_to.id))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     },
 
     /** My own chat message (shown on the right). */
@@ -2280,6 +2299,7 @@ window.learnClassroom = (cfg = {}) => {
             if (!(await this.handleTokenResult(result))) return;
             // Chat belongs to the room: start the new room's chat from scratch.
             this.messages = [];
+            this.replyingTo = null;
             this.lastId = 0;
             this.cursor = null;
             this.unread.chat = 0;
@@ -3752,13 +3772,14 @@ window.learnClassroom = (cfg = {}) => {
 
         const announce = draftKey === 'chat' && this.announceMode && this.isManager && this.urls.studio;
         this.sending[draftKey] = true;
+        const reply = draftKey === 'chat' && !announce ? this.replyingTo : null;
 
         try {
             const response = await fetch(announce ? this.urls.studio.announce : this.urls.messages.store, {
                 method: 'POST',
                 headers: jsonHeaders(),
                 credentials: 'same-origin',
-                body: JSON.stringify(announce ? { body } : { type: draftKey, body }),
+                body: JSON.stringify(announce ? { body } : { type: draftKey, body, reply_to_id: reply ? reply.id : null }),
             });
             const data = await readJson(response);
 
@@ -3770,6 +3791,7 @@ window.learnClassroom = (cfg = {}) => {
             }
 
             this.drafts[draftKey] = '';
+            if (reply && this.replyingTo && this.replyingTo.id === reply.id) this.replyingTo = null;
             if (data && data.id && data.type) {
                 this.upsertMessage(data, false);
             } else if (data && data.message && data.message.id) {

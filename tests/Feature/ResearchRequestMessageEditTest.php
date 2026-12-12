@@ -287,6 +287,56 @@ class ResearchRequestMessageEditTest extends TestCase
         $this->assertNull($message->fresh());
     }
 
+    public function test_both_sides_reply_and_the_quote_shows(): void
+    {
+        $question = $this->fromStaff('Which chapter first?');
+
+        $this->actingAs($this->customer)
+            ->get(route('user.research-requests.show', $this->rr))->assertOk()->assertSee('aria-label="Reply"', false);
+        $this->post(route('user.research-requests.message', $this->rr), ['body' => 'Chapter one', 'reply_to_id' => $question->id])
+            ->assertSessionHas('success');
+        $answer = ResearchRequestMessage::query()->latest('id')->firstOrFail();
+        $this->assertSame($question->id, (int) $answer->reply_to_id);
+        $this->get(route('user.research-requests.show', $this->rr))->assertSee('href="#msg-'.$question->id.'"', false);
+
+        $this->actingAs($this->staff)
+            ->post(route('admin.research-requests.message', $this->rr), ['body' => 'Noted', 'reply_to_id' => $answer->id])
+            ->assertSessionHas('success');
+        $this->get(route('admin.research-requests.show', $this->rr))->assertOk()->assertSee('href="#msg-'.$answer->id.'"', false);
+
+        $this->service->deleteStaffMessage($this->rr, $this->staff, $question);
+        $this->actingAs($this->customer)->get(route('user.research-requests.show', $this->rr))->assertSee('Message deleted');
+
+        Sanctum::actingAs($this->customer);
+        $this->postJson('/api/research-requests/'.$this->rr->id.'/messages', ['body' => 'From the app', 'reply_to_id' => $answer->id])
+            ->assertCreated()
+            ->assertJsonPath('data.reply_to.author', 'You')
+            ->assertJsonPath('data.reply_to.body', 'Chapter one');
+    }
+
+    public function test_a_reply_cannot_quote_hidden_or_foreign_messages(): void
+    {
+        $note = $this->fromStaff('Staff only secret', internal: true);
+        $theirs = $this->requestFor(User::factory()->create());
+        $foreign = $this->service->staffMessage($theirs, $this->staff, 'Other request');
+        $count = ResearchRequestMessage::count();
+        $url = route('user.research-requests.message', $this->rr);
+
+        $this->actingAs($this->customer);
+        $this->post($url, ['body' => 'x', 'reply_to_id' => $note->id])->assertSessionHasErrors('reply_to_id');
+        $this->post($url, ['body' => 'x', 'reply_to_id' => $foreign->id])->assertSessionHasErrors('reply_to_id');
+
+        // Staff may answer a note with a note, never with something the customer reads.
+        $this->actingAs($this->staff);
+        $admin = route('admin.research-requests.message', $this->rr);
+        $this->post($admin, ['body' => 'Public', 'reply_to_id' => $note->id])->assertSessionHasErrors('reply_to_id');
+        $this->assertSame($count, ResearchRequestMessage::count());
+        $this->post($admin, ['body' => 'Private', 'internal' => 1, 'reply_to_id' => $note->id])->assertSessionHas('success');
+
+        $this->actingAs($this->customer)->get(route('user.research-requests.show', $this->rr))
+            ->assertDontSee('Staff only secret')->assertDontSee('Private');
+    }
+
     public function test_app_edits_a_message_and_sees_the_edited_flags(): void
     {
         $message = $this->fromCustomer();

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * A message on a research work request: customer ↔ team. Internal notes
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ResearchRequestMessage extends Model
 {
-    protected $fillable = ['research_request_id', 'user_id', 'is_from_admin', 'is_internal', 'body'];
+    protected $fillable = ['research_request_id', 'user_id', 'reply_to_id', 'is_from_admin', 'is_internal', 'body'];
 
     protected $casts = [
         'is_from_admin' => 'boolean',
@@ -29,6 +30,18 @@ class ResearchRequestMessage extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The message this one answers; null when it is not a reply or that message was deleted. */
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reply_to_id');
+    }
+
+    /** One short line of this message, shown above the replies to it. */
+    public function quoteText(): string
+    {
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', (string) $this->body)) ?: 'Attachment', 120);
     }
 
     public function files(): HasMany

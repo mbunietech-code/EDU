@@ -173,26 +173,34 @@
             </section>
 
             {{-- Messages --}}
-            <section id="messages" class="mbui-card p-5 sm:p-6">
+            @php($byId = $rr->messages->keyBy('id'))
+            @php($authorOf = fn ($m) => $m->is_from_admin ? ($m->user?->name ?? 'MbunieEduHub team') : 'You')
+            @php($answering = $byId->get((int) old('reply_to_id')))
+            <section id="messages" class="mbui-card p-5 sm:p-6" x-data="{ reply: {{ \Illuminate\Support\Js::from($answering ? ['id' => $answering->id, 'name' => $authorOf($answering), 'text' => $answering->quoteText()] : null) }} }">
                 <h2 class="text-sm font-semibold text-gray-900">Messages with the team</h2>
                 <div class="mt-4 max-h-[32rem] space-y-3 overflow-y-auto pr-1" x-data x-init="$el.scrollTop = $el.scrollHeight">
                     @forelse ($rr->messages as $msg)
                         @php($mine = ! $msg->is_from_admin)
                         @php($editable = $rr->isActive() && $msg->wasSentBy(auth()->user(), asStaff: false))
-                        <div @class(['flex', 'justify-end' => $mine]) x-data="{ editing: {{ (int) old('edit_message_id') === $msg->id ? 'true' : 'false' }} }">
+                        <div id="msg-{{ $msg->id }}" @class(['flex', 'justify-end' => $mine]) x-data="{ editing: {{ (int) old('edit_message_id') === $msg->id ? 'true' : 'false' }} }">
                             <div :class="editing && 'w-full'" @class(['max-w-[85%] rounded-2xl px-4 py-2.5', 'rounded-br-sm bg-indigo-600 text-white' => $mine, 'rounded-bl-sm bg-gray-100 text-gray-900' => ! $mine])>
                                 <p @class(['text-xs', 'text-indigo-100' => $mine, 'text-gray-500' => ! $mine])>
                                     {{ $mine ? 'You' : ($msg->user?->name ?? 'MbunieEduHub team').' · Team' }} · {{ $msg->created_at->diffForHumans() }}
                                     @if ($msg->edited_at)<span title="{{ \App\Support\MessageTime::label($msg->edited_at) }}">· edited</span>@endif
                                 </p>
+                                @if ($msg->reply_to_id)
+                                    @php($target = $byId->get($msg->reply_to_id))
+                                    <x-research-requests.quote :target="$target" :author="$target ? $authorOf($target) : null" />
+                                @endif
                                 @if ($msg->body)<p x-show="! editing" class="mt-0.5 whitespace-pre-line text-sm [overflow-wrap:anywhere]">{{ $msg->body }}</p>@endif
                                 @foreach ($msg->files as $file)
                                     <a href="{{ route('user.research-requests.file', [$rr, $file]) }}" @class(['mt-1.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium', 'bg-white/15 hover:bg-white/25' => $mine, 'bg-white hover:bg-gray-50' => ! $mine])>
                                         <x-research-requests.icon name="paperclip" class="h-3.5 w-3.5" /> <span class="truncate">{{ $file->original_name }}</span><span class="shrink-0 opacity-70">{{ $file->sizeLabel() }}</span>
                                     </a>
                                 @endforeach
-                                @if ($editable)
-                                    <x-research-requests.edit-message :message="$msg" :action="route('user.research-requests.message.update', [$rr, $msg])" />
+                                @if ($rr->isActive())
+                                    <x-research-requests.edit-message :message="$msg" :action="$editable ? route('user.research-requests.message.update', [$rr, $msg]) : null"
+                                        :reply="['id' => $msg->id, 'name' => $authorOf($msg), 'text' => $msg->quoteText()]" />
                                 @endif
                             </div>
                         </div>
@@ -204,6 +212,7 @@
                 @if ($rr->isActive())
                     <form method="POST" action="{{ route('user.research-requests.message', $rr) }}" enctype="multipart/form-data" class="mt-4 border-t border-gray-100 pt-4" x-data="{ n: 0 }">
                         @csrf
+                        <x-research-requests.replying-to />
                         <label for="body" class="sr-only">Message</label>
                         <textarea id="body" name="body" rows="3" maxlength="5000" class="mbui-input" placeholder="Write to the team…">{{ old('body') }}</textarea>
                         <div class="mt-2 flex flex-wrap items-center justify-between gap-2">

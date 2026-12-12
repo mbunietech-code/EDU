@@ -515,6 +515,37 @@ class LearnerRoomsTest extends TestCase
     }
 
     // --- Messages ----------------------------------------------------------------
+    public function test_chat_reply_quotes_a_message_of_the_same_room_only(): void
+    {
+        $host = $this->instructor();
+        $learner = $this->member();
+        $room = $this->liveRoom($host);
+        $other = $this->liveRoom($host);
+        $service = $this->service();
+        $service->join($room, $learner);
+        $asked = $service->postMessage($room, $host, 'chat', 'Any questions?');
+        $elsewhere = $service->postMessage($other, $host, 'chat', 'Other class');
+        $url = route('learn.rooms.messages.store', $room);
+        $this->actingAs($learner);
+
+        $reply = $this->postJson($url, ['type' => 'chat', 'body' => 'Yes, one', 'reply_to_id' => $asked->id])
+            ->assertCreated()
+            ->assertJsonPath('reply_to.id', $asked->id)
+            ->assertJsonPath('reply_to.name', $host->name)
+            ->assertJsonPath('reply_to.body', 'Any questions?');
+        $this->getJson(route('learn.rooms.feed', $room))->assertJsonPath('messages.1.reply_to.id', $asked->id)
+            ->assertJsonPath('messages.0.reply_to', null);
+
+        $this->postJson($url, ['type' => 'chat', 'body' => 'Sneaky', 'reply_to_id' => $elsewhere->id])->assertStatus(422);
+
+        $service->deleteMessage($asked->setRelation('room', $room), $host);
+        $this->getJson(route('learn.rooms.feed', $room))
+            ->assertJsonPath('messages.1.reply_to.is_deleted', true)
+            ->assertJsonPath('messages.1.reply_to.body', '');
+        $this->postJson($url, ['type' => 'chat', 'body' => 'Late', 'reply_to_id' => $asked->id])->assertStatus(422);
+        $this->assertSame($asked->id, (int) LearningRoomMessage::findOrFail($reply->json('id'))->reply_to_id);
+    }
+
     public function test_store_chat_and_question_messages(): void
     {
         $host = $this->instructor();

@@ -112,7 +112,7 @@
             </template>
             {{-- Chat bubbles: mine on the right, everyone else on the left (consecutive messages grouped). --}}
             <template x-for="(m, i) in chatMessages" :key="m.id">
-                <div class="group flex items-end gap-2"
+                <div class="group flex items-end gap-2" :id="'room-msg-' + m.id"
                     :class="[isMine(m) ? 'flex-row-reverse' : '', startsGroup(i) ? 'mt-3' : 'mt-0.5']">
                     {{-- Avatar (others only, on the first message of a group) --}}
                     <div class="h-7 w-7 shrink-0" x-show="!isMine(m)" aria-hidden="true">
@@ -132,6 +132,12 @@
                                 !isMine(m) && endsGroup(i) ? 'rounded-bl-sm' : '',
                                 m.is_deleted ? 'opacity-70' : '',
                             ]">
+                            <template x-if="!m.is_deleted && m.reply_to">
+                                <button type="button" @click="showQuoted(m)" class="mb-1 block w-full rounded-md border-l-2 border-current bg-black/20 px-2 py-1 text-left text-xs">
+                                    <span class="block font-semibold" x-show="!quoteOf(m).is_deleted" x-text="quoteOf(m).name"></span>
+                                    <span class="block truncate opacity-80" x-text="quoteOf(m).is_deleted ? 'Message removed' : quoteOf(m).body"></span>
+                                </button>
+                            </template>
                             <p x-show="!m.is_deleted" class="whitespace-pre-wrap [overflow-wrap:anywhere]">@include('learn.rooms.partials.classroom-linked-text', ['text' => 'm.body'])</p>
                             <p x-show="m.is_deleted" class="italic" :class="isMine(m) ? 'text-indigo-100' : 'text-gray-400'">Message removed</p>
                             <p class="mt-0.5 text-right text-[10px] leading-none" :class="isMine(m) ? 'text-indigo-200' : 'text-gray-500'" x-text="formatTime(m.created_at)"></p>
@@ -139,6 +145,11 @@
                     </div>
 
                     <div class="mb-1 flex shrink-0 items-center" :class="isMine(m) ? 'flex-row-reverse' : ''">
+                        <button type="button" x-show="canChat && !m.is_deleted" @click="startReply(m)"
+                            class="rounded p-1 text-gray-500 opacity-100 hover:bg-gray-800 hover:text-gray-200 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                            aria-label="Reply" title="Reply">
+                            @include('learn.rooms.partials.icon', ['name' => 'reply', 'class' => 'h-4 w-4'])
+                        </button>
                         <button type="button" x-show="!m.is_deleted && m.body" @click="copyMessage(m)"
                             class="rounded p-1 opacity-100 hover:bg-gray-800 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                             :class="copiedId === m.id ? 'text-gray-500 lg:opacity-100' : 'text-gray-500 hover:text-gray-200'"
@@ -159,6 +170,15 @@
         <form class="shrink-0 border-t border-gray-800 p-3" @submit.prevent="send('chat')">
             <template x-if="canChat">
                 <div>
+                    <div x-show="replyingTo && !announceMode" x-cloak class="mb-2 flex items-start gap-2 rounded-md border-l-2 border-indigo-500 bg-gray-800/70 px-3 py-1.5 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-gray-100">Replying to <span x-text="replyingTo?.user?.name"></span></p>
+                            <p class="truncate text-gray-400" x-text="replyingTo?.body"></p>
+                        </div>
+                        <button type="button" @click="replyingTo = null" class="rounded p-1 text-gray-400 hover:text-white" aria-label="Cancel reply" title="Cancel reply">
+                            @include('learn.rooms.partials.icon', ['name' => 'x', 'class' => 'h-4 w-4'])
+                        </button>
+                    </div>
                     <label for="chat-input" class="sr-only" x-text="announceMode ? 'Announcement' : 'Message'">Message</label>
                     <div class="flex items-end gap-2">
                         <textarea id="chat-input" x-model="drafts.chat" rows="2" :maxlength="cfg.maxMessageLength"

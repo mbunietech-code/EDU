@@ -197,12 +197,13 @@ class ResearchRequestController extends Controller
         $request->validate([
             'body' => ['nullable', 'string', 'max:5000'],
             'internal' => ['nullable', 'boolean'],
+            'reply_to_id' => ['nullable', 'integer'],
             'files' => ['nullable', 'array', 'max:'.ResearchRequestFile::MAX_FILES],
             'files.*' => ResearchRequestFile::rule(),
         ]);
         $internal = $request->boolean('internal');
 
-        $this->service->staffMessage($researchRequest, $request->user(), $request->input('body'), $request->file('files', []), $internal);
+        $this->service->staffMessage($researchRequest, $request->user(), $request->input('body'), $request->file('files', []), $internal, $request->integer('reply_to_id') ?: null);
 
         return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')
             ->with('success', $internal ? 'Internal note saved (the customer cannot see it).' : 'Message sent to the customer.');

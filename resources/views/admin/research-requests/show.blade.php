@@ -92,7 +92,10 @@
             </section>
 
             {{-- Messages & internal notes --}}
-            <section id="messages" class="mbui-card p-5 sm:p-6">
+            @php($byId = $rr->messages->keyBy('id'))
+            @php($authorOf = fn ($m) => $m->user?->name ?? 'Former user')
+            @php($answering = $byId->get((int) old('reply_to_id')))
+            <section id="messages" class="mbui-card p-5 sm:p-6" x-data="{ internal: {{ old('internal') || $answering?->is_internal ? 'true' : 'false' }}, reply: {{ \Illuminate\Support\Js::from($answering ? ['id' => $answering->id, 'name' => $authorOf($answering), 'text' => $answering->quoteText(), 'internal' => $answering->is_internal] : null) }} }">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-gray-900">Messages with {{ $rr->user?->name ?? 'the customer' }}</h2>
                     <span class="text-xs text-gray-500"><span class="inline-block h-2 w-2 rounded-sm bg-gray-200"></span> internal notes are staff only</span>
@@ -101,7 +104,7 @@
                     @forelse ($rr->messages as $msg)
                         @php($staff = $msg->is_from_admin)
                         @php($editable = $canManage && $msg->wasSentBy(auth()->user(), asStaff: true))
-                        <div @class(['flex', 'justify-end' => $staff]) x-data="{ editing: {{ (int) old('edit_message_id') === $msg->id ? 'true' : 'false' }} }">
+                        <div id="msg-{{ $msg->id }}" @class(['flex', 'justify-end' => $staff]) x-data="{ editing: {{ (int) old('edit_message_id') === $msg->id ? 'true' : 'false' }} }">
                             <div :class="editing && 'w-full'" @class([
                                 'max-w-[85%] rounded-2xl px-4 py-2.5',
                                 'rounded-br-sm border border-dashed border-gray-300 bg-gray-100 text-gray-900' => $msg->is_internal,
@@ -113,14 +116,19 @@
                                     {{ $msg->user?->name ?? 'Former user' }}{{ $staff ? ' · Team' : ' · Customer' }} · {{ $msg->created_at->format('d M, H:i') }}
                                     @if ($msg->edited_at)<span title="{{ \App\Support\MessageTime::label($msg->edited_at) }}">· edited</span>@endif
                                 </p>
+                                @if ($msg->reply_to_id)
+                                    @php($target = $byId->get($msg->reply_to_id))
+                                    <x-research-requests.quote :target="$target" :author="$target ? $authorOf($target) : null" />
+                                @endif
                                 @if ($msg->body)<p x-show="! editing" class="mt-0.5 whitespace-pre-line text-sm [overflow-wrap:anywhere]">{{ $msg->body }}</p>@endif
                                 @foreach ($msg->files as $file)
                                     <a href="{{ route('admin.research-requests.file', [$rr, $file]) }}" @class(['mt-1.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium', 'bg-white/15 hover:bg-white/25' => $staff && ! $msg->is_internal, 'bg-white hover:bg-gray-50' => ! $staff || $msg->is_internal])>
                                         <x-research-requests.icon name="paperclip" class="h-3.5 w-3.5" /> <span class="truncate">{{ $file->original_name }}</span><span class="shrink-0 opacity-70">{{ $file->sizeLabel() }}</span>
                                     </a>
                                 @endforeach
-                                @if ($editable)
-                                    <x-research-requests.edit-message :message="$msg" :action="route('admin.research-requests.message.update', [$rr, $msg])" />
+                                @if ($canManage)
+                                    <x-research-requests.edit-message :message="$msg" :action="$editable ? route('admin.research-requests.message.update', [$rr, $msg]) : null"
+                                        :reply="['id' => $msg->id, 'name' => $authorOf($msg), 'text' => $msg->quoteText(), 'internal' => $msg->is_internal]" />
                                 @endif
                             </div>
                         </div>
@@ -130,13 +138,14 @@
                 </div>
 
                 @if ($canManage)
-                    <form method="POST" action="{{ route('admin.research-requests.message', $rr) }}" enctype="multipart/form-data" class="mt-4 border-t border-gray-100 pt-4" x-data="{ internal: false, n: 0 }">
+                    <form method="POST" action="{{ route('admin.research-requests.message', $rr) }}" enctype="multipart/form-data" class="mt-4 border-t border-gray-100 pt-4" x-data="{ n: 0 }">
                         @csrf
                         <input type="hidden" name="internal" :value="internal ? 1 : 0">
                         <div class="mb-2 inline-flex rounded-lg bg-gray-100 p-0.5 text-sm">
-                            <button type="button" @click="internal = false" class="rounded-md px-3 py-1 font-medium" :class="! internal ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'">Reply to customer</button>
+                            <button type="button" @click="internal = false; if (reply && reply.internal) reply = null" class="rounded-md px-3 py-1 font-medium" :class="! internal ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'">Reply to customer</button>
                             <button type="button" @click="internal = true" class="rounded-md px-3 py-1 font-medium" :class="internal ? 'bg-gray-100 text-gray-900 shadow-sm' : 'text-gray-600'"><span class="inline-flex items-center gap-1"><x-research-requests.icon name="lock" class="h-3.5 w-3.5" /> Internal note</span></button>
                         </div>
+                        <x-research-requests.replying-to />
                         <label for="body" class="sr-only">Message</label>
                         <textarea id="body" name="body" rows="3" maxlength="5000" class="mbui-input" :class="internal && '!border-gray-300 !bg-gray-100'"
                             :placeholder="internal ? 'Only the team sees this…' : 'Write to the customer…'"></textarea>

@@ -75,12 +75,12 @@ class ResearchRequestService
     }
 
     /** @param  array<int,UploadedFile>  $files */
-    public function customerMessage(ResearchRequest $request, User $customer, ?string $body, array $files = []): ResearchRequestMessage
+    public function customerMessage(ResearchRequest $request, User $customer, ?string $body, array $files = [], ?int $replyToId = null): ResearchRequestMessage
     {
         $this->assertOwner($request, $customer);
         $this->assertHasContent($body, $files);
 
-        $message = $this->addMessage($request, $customer, $body, $files, fromAdmin: false);
+        $message = $this->addMessage($request, $customer, $body, $files, fromAdmin: false, replyToId: $replyToId);
         $request->forceFill(['customer_activity_at' => now(), 'customer_seen_at' => now()])->save();
 
         $this->notifyStaff($request, $customer, 'message', $customer->name.' wrote on '.$request->reference.': '.Str::limit((string) ($body ?: 'sent a file'), 120));
@@ -301,11 +301,11 @@ class ResearchRequestService
      *
      * @param  array<int,UploadedFile>  $files
      */
-    public function staffMessage(ResearchRequest $request, User $admin, ?string $body, array $files = [], bool $internal = false): ResearchRequestMessage
+    public function staffMessage(ResearchRequest $request, User $admin, ?string $body, array $files = [], bool $internal = false, ?int $replyToId = null): ResearchRequestMessage
     {
         $this->assertHasContent($body, $files);
 
-        $message = $this->addMessage($request, $admin, $body, $files, fromAdmin: true, internal: $internal);
+        $message = $this->addMessage($request, $admin, $body, $files, fromAdmin: true, internal: $internal, replyToId: $replyToId);
         $this->touchStaff($request, $admin, customerVisible: ! $internal);
 
         if (! $internal) {
@@ -537,10 +537,15 @@ class ResearchRequestService
     }
 
     /** @param  array<int,UploadedFile>  $files */
-    private function addMessage(ResearchRequest $request, User $by, ?string $body, array $files, bool $fromAdmin, bool $internal = false): ResearchRequestMessage
+    private function addMessage(ResearchRequest $request, User $by, ?string $body, array $files, bool $fromAdmin, bool $internal = false, ?int $replyToId = null): ResearchRequestMessage
     {
-        return DB::transaction(function () use ($request, $by, $body, $files, $fromAdmin, $internal) {
-            $message = ResearchRequestMessage::create([
+        if ($replyToId) {
+            $this->assertCanReplyTo($request, $replyToId, $fromAdmin, $internal);
+        }
+
+        return DB::transaction(function () use ($request, $by, $body, $files, $fromAdmin, $internal, $replyToId) {
+            // reply_to_id only when replying, so plain messages do not depend on the new column.
+            $message = ResearchRequestMessage::create(($replyToId ? ['reply_to_id' => $replyToId] : []) + [
                 'research_request_id' => $request->id,
                 'user_id' => $by->id,
                 'is_from_admin' => $fromAdmin,
@@ -595,6 +600,19 @@ class ResearchRequestService
         }
 
         $message->forceFill(['body' => $body, 'edited_at' => now()])->save();
+    }
+
+    /** A reply quotes its target, so it may only point at a message everyone who sees the reply may see. */
+    private function assertCanReplyTo(ResearchRequest $request, int $replyToId, bool $fromAdmin, bool $internal): void
+    {
+        $target = ResearchRequestMessage::query()->where('research_request_id', $request->id)->find($replyToId);
+
+        if (! $target || (! $fromAdmin && $target->is_internal)) {
+            throw ValidationException::withMessages(['reply_to_id' => 'The message you are replying to is no longer there.']);
+        }
+        if ($target->is_internal && ! $internal) {
+            throw ValidationException::withMessages(['reply_to_id' => 'A reply to an internal note has to be an internal note.']);
+        }
     }
 
     private function log(ResearchRequest $request, ?User $by, string $type, array $data = []): ResearchRequestEvent

@@ -1035,7 +1035,7 @@ class RoomService
      * Post chat / question / announcement. Only while live; respects the chat
      * and questions toggles; announcements are for room managers only.
      */
-    public function postMessage(LearningRoom $room, User $user, string $type, string $body): LearningRoomMessage
+    public function postMessage(LearningRoom $room, User $user, string $type, string $body, ?int $replyToId = null): LearningRoomMessage
     {
         $type = strtolower(trim($type));
         if (! in_array($type, LearningRoomMessage::TYPES, true)) {
@@ -1071,14 +1071,26 @@ class RoomService
             }
         }
 
-        $message = $room->messages()->create([
+        $breakout = $type === 'chat'
+            ? $this->breakouts->currentRoom($session, $this->attendanceFor($session, $user))
+            : null;
+
+        // A reply quotes its target: only a chat message the sender's own (breakout) room can read.
+        $replyToId = $type === 'chat' ? $replyToId : null;
+        if ($replyToId) {
+            $target = $room->messages()->whereKey($replyToId)->where('type', 'chat')->where('is_deleted', false)->first();
+            if (! $target || $target->breakout_number !== $breakout) {
+                throw ValidationException::withMessages(['body' => 'The message you are replying to is no longer there.']);
+            }
+        }
+
+        // reply_to_id only when replying, so plain messages do not depend on the new column.
+        $message = $room->messages()->create(($replyToId ? ['reply_to_id' => $replyToId] : []) + [
             'learning_room_session_id' => $session->id,
             'user_id' => $user->id,
             'type' => $type,
             'body' => $body,
-            'breakout_number' => $type === 'chat'
-                ? $this->breakouts->currentRoom($session, $this->attendanceFor($session, $user))
-                : null,
+            'breakout_number' => $breakout,
         ]);
 
         $message->setRelation('room', $room)->setRelation('user', $user);
@@ -1154,8 +1166,17 @@ class RoomService
         $room = $m->room;
         $manager = (bool) $room?->isManageableBy($viewer);
 
+        $quoted = $m->reply_to_id ? $m->replyTo : null;
+        $gone = ! $quoted || $quoted->is_deleted;
+
         return [
             'id' => $m->id,
+            'reply_to' => $m->reply_to_id && ! $m->is_deleted ? [
+                'id' => (int) $m->reply_to_id,
+                'name' => $gone ? '' : ($quoted->user?->name ?? 'Former member'),
+                'body' => $gone ? '' : \Illuminate\Support\Str::limit((string) $quoted->body, 160),
+                'is_deleted' => $gone,
+            ] : null,
             'type' => $m->type,
             'body' => $m->is_deleted ? '' : (string) $m->body,
             'user' => [
@@ -1752,6 +1773,6 @@ class RoomService
     {
         return LearningRoomMessage::query()
             ->where('learning_room_id', $room->id)
-            ->with('user:id,name');
+            ->with(['user:id,name', 'replyTo.user:id,name']);
     }
 }

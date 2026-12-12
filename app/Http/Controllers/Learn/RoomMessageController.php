@@ -26,10 +26,11 @@ class RoomMessageController extends Controller
         $data = $request->validate([
             'type' => ['required', 'string', 'in:chat,question'],
             'body' => ['required', 'string', 'max:'.RoomService::MAX_MESSAGE_LENGTH],
+            'reply_to_id' => ['nullable', 'integer'],
         ]);
 
         $user = $request->user();
-        $message = $this->rooms->postMessage($room, $user, $data['type'], $data['body']);
+        $message = $this->rooms->postMessage($room, $user, $data['type'], $data['body'], $data['reply_to_id'] ?? null);
 
         return response()->json($this->rooms->messagePayload($message->setRelation('room', $room), $user), 201);
     }
