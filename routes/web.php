@@ -195,13 +195,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::controller(\App\Http\Controllers\User\ResearchRequestController::class)
         ->prefix('research-requests')->name('user.research-requests.')
-        ->whereNumber(['researchRequest', 'file'])
+        ->whereNumber(['researchRequest', 'file', 'message'])
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/new', 'create')->name('create');
             Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
             Route::get('/{researchRequest}', 'show')->name('show');
             Route::post('/{researchRequest}/messages', 'message')->middleware('throttle:30,1')->name('message');
+            Route::put('/{researchRequest}/messages/{message}', 'updateMessage')->middleware('throttle:30,1')->name('message.update');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1')->name('quote.accept');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1')->name('quote.decline');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1')->name('revision');
@@ -709,7 +710,7 @@ Route::prefix('admin')
 
         // --- Research library -----------------------------------------
         // --- Research work requests (customers ordering research work) ---------
-        Route::prefix('research-requests')->name('research-requests.')->whereNumber(['researchRequest', 'file', 'stage'])->group(function () {
+        Route::prefix('research-requests')->name('research-requests.')->whereNumber(['researchRequest', 'file', 'stage', 'message'])->group(function () {
             $rr = \App\Http\Controllers\Admin\ResearchRequestController::class;
             $st = \App\Http\Controllers\Admin\ResearchRequestStageController::class;
 
@@ -725,6 +726,7 @@ Route::prefix('admin')
                 Route::post('/{researchRequest}/assign', [$rr, 'assign'])->name('assign');
                 Route::post('/{researchRequest}/quote', [$rr, 'quote'])->name('quote');
                 Route::post('/{researchRequest}/messages', [$rr, 'message'])->middleware('throttle:30,1')->name('message');
+                Route::put('/{researchRequest}/messages/{message}', [$rr, 'updateMessage'])->middleware('throttle:30,1')->name('message.update');
                 Route::post('/{researchRequest}/files/{file}/edit', [$rr, 'editInWordcraft'])->middleware('throttle:20,1')->name('file.edit');
                 Route::post('/{researchRequest}/deliver', [$rr, 'deliver'])->middleware('throttle:20,1')->name('deliver');
                 Route::put('/{researchRequest}/details', [$rr, 'details'])->name('details');

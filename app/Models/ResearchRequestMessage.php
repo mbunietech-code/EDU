@@ -18,6 +18,7 @@ class ResearchRequestMessage extends Model
     protected $casts = [
         'is_from_admin' => 'boolean',
         'is_internal' => 'boolean',
+        'edited_at' => 'datetime',
     ];
 
     public function request(): BelongsTo
@@ -33,6 +34,16 @@ class ResearchRequestMessage extends Model
     public function files(): HasMany
     {
         return $this->hasMany(ResearchRequestFile::class, 'message_id')->oldest('id');
+    }
+
+    /**
+     * Only the sender may edit, and only from the side they wrote it on: a
+     * team member's reply is not editable from the customer pages and the
+     * other way round.
+     */
+    public function wasSentBy(User $user, bool $asStaff): bool
+    {
+        return (int) $this->user_id === (int) $user->id && $this->is_from_admin === $asStaff;
     }
 
     public function scopeForCustomer(Builder $q): Builder

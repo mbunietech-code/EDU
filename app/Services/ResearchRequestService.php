@@ -88,6 +88,20 @@ class ResearchRequestService
         return $message;
     }
 
+    /** The customer corrects a message they sent. No new notification: nothing new was said. */
+    public function editCustomerMessage(ResearchRequest $request, User $customer, ResearchRequestMessage $message, ?string $body): void
+    {
+        $this->assertOwner($request, $customer);
+        // Internal notes are not the customer's to know about: same answer as a missing message.
+        abort_unless((int) $message->research_request_id === (int) $request->id && ! $message->is_internal, 404);
+        abort_unless($message->wasSentBy($customer, asStaff: false), 403, 'You can only edit your own messages.');
+        if (! $request->isActive()) {
+            throw ValidationException::withMessages(['body' => 'This request is closed, so its messages can no longer be changed.']);
+        }
+
+        $this->changeBody($message, $body);
+    }
+
     public function answerQuote(ResearchRequest $request, User $customer, bool $accept, ?string $reason = null): void
     {
         $this->assertOwner($request, $customer);
@@ -299,6 +313,15 @@ class ResearchRequestService
         }
 
         return $message;
+    }
+
+    /** A team member corrects a reply or internal note they wrote. Who can see it does not change. */
+    public function editStaffMessage(ResearchRequest $request, User $admin, ResearchRequestMessage $message, ?string $body): void
+    {
+        abort_unless((int) $message->research_request_id === (int) $request->id, 404);
+        abort_unless($message->wasSentBy($admin, asStaff: true), 403, 'You can only edit your own messages.');
+
+        $this->changeBody($message, $body);
     }
 
     /**
@@ -523,6 +546,22 @@ class ResearchRequestService
 
             return $message;
         });
+    }
+
+    /** Attached files stay; only the text changes. A message with files may lose its text. */
+    private function changeBody(ResearchRequestMessage $message, ?string $body): void
+    {
+        // Browsers send textarea line breaks as CRLF: compare and store them one way.
+        $lines = fn (?string $text) => $this->clean(str_replace("\r\n", "\n", (string) $text));
+        $body = $lines($body);
+        if ($body === null && ! $message->files()->exists()) {
+            throw ValidationException::withMessages(['body' => 'A message cannot be empty.']);
+        }
+        if ($body === $lines($message->body)) {
+            return;
+        }
+
+        $message->forceFill(['body' => $body, 'edited_at' => now()])->save();
     }
 
     private function log(ResearchRequest $request, ?User $by, string $type, array $data = []): ResearchRequestEvent

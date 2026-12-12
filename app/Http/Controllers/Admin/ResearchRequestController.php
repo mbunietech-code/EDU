@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ResearchRequest;
 use App\Models\ResearchRequestFile;
+use App\Models\ResearchRequestMessage;
 use App\Models\ResearchRequestStage;
 use App\Models\User;
 use App\Services\DeletionService;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -204,6 +206,20 @@ class ResearchRequestController extends Controller
 
         return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')
             ->with('success', $internal ? 'Internal note saved (the customer cannot see it).' : 'Message sent to the customer.');
+    }
+
+    public function updateMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): RedirectResponse
+    {
+        $request->validate(['edit_body' => ['nullable', 'string', 'max:5000']]);
+
+        try {
+            $this->service->editStaffMessage($researchRequest, $request->user(), $message, $request->input('edit_body'));
+        } catch (ValidationException $e) {
+            return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')
+                ->withInput()->withErrors(['edit_body' => $e->getMessage()]);
+        }
+
+        return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')->with('success', 'Message updated.');
     }
 
     public function deliver(Request $request, ResearchRequest $researchRequest): RedirectResponse

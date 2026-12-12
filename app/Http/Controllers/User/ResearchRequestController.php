@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreResearchRequest;
 use App\Models\ResearchRequest;
 use App\Models\ResearchRequestFile;
+use App\Models\ResearchRequestMessage;
 use App\Models\ResearchRequestStage;
 use App\Services\ResearchRequestService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -108,6 +110,21 @@ class ResearchRequestController extends Controller
         $this->service->customerMessage($rr, $request->user(), $request->input('body'), $request->file('files', []));
 
         return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('success', 'Message sent.');
+    }
+
+    public function updateMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): RedirectResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+        $request->validate(['edit_body' => ['nullable', 'string', 'max:5000']]);
+
+        try {
+            $this->service->editCustomerMessage($rr, $request->user(), $message, $request->input('edit_body'));
+        } catch (ValidationException $e) {
+            return redirect()->to(route('user.research-requests.show', $rr).'#messages')
+                ->withInput()->withErrors(['edit_body' => $e->getMessage()]);
+        }
+
+        return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('success', 'Message updated.');
     }
 
     public function acceptQuote(Request $request, ResearchRequest $researchRequest): RedirectResponse

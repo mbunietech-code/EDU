@@ -101,6 +101,16 @@ class ResearchRequestController extends Controller
         return response()->json(['data' => $this->messageRow($rr, $msg->load(['user', 'files']))], 201);
     }
 
+    public function updateMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): JsonResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+        $request->validate(['body' => ['nullable', 'string', 'max:5000']]);
+
+        $this->service->editCustomerMessage($rr, $request->user(), $message, $request->input('body'));
+
+        return response()->json(['data' => $this->messageRow($rr, $message->load(['user', 'files']))]);
+    }
+
     public function acceptQuote(Request $request, ResearchRequest $researchRequest): JsonResponse
     {
         $rr = $this->owned($request, $researchRequest);
@@ -289,11 +299,16 @@ class ResearchRequestController extends Controller
 
     private function messageRow(ResearchRequest $rr, ResearchRequestMessage $m): array
     {
+        $viewer = request()->user();
+
         return [
             'id' => $m->id,
             'from_team' => (bool) $m->is_from_admin,
             'author' => $m->is_from_admin ? ($m->user?->name ?? 'MbunieEduHub team') : 'You',
             'body' => $m->body,
+            'edited' => $m->edited_at !== null,
+            'edited_at' => $m->edited_at?->toIso8601String(),
+            'can_edit' => $viewer !== null && $rr->isActive() && $m->wasSentBy($viewer, asStaff: false),
             'files' => $m->files->reject(fn ($f) => $f->is_internal)->map(fn ($f) => $this->fileRow($rr, $f))->values(),
             'created_at' => $m->created_at?->toIso8601String(),
             'time' => \App\Support\MessageTime::label($m->created_at),

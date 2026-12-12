@@ -228,13 +228,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // Research work requests (the customer's own; same flow as the website)
     Route::controller(\App\Http\Controllers\Api\ResearchRequestController::class)
         ->prefix('research-requests')
-        ->whereNumber(['researchRequest', 'file'])
+        ->whereNumber(['researchRequest', 'file', 'message'])
         ->group(function () {
             Route::get('/', 'index');
             Route::get('/options', 'options');
             Route::post('/', 'store')->middleware('throttle:10,1');
             Route::get('/{researchRequest}', 'show');
             Route::post('/{researchRequest}/messages', 'message')->middleware('throttle:30,1');
+            Route::put('/{researchRequest}/messages/{message}', 'updateMessage')->middleware('throttle:30,1');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1');
