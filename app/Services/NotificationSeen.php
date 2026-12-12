@@ -27,6 +27,16 @@ use App\Notifications\Admin\TaskUpdated;
 use App\Notifications\Admin\VideoHelpCalling;
 use App\Notifications\Admin\VideoHelpMissed;
 use App\Notifications\ChatMessageReceived;
+use App\Notifications\Learning\InstructorAccessGranted;
+use App\Notifications\Learning\LiveSessionCancelled;
+use App\Notifications\Learning\LiveSessionScheduled;
+use App\Notifications\Learning\LiveSessionStarted;
+use App\Notifications\Learning\LiveSessionStartingSoon;
+use App\Notifications\Learning\NewCourseAvailable;
+use App\Notifications\Learning\NewVideoLesson;
+use App\Notifications\Learning\RecordingReady;
+use App\Notifications\Learning\RoomAnnouncement;
+use App\Notifications\User\AccessRevoked;
 use App\Notifications\User\OrderCreated;
 use App\Notifications\User\PaymentApproved;
 use App\Notifications\User\PaymentReceipt;
@@ -35,6 +45,8 @@ use App\Notifications\User\PaymentSubmitted;
 use App\Notifications\User\ResearchRequestUpdated;
 use App\Notifications\User\ResearchReviewed;
 use App\Notifications\User\SoftwareDelivered;
+use App\Notifications\User\SubscriptionActivated;
+use App\Notifications\User\SubscriptionExpired;
 use App\Notifications\User\ToolKeyDelivered;
 use App\Support\AdminNotifications;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +62,22 @@ class NotificationSeen
 {
     /** Alerts meant for one person in particular: reading mine never reads a colleague's. */
     private const PERSONAL = [TaskAssigned::class, TaskDueReminder::class, TaskUpdated::class, CalendarEventReminder::class];
+
+    /**
+     * News that asks nothing of the reader: it closes by itself a day after it arrived. Everything
+     * not listed here (payments to check or redo, new orders, requests, messages, errors, tasks,
+     * renewal warnings…) stays until it is seen or dealt with.
+     */
+    private const NEWS = [
+        TaskUpdated::class, CalendarEventReminder::class, ExpiringSubscription::class,
+        OrderCreated::class, PaymentSubmitted::class, PaymentApproved::class, PaymentReceipt::class,
+        SoftwareDelivered::class, ToolKeyDelivered::class,
+        SubscriptionActivated::class, SubscriptionExpired::class, AccessRevoked::class,
+        NewCourseAvailable::class, NewVideoLesson::class, RecordingReady::class, RoomAnnouncement::class,
+        InstructorAccessGranted::class, LiveSessionCancelled::class,
+    ];
+
+    public const NEWS_HOURS = 24;
 
     /** Controller action => [what is being looked at, route parameter holding it (null: a list page)]. */
     public const ACTIONS = [
@@ -209,6 +237,30 @@ class NotificationSeen
                 report($e); // e.g. a table whose alter has not been applied yet
             }
         }
+
+        return $closed;
+    }
+
+    /** Closes news older than a day. Rows are kept under "Seen". Returns how many were closed. */
+    public function closeOldNews(): int
+    {
+        $old = fn () => DatabaseNotification::query()->whereNull('read_at')
+            ->where('updated_at', '<=', now()->subHours(self::NEWS_HOURS));
+
+        $closed = $old()->whereIn('type', self::NEWS)->update(['read_at' => now()]);
+
+        // A research request: progress is news; a price, a message or a file waits for the customer.
+        $closed += $old()->where('type', ResearchRequestUpdated::class)
+            ->whereIn('data->event', ['stage', 'cancelled', 'reopened'])->update(['read_at' => now()]);
+
+        // A review asking for changes waits for the author; approved or rejected is news.
+        $closed += $old()->where('type', ResearchReviewed::class)
+            ->where('data->action', '!=', 'changes_requested')->update(['read_at' => now()]);
+
+        // Class reminders are settled when the class ends (LiveNotificationSettler rewrites them,
+        // which restarts the day); closing them earlier would lose the "Missed class".
+        $closed += $old()->whereIn('type', [LiveSessionScheduled::class, LiveSessionStartingSoon::class, LiveSessionStarted::class])
+            ->where('data->type', 'learning.room_missed')->update(['read_at' => now()]);
 
         return $closed;
     }

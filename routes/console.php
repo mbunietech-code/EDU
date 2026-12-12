@@ -53,8 +53,13 @@ Schedule::command(\App\Console\Commands\TasksRemindCommand::class)->dailyAt('07:
 // Research work requests due within two days or overdue: warn the assignee (or the team).
 Schedule::command(\App\Console\Commands\ResearchRequestsDeadlineCommand::class)->dailyAt('07:10')->withoutOverlapping();
 
-// Staff alerts whose matter has already been dealt with leave every admin's bell by themselves.
-Schedule::call(fn () => app(\App\Services\NotificationSeen::class)->settleHandled())
+// Staff alerts whose matter has already been dealt with leave every admin's bell by themselves,
+// and plain news (nothing to do about it) leaves anyone's bell after a day.
+Schedule::call(function () {
+    $seen = app(\App\Services\NotificationSeen::class);
+    $seen->settleHandled();
+    $seen->closeOldNews();
+})
     ->name('notifications:settle-handled')->everyTenMinutes()->withoutOverlapping();
 
 // Copy the VPN's plans onto the EduHub "vpn" product (prices live in Mbunie VPN → Plans).

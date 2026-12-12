@@ -13,6 +13,8 @@ use App\Notifications\Admin\NewPaymentProof;
 use App\Notifications\Admin\TaskUpdated;
 use App\Notifications\User\OrderCreated;
 use App\Notifications\User\PaymentApproved;
+use App\Notifications\User\PaymentRejected;
+use App\Notifications\User\ResearchRequestUpdated;
 use App\Services\NotificationSeen;
 use App\Support\Permissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -175,6 +177,27 @@ class NotificationSeenByTeamTest extends TestCase
         $this->assertNull($waiting->fresh()->read_at);
         $this->assertNotNull($handled->fresh()->read_at);
         $this->assertNotNull($deleted->fresh()->read_at);
+    }
+
+    public function test_news_closes_after_a_day_but_what_waits_for_action_stays(): void
+    {
+        $news = $this->stored($this->customer, PaymentApproved::class, ['payment_id' => 1, 'message' => 'Approved']);
+        $progress = $this->stored($this->customer, ResearchRequestUpdated::class, ['event' => 'stage', 'message' => 'Moved on']);
+        $quote = $this->stored($this->customer, ResearchRequestUpdated::class, ['event' => 'quote', 'message' => 'Price']);
+        $rejected = $this->stored($this->customer, PaymentRejected::class, ['payment_id' => 2, 'message' => 'Rejected']);
+        $toCheck = $this->stored($this->a, NewPaymentProof::class, ['payment_id' => 3, 'message' => 'Proof']);
+
+        $this->travel(23)->hours();
+        $this->assertSame(0, app(NotificationSeen::class)->closeOldNews());
+
+        $this->travel(2)->hours();
+        $this->assertSame(2, app(NotificationSeen::class)->closeOldNews());
+
+        $this->assertNotNull($news->fresh()->read_at);
+        $this->assertNotNull($progress->fresh()->read_at);
+        $this->assertNull($quote->fresh()->read_at);
+        $this->assertNull($rejected->fresh()->read_at);
+        $this->assertNull($toCheck->fresh()->read_at);
     }
 
     public function test_the_old_research_review_link_opens_the_edit_page(): void
