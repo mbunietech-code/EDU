@@ -1,16 +1,18 @@
-{{-- Control bar: our own buttons driving our own WebRTC connection. Host tools sit in a popover to fit phones. --}}
+{{-- Control bar: our own buttons driving our own WebRTC connection.
+     Every device gets the same buttons and the same menu entries: a narrow screen wraps the bar onto a
+     second row, and something the device cannot do stays visible (greyed, and says why when tapped). --}}
 @php
-    // Phones get slightly smaller buttons so the whole bar fits a 320px screen.
+    // Phones get slightly smaller buttons, so the bar needs no more than two rows on most of them.
     $btn = 'relative inline-flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:h-12 sm:w-12';
     $menuItem = 'flex w-full items-center gap-2 px-3 py-2 text-left text-gray-100 hover:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-500';
 @endphp
 {{-- Desktop in a call: floats over the video and slides away; the mouse at the bottom edge brings it back. --}}
 <nav x-ref="controlBar" class="shrink-0 border-t border-gray-800 px-2 py-2 transition-transform duration-300 ease-out sm:py-3" aria-label="Call controls"
-    :class="autoHide ? ('absolute inset-x-0 bottom-0 z-30 bg-gray-900/90 backdrop-blur ' + (chrome.bar ? 'translate-y-0' : 'translate-y-full')) : 'bg-gray-900'"
+    :class="autoHide ? ('absolute inset-x-0 bottom-0 z-30 bg-gray-900/90 backdrop-blur ' + (chrome.bar ? 'translate-y-0' : 'translate-y-full')) : 'relative bg-gray-900'"
     @mouseenter="barHover = true; showBar()" @mouseleave="barHover = false; scheduleBarHide()"
     @focusin="showBar()" @focusout="scheduleBarHide()"
     style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
-    <div class="mx-auto flex max-w-4xl items-center justify-center gap-1 sm:gap-3">
+    <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-1 gap-y-2 sm:gap-x-3">
         {{-- Microphone --}}
         <button type="button" @click="toggleMic()" class="{{ $btn }}" :disabled="mediaBusy.mic"
             :class="!inCall || !canUseMic ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (media.mic ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-500')"
@@ -36,27 +38,29 @@
         <button type="button" @click="openBackground()"
             class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-[11px] ring-2 ring-gray-700 hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
             :class="bg.mode !== 'none' ? 'ring-indigo-500' : ''"
-            aria-label="Change your camera background" title="Change background">✨</button>
+            aria-label="Change your camera background" title="Change background">
+            @include('learn.rooms.partials.icon', ['name' => 'photo', 'class' => 'h-3 w-3'])
+        </button>
         </div>
 
-        {{-- Switch camera: front / back on a phone, the next camera on a computer (only with 2+ cameras) --}}
-        <button type="button" @click="switchCamera()" class="{{ $btn }}" x-show="camSwitch.count > 1" x-cloak
+        {{-- Switch camera: front / back on a phone, the next camera on a computer (greyed with one camera) --}}
+        <button type="button" @click="switchCamera()" class="{{ $btn }}"
             :disabled="camSwitch.busy || mediaBusy.cam"
-            :class="!inCall || !canUseCam ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-gray-700 hover:bg-gray-600'"
+            :class="!inCall || !canUseCam || camSwitch.count < 2 ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-gray-700 hover:bg-gray-600'"
             :aria-disabled="(!inCall || !canUseCam).toString()"
             :aria-busy="camSwitch.busy.toString()"
             :aria-label="canHover ? 'Switch to the next camera' : (camSwitch.facing === 'environment' ? 'Switch to the front camera' : 'Switch to the back camera')"
-            :title="!canUseCam ? mediaLockedText : (canHover ? 'Switch camera' : (camSwitch.facing === 'environment' ? 'Switch to the front camera' : 'Switch to the back camera'))">
+            :title="!canUseCam ? mediaLockedText : camSwitch.count < 2 ? 'This device has only one camera' : (canHover ? 'Switch camera' : (camSwitch.facing === 'environment' ? 'Switch to the front camera' : 'Switch to the back camera'))">
             <span :class="camSwitch.busy ? 'opacity-50' : ''">@include('learn.rooms.partials.icon', ['name' => 'camera-switch'])</span>
         </button>
 
-        {{-- Share screen (hidden where the browser cannot share) --}}
-        <button type="button" @click="toggleShare()" class="{{ $btn }}" x-show="screenShareSupported" :disabled="mediaBusy.screen"
-            :class="!inCall || !canShare ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (media.screen ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-gray-700 hover:bg-gray-600')"
+        {{-- Share screen (greyed where the browser cannot share; tapping says why) --}}
+        <button type="button" @click="toggleShare()" class="{{ $btn }}" :disabled="mediaBusy.screen"
+            :class="!inCall || !canShare || !screenShareSupported ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (media.screen ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-gray-700 hover:bg-gray-600')"
             :aria-disabled="(!inCall || !canShare).toString()"
             :aria-pressed="media.screen.toString()"
-            :aria-label="!canShare ? 'Screen sharing not allowed by the host' : (media.screen ? 'Stop sharing your screen' : 'Share your screen')"
-            :title="!canShare ? 'The host has not allowed participants to share their screen' : (media.screen ? 'Stop sharing your screen' : 'Share your screen, a window or a tab')">
+            :aria-label="!screenShareSupported ? 'Screen sharing is not available in this browser' : !canShare ? 'Screen sharing not allowed by the host' : (media.screen ? 'Stop sharing your screen' : 'Share your screen')"
+            :title="!screenShareSupported ? 'Screen sharing is not available in this browser' : !canShare ? 'The host has not allowed participants to share their screen' : (media.screen ? 'Stop sharing your screen' : 'Share your screen, a window or a tab')">
             @include('learn.rooms.partials.icon', ['name' => 'screen'])
         </button>
 
@@ -85,7 +89,7 @@
         </button>
 
         {{-- Reactions --}}
-        <div class="relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.reactToggle.focus()" @click.outside="open = false">
+        <div class="sm:relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.reactToggle.focus()" @click.outside="open = false">
             <button type="button" x-ref="reactToggle" @click="inCall && (open = !open)" class="{{ $btn }}"
                 :class="!inCall ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (open ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-gray-700 hover:bg-gray-600')"
                 :aria-disabled="(!inCall).toString()" :aria-expanded="open.toString()" aria-haspopup="menu"
@@ -103,7 +107,7 @@
         </div>
 
         {{-- Captions --}}
-        <button type="button" @click="openCaptions()" class="{{ $btn }} hidden sm:inline-flex"
+        <button type="button" @click="openCaptions()" class="{{ $btn }}"
             :class="captions.lang ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-gray-700 hover:bg-gray-600'"
             :aria-pressed="(!!captions.lang).toString()" aria-label="Captions and transcript" title="Captions (CC)">
             <span class="text-xs font-bold tracking-wide">CC</span>
@@ -111,7 +115,7 @@
 
         {{-- Whiteboard (host opens it for everyone) --}}
         <template x-if="isManager">
-            <button type="button" @click="toggleBoard()" class="{{ $btn }} hidden sm:inline-flex" :disabled="boardBusy !== null"
+            <button type="button" @click="toggleBoard()" class="{{ $btn }}" :disabled="boardBusy !== null"
                 :class="!inCall ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (board.active ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-gray-700 hover:bg-gray-600')"
                 :aria-disabled="(!inCall).toString()" :aria-pressed="board.active.toString()"
                 :aria-label="board.active ? 'Close the whiteboard' : 'Open the whiteboard'"
@@ -121,7 +125,7 @@
         </template>
 
         {{-- Layout --}}
-        <button type="button" @click="setLayout(layout === 'grid' ? 'speaker' : 'grid')" class="{{ $btn }} hidden sm:inline-flex"
+        <button type="button" @click="setLayout(layout === 'grid' ? 'speaker' : 'grid')" class="{{ $btn }}"
             :class="!inCall ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-gray-700 hover:bg-gray-600'"
             :aria-disabled="(!inCall).toString()"
             :aria-label="layout === 'grid' ? 'Switch to speaker view' : 'Switch to grid view'"
@@ -132,7 +136,7 @@
 
         {{-- Record (host): server recording when available, otherwise recorded by this browser --}}
         <template x-if="isManager">
-            <button type="button" @click="toggleRecord()" class="{{ $btn }} hidden sm:inline-flex"
+            <button type="button" @click="toggleRecord()" class="{{ $btn }}"
                 :disabled="rec.starting || rec.uploading || recordingBusy"
                 :class="(rec.active || (provider.supportsRecording && room.is_recording)) ? 'bg-red-600 hover:bg-red-500'
                     : (!inCall || rec.uploading ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-gray-700 hover:bg-gray-600')"
@@ -156,49 +160,41 @@
                 x-text="unreadTotal > 99 ? '99+' : unreadTotal"></span>
         </button>
 
-        {{-- More: layout (phones), devices, full screen --}}
-        <div class="relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.moreToggle.focus()" @click.outside="open = false">
+        {{-- More: guests, mini window, devices, full screen --}}
+        <div class="sm:relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.moreToggle.focus()" @click.outside="open = false">
             <button type="button" x-ref="moreToggle" @click="open = !open" class="{{ $btn }} bg-gray-700 hover:bg-gray-600"
                 :aria-expanded="open.toString()" aria-haspopup="menu" aria-label="More options" title="More options">
                 @include('learn.rooms.partials.icon', ['name' => 'cog'])
             </button>
             <div x-show="open" x-transition.origin.bottom x-cloak role="menu" aria-label="More options"
-                class="absolute bottom-full right-0 z-30 mb-2 max-h-[70vh] w-60 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg bg-gray-800 py-1 text-sm shadow-xl ring-1 ring-gray-700 sm:right-1/2 sm:translate-x-1/2">
+                class="absolute inset-x-2 bottom-full z-30 mb-2 max-h-[70vh] overflow-y-auto overscroll-contain rounded-lg bg-gray-800 py-1 text-sm shadow-xl ring-1 ring-gray-700 sm:inset-x-auto sm:right-1/2 sm:w-60 sm:translate-x-1/2">
                 <template x-if="isManager && guests && guests.enabled">
                     <button type="button" role="menuitem" @click="guests.link ? copyGuestLink() : setGuestLink(true); open = false" :disabled="guestBusy !== null" class="{{ $menuItem }}">
-                        <span class="w-5 text-center" aria-hidden="true">🔗</span>
+                        @include('learn.rooms.partials.icon', ['name' => 'link'])
                         <span x-text="guests.link ? 'Copy guest invite link' : 'Invite guests (create link)'"></span>
                     </button>
                 </template>
-                <button type="button" role="menuitem" x-show="mini.supported" @click="toggleMini(); open = false" :disabled="!inCall" class="{{ $menuItem }}">
+                <button type="button" role="menuitem" @click="toggleMini(); open = false" :disabled="!inCall || !mini.supported" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'mini'])
                     <span class="flex-1" x-text="mini.active ? 'Close mini window' : 'Mini window'"></span>
-                    <span x-show="!mini.active" class="text-[11px] text-gray-400">stay live</span>
+                    <span x-show="!mini.active" class="text-[11px] text-gray-400" x-text="mini.supported ? 'stay live' : 'not in this browser'"></span>
                 </button>
-                <button type="button" role="menuitemcheckbox" x-show="mini.supported" :aria-checked="mini.auto.toString()" @click="toggleMiniAuto()" class="{{ $menuItem }} pl-10 text-xs">
+                <button type="button" role="menuitemcheckbox" :aria-checked="(mini.supported && mini.auto).toString()" @click="toggleMiniAuto()" :disabled="!mini.supported" class="{{ $menuItem }} pl-10 text-xs">
                     <span class="flex-1">Open it by itself when I switch app</span>
-                    <span class="font-semibold" :class="mini.auto ? 'text-emerald-300' : 'text-gray-400'" x-text="mini.auto ? 'On' : 'Off'"></span>
-                </button>
-                <button type="button" role="menuitem" @click="openCaptions(); open = false" class="{{ $menuItem }}">
-                    <span class="w-5 text-center text-[10px] font-bold" aria-hidden="true">CC</span>
-                    <span class="flex-1">Captions &amp; transcript</span>
-                    <span x-show="captions.lang" class="text-xs text-emerald-300" x-text="captionLangLabel"></span>
+                    <span class="font-semibold" :class="mini.supported && mini.auto ? 'text-emerald-300' : 'text-gray-400'" x-text="mini.supported && mini.auto ? 'On' : 'Off'"></span>
                 </button>
                 <button type="button" role="menuitem" @click="openDevices(); open = false" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'adjustments'])
                     Camera, microphone &amp; speaker
                 </button>
-                <button type="button" role="menuitem" @click="setLayout(layout === 'grid' ? 'speaker' : 'grid'); open = false" :disabled="!inCall" class="{{ $menuItem }} sm:hidden">
-                    @include('learn.rooms.partials.icon', ['name' => 'grid'])
-                    <span x-text="layout === 'grid' ? 'Speaker view' : 'Grid view'"></span>
-                </button>
                 <button type="button" role="menuitem" x-show="inCall && layout === 'speaker' && !board.active && filmstripTiles.length" @click="toggleStrip(); open = false" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'users'])
                     <span x-text="stripOpen ? 'Hide other cameras' : 'Show other cameras'"></span>
                 </button>
-                <button type="button" role="menuitem" x-show="fullscreenSupported" @click="toggleFullscreen(); open = false" class="{{ $menuItem }}">
+                <button type="button" role="menuitem" @click="toggleFullscreen(); open = false" :disabled="!fullscreenSupported" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'expand'])
-                    <span x-text="isFullscreen ? 'Exit full screen' : 'Full screen'"></span>
+                    <span class="flex-1" x-text="isFullscreen ? 'Exit full screen' : 'Full screen'"></span>
+                    <span x-show="!fullscreenSupported" class="text-[11px]">not on this device</span>
                 </button>
                 <button type="button" role="menuitem" x-show="pinnedId" @click="pinnedId = null; open = false; $nextTick(() => attachVideos())" class="{{ $menuItem }}">
                     @include('learn.rooms.partials.icon', ['name' => 'pin'])
@@ -209,7 +205,7 @@
 
         {{-- Host tools --}}
         <template x-if="isManager">
-            <div class="relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.hostToggle.focus()" @click.outside="open = false">
+            <div class="sm:relative" x-data="{ open: false }" @keydown.escape.stop="open = false; $refs.hostToggle.focus()" @click.outside="open = false">
                 <button type="button" x-ref="hostToggle" @click="open = !open" class="{{ $btn }}"
                     :class="room.is_recording ? 'bg-red-600 hover:bg-red-500' : 'bg-gray-700 hover:bg-gray-600'"
                     :aria-expanded="open.toString()" aria-haspopup="menu" aria-label="Host tools" title="Host tools">
@@ -217,11 +213,7 @@
                     <span x-show="room.is_recording" class="absolute -right-0.5 -top-0.5 h-3 w-3 animate-pulse rounded-full bg-red-500 ring-2 ring-gray-900" aria-hidden="true"></span>
                 </button>
                 <div x-show="open" x-transition.origin.bottom x-cloak role="menu" aria-label="Host tools"
-                    class="absolute bottom-full right-0 z-30 mb-2 max-h-[70vh] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg bg-gray-800 py-1 text-sm shadow-xl ring-1 ring-gray-700 sm:right-1/2 sm:translate-x-1/2">
-                    <button type="button" role="menuitem" @click="toggleRecord(); open = false" :disabled="!inCall || rec.starting || rec.uploading || recordingBusy" class="{{ $menuItem }} sm:hidden">
-                        @include('learn.rooms.partials.icon', ['name' => 'record', 'class' => 'h-5 w-5 text-red-400'])
-                        <span x-text="recordLabel"></span>
-                    </button>
+                    class="absolute inset-x-2 bottom-full z-30 mb-2 max-h-[70vh] overflow-y-auto overscroll-contain rounded-lg bg-gray-800 py-1 text-sm shadow-xl ring-1 ring-gray-700 sm:inset-x-auto sm:right-1/2 sm:w-72 sm:translate-x-1/2">
                     {{-- Recording size (browser recording): smaller files for long classes --}}
                     <template x-if="!provider.supportsRecording">
                         <div class="px-3 pb-2 pt-1">
@@ -249,7 +241,7 @@
                                 <div class="mt-1 space-y-1">
                                     <button type="button" @click="copyGuestLink()"
                                         class="w-full truncate rounded-md bg-gray-700 px-2 py-1.5 text-left text-xs text-gray-100 hover:bg-gray-600" :title="guests.link">
-                                        📋 Copy link
+                                        Copy link
                                     </button>
                                     <button type="button" role="menuitemcheckbox" :aria-checked="(!!guests.waiting_room).toString()"
                                         @click="setGuestWaitingRoom(!guests.waiting_room)" :disabled="guestBusy !== null"
@@ -263,10 +255,6 @@
                             </template>
                         </div>
                     </template>
-                    <button type="button" role="menuitem" @click="toggleBoard(); open = false" :disabled="!inCall || boardBusy !== null" class="{{ $menuItem }} sm:hidden">
-                        @include('learn.rooms.partials.icon', ['name' => 'pencil'])
-                        <span x-text="board.active ? 'Close the whiteboard' : 'Open the whiteboard'"></span>
-                    </button>
                     <button type="button" role="menuitem" @click="muteEveryone('audio'); open = false" :disabled="room.status !== 'live' || busy.mod" class="{{ $menuItem }}">
                         @include('learn.rooms.partials.icon', ['name' => 'speaker-off'])
                         Mute everyone

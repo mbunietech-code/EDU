@@ -146,19 +146,19 @@
 
                     <div class="mb-1 flex shrink-0 items-center" :class="isMine(m) ? 'flex-row-reverse' : ''">
                         <button type="button" x-show="canChat && !m.is_deleted" @click="startReply(m)"
-                            class="rounded p-1 text-gray-500 opacity-100 hover:bg-gray-800 hover:text-gray-200 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                            class="rounded p-1 text-gray-500 opacity-100 hover:bg-gray-800 hover:text-gray-200 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                             aria-label="Reply" title="Reply">
                             @include('learn.rooms.partials.icon', ['name' => 'reply', 'class' => 'h-4 w-4'])
                         </button>
                         <button type="button" x-show="!m.is_deleted && m.body" @click="copyMessage(m)"
-                            class="rounded p-1 opacity-100 hover:bg-gray-800 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
-                            :class="copiedId === m.id ? 'text-gray-500 lg:opacity-100' : 'text-gray-500 hover:text-gray-200'"
+                            class="rounded p-1 opacity-100 hover:bg-gray-800 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+                            :class="copiedId === m.id ? 'text-gray-500 !opacity-100' : 'text-gray-500 hover:text-gray-200'"
                             :aria-label="copiedId === m.id ? 'Message copied' : 'Copy message'" :title="copiedId === m.id ? 'Copied' : 'Copy'">
                             <span x-show="copiedId !== m.id">@include('learn.rooms.partials.icon', ['name' => 'copy', 'class' => 'h-4 w-4'])</span>
                             <span x-show="copiedId === m.id" x-cloak>@include('learn.rooms.partials.icon', ['name' => 'check', 'class' => 'h-4 w-4'])</span>
                         </button>
                         <button type="button" x-show="m.can_delete" @click="askDelete(m)" :disabled="busy.message === m.id"
-                            class="rounded p-1 text-gray-500 opacity-100 hover:bg-gray-800 hover:text-red-400 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                            class="rounded p-1 text-gray-500 opacity-100 hover:bg-gray-800 hover:text-red-400 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                             aria-label="Delete message" title="Delete">
                             @include('learn.rooms.partials.icon', ['name' => 'trash', 'class' => 'h-4 w-4'])
                         </button>

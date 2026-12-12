@@ -3055,7 +3055,7 @@ window.learnClassroom = (cfg = {}) => {
             } else {
                 if (this.devices.cams.length < 2) await this.loadDevices();
                 const cams = this.devices.cams;
-                if (cams.length < 2) return;
+                if (cams.length < 2) { this.flash('This device has only one camera.', 4000); return; }
                 const track = this.media.cam ? this.myCameraTrack() : null;
                 let current = this.camSwitch.deviceId;
                 try { current = (track && track.mediaStreamTrack.getSettings().deviceId) || current; } catch (e) { /* keep the saved one */ }
@@ -3087,7 +3087,7 @@ window.learnClassroom = (cfg = {}) => {
             return;
         }
         if (!this.media.screen && !this.screenShareSupported) {
-            this.flash('This browser cannot share the screen (most phones and tablets cannot). Use a computer.', 7000);
+            this.flash('This browser cannot share the screen (most phone and tablet browsers cannot). Use a computer or the MHub app on Android.', 8000);
             return;
         }
         this.mediaBusy.screen = true;
@@ -3112,6 +3112,9 @@ window.learnClassroom = (cfg = {}) => {
             // Closing the browser's "choose what to share" dialog is not an error.
             if (!/NotAllowed|Permission denied by user|AbortError/i.test(String(e && (e.name || e.message)))) {
                 this.mediaError = this.deviceHelp('screen', e);
+            } else if (!this.canHover) {
+                // Some phone browsers offer sharing and then refuse it without showing anything.
+                this.flash('Screen sharing did not start. Many phone browsers do not allow it: use a computer or the MHub app on Android.', 8000);
             }
         } finally {
             this.mediaBusy.screen = false;
