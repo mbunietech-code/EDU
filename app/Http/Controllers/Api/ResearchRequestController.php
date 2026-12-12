@@ -111,6 +111,14 @@ class ResearchRequestController extends Controller
         return response()->json(['data' => $this->messageRow($rr, $message->load(['user', 'files']))]);
     }
 
+    public function destroyMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): JsonResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+        $this->service->deleteCustomerMessage($rr, $request->user(), $message);
+
+        return response()->json(['message' => 'Message deleted.']);
+    }
+
     public function acceptQuote(Request $request, ResearchRequest $researchRequest): JsonResponse
     {
         $rr = $this->owned($request, $researchRequest);

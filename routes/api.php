@@ -236,6 +236,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{researchRequest}', 'show');
             Route::post('/{researchRequest}/messages', 'message')->middleware('throttle:30,1');
             Route::put('/{researchRequest}/messages/{message}', 'updateMessage')->middleware('throttle:30,1');
+            Route::delete('/{researchRequest}/messages/{message}', 'destroyMessage')->middleware('throttle:30,1');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1');

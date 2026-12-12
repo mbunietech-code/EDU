@@ -203,6 +203,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{researchRequest}', 'show')->name('show');
             Route::post('/{researchRequest}/messages', 'message')->middleware('throttle:30,1')->name('message');
             Route::put('/{researchRequest}/messages/{message}', 'updateMessage')->middleware('throttle:30,1')->name('message.update');
+            Route::delete('/{researchRequest}/messages/{message}', 'destroyMessage')->middleware('throttle:30,1')->name('message.destroy');
             Route::post('/{researchRequest}/quote/accept', 'acceptQuote')->middleware('throttle:10,1')->name('quote.accept');
             Route::post('/{researchRequest}/quote/decline', 'declineQuote')->middleware('throttle:10,1')->name('quote.decline');
             Route::post('/{researchRequest}/revision', 'revision')->middleware('throttle:10,1')->name('revision');
@@ -727,6 +728,7 @@ Route::prefix('admin')
                 Route::post('/{researchRequest}/quote', [$rr, 'quote'])->name('quote');
                 Route::post('/{researchRequest}/messages', [$rr, 'message'])->middleware('throttle:30,1')->name('message');
                 Route::put('/{researchRequest}/messages/{message}', [$rr, 'updateMessage'])->middleware('throttle:30,1')->name('message.update');
+                Route::delete('/{researchRequest}/messages/{message}', [$rr, 'destroyMessage'])->middleware('throttle:30,1')->name('message.destroy');
                 Route::post('/{researchRequest}/files/{file}/edit', [$rr, 'editInWordcraft'])->middleware('throttle:20,1')->name('file.edit');
                 Route::post('/{researchRequest}/deliver', [$rr, 'deliver'])->middleware('throttle:20,1')->name('deliver');
                 Route::put('/{researchRequest}/details', [$rr, 'details'])->name('details');

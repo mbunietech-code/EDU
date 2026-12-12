@@ -222,6 +222,13 @@ class ResearchRequestController extends Controller
         return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')->with('success', 'Message updated.');
     }
 
+    public function destroyMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): RedirectResponse
+    {
+        $this->service->deleteStaffMessage($researchRequest, $request->user(), $message);
+
+        return redirect()->to(route('admin.research-requests.show', $researchRequest).'#messages')->with('success', 'Message deleted.');
+    }
+
     public function deliver(Request $request, ResearchRequest $researchRequest): RedirectResponse
     {
         $data = $request->validate([

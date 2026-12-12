@@ -227,6 +227,66 @@ class ResearchRequestMessageEditTest extends TestCase
         $this->assertUnchanged($message);
     }
 
+    public function test_sender_deletes_their_message_and_its_files(): void
+    {
+        $mine = $this->service->customerMessage($this->rr, $this->customer, 'Wrong file', [UploadedFile::fake()->create('wrong.pdf', 10, 'application/pdf')]);
+        $file = $mine->files()->firstOrFail();
+        $note = $this->fromStaff('Secret draft', internal: true);
+
+        $this->actingAs($this->customer);
+        $this->delete(route('user.research-requests.message.destroy', [$this->rr, $mine]))->assertSessionHas('success');
+        $this->assertNull($mine->fresh());
+        $this->assertNull($file->fresh());
+        Storage::disk(ResearchRequestFile::DISK)->assertMissing($file->path);
+        $this->assertDatabaseHas('deleted_records', ['entity' => 'ResearchRequestMessage', 'entity_id' => $mine->id, 'deleted_by' => $this->customer->id]);
+
+        $this->actingAs($this->staff);
+        $this->delete(route('admin.research-requests.message.destroy', [$this->rr, $note]))->assertSessionHas('success');
+        $this->assertNull($note->fresh());
+    }
+
+    public function test_nobody_deletes_someone_elses_message_or_in_a_closed_request(): void
+    {
+        $mine = $this->fromCustomer();
+        $reply = $this->fromStaff();
+        $note = $this->fromStaff('Staff only', internal: true);
+        $stranger = User::factory()->create();
+        $theirs = $this->requestFor($stranger);
+
+        $this->delete(route('user.research-requests.message.destroy', [$this->rr, $mine]))->assertRedirect(route('login'));
+
+        $this->actingAs($this->customer);
+        $this->delete(route('user.research-requests.message.destroy', [$this->rr, $reply]))->assertForbidden();
+        $this->delete(route('user.research-requests.message.destroy', [$this->rr, $note]))->assertNotFound();
+
+        Sanctum::actingAs($stranger);
+        $this->deleteJson($this->apiUrl($mine))->assertNotFound();
+        $this->deleteJson($this->apiUrl($mine, $theirs))->assertNotFound();
+
+        $this->actingAs($this->staff);
+        $this->delete(route('admin.research-requests.message.destroy', [$this->rr, $mine]))->assertForbidden();
+        $this->actingAs($this->admin(['research_requests.view', 'research_requests.manage']));
+        $this->delete(route('admin.research-requests.message.destroy', [$this->rr, $reply]))->assertForbidden();
+
+        $this->service->staffCancel($this->rr, $this->staff, 'Duplicate');
+        Sanctum::actingAs($this->customer);
+        $this->deleteJson($this->apiUrl($mine))->assertStatus(422);
+
+        $this->assertNotNull($mine->fresh());
+        $this->assertNotNull($reply->fresh());
+        $this->assertNotNull($note->fresh());
+    }
+
+    public function test_app_deletes_its_own_message(): void
+    {
+        $message = $this->fromCustomer();
+        Sanctum::actingAs($this->customer);
+
+        $this->deleteJson($this->apiUrl($message))->assertOk();
+
+        $this->assertNull($message->fresh());
+    }
+
     public function test_app_edits_a_message_and_sees_the_edited_flags(): void
     {
         $message = $this->fromCustomer();

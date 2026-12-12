@@ -91,15 +91,15 @@ class ResearchRequestService
     /** The customer corrects a message they sent. No new notification: nothing new was said. */
     public function editCustomerMessage(ResearchRequest $request, User $customer, ResearchRequestMessage $message, ?string $body): void
     {
-        $this->assertOwner($request, $customer);
-        // Internal notes are not the customer's to know about: same answer as a missing message.
-        abort_unless((int) $message->research_request_id === (int) $request->id && ! $message->is_internal, 404);
-        abort_unless($message->wasSentBy($customer, asStaff: false), 403, 'You can only edit your own messages.');
-        if (! $request->isActive()) {
-            throw ValidationException::withMessages(['body' => 'This request is closed, so its messages can no longer be changed.']);
-        }
-
+        $this->assertCustomerMayChange($request, $customer, $message);
         $this->changeBody($message, $body);
+    }
+
+    /** The customer takes back a message they sent, with the files attached to it. */
+    public function deleteCustomerMessage(ResearchRequest $request, User $customer, ResearchRequestMessage $message): void
+    {
+        $this->assertCustomerMayChange($request, $customer, $message);
+        $this->removeMessage($message);
     }
 
     public function answerQuote(ResearchRequest $request, User $customer, bool $accept, ?string $reason = null): void
@@ -318,10 +318,15 @@ class ResearchRequestService
     /** A team member corrects a reply or internal note they wrote. Who can see it does not change. */
     public function editStaffMessage(ResearchRequest $request, User $admin, ResearchRequestMessage $message, ?string $body): void
     {
-        abort_unless((int) $message->research_request_id === (int) $request->id, 404);
-        abort_unless($message->wasSentBy($admin, asStaff: true), 403, 'You can only edit your own messages.');
-
+        $this->assertStaffMayChange($request, $admin, $message);
         $this->changeBody($message, $body);
+    }
+
+    /** A team member removes a reply or internal note they wrote, with the files attached to it. */
+    public function deleteStaffMessage(ResearchRequest $request, User $admin, ResearchRequestMessage $message): void
+    {
+        $this->assertStaffMayChange($request, $admin, $message);
+        $this->removeMessage($message);
     }
 
     /**
@@ -545,6 +550,34 @@ class ResearchRequestService
             $this->storeFiles($request, $by, $files, 'message', $message->id, $internal);
 
             return $message;
+        });
+    }
+
+    private function assertCustomerMayChange(ResearchRequest $request, User $customer, ResearchRequestMessage $message): void
+    {
+        $this->assertOwner($request, $customer);
+        // Internal notes are not the customer's to know about: same answer as a missing message.
+        abort_unless((int) $message->research_request_id === (int) $request->id && ! $message->is_internal, 404);
+        abort_unless($message->wasSentBy($customer, asStaff: false), 403, 'You can only change your own messages.');
+        if (! $request->isActive()) {
+            throw ValidationException::withMessages(['body' => 'This request is closed, so its messages can no longer be changed.']);
+        }
+    }
+
+    private function assertStaffMayChange(ResearchRequest $request, User $admin, ResearchRequestMessage $message): void
+    {
+        abort_unless((int) $message->research_request_id === (int) $request->id, 404);
+        abort_unless($message->wasSentBy($admin, asStaff: true), 403, 'You can only change your own messages.');
+    }
+
+    /** Gone from the chat for both sides; the text and file names are kept in Admin "Deleted items". */
+    private function removeMessage(ResearchRequestMessage $message): void
+    {
+        DB::transaction(function () use ($message) {
+            $files = $message->load('files')->files;
+            app(DeletionService::class)->delete($message, 'Chat message deleted by its sender');
+            // One by one, so each file also leaves the disk (its deleted hook).
+            $files->each->delete();
         });
     }
 

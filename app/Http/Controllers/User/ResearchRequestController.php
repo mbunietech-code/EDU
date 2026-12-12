@@ -127,6 +127,19 @@ class ResearchRequestController extends Controller
         return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('success', 'Message updated.');
     }
 
+    public function destroyMessage(Request $request, ResearchRequest $researchRequest, ResearchRequestMessage $message): RedirectResponse
+    {
+        $rr = $this->owned($request, $researchRequest);
+
+        try {
+            $this->service->deleteCustomerMessage($rr, $request->user(), $message);
+        } catch (ValidationException $e) {
+            return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('error', $e->getMessage());
+        }
+
+        return redirect()->to(route('user.research-requests.show', $rr).'#messages')->with('success', 'Message deleted.');
+    }
+
     public function acceptQuote(Request $request, ResearchRequest $researchRequest): RedirectResponse
     {
         $rr = $this->owned($request, $researchRequest);
