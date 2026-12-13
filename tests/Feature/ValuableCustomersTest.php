@@ -40,9 +40,12 @@ class ValuableCustomersTest extends TestCase
         $this->assertSame(['customers' => 2, 'total' => 110000.0, 'repeat' => 1, 'follow_up' => 1], $report['summary']);
         $this->assertSame($often->id, app(ReportService::class)->getValuableCustomers(0, 'orders')['customers']->first()->user_id);
         $this->assertSame([$often->id], app(ReportService::class)->getValuableCustomers(30)['customers']->pluck('user_id')->all());
+        // The first customer stays the same whatever the period.
+        $this->assertSame($big->id, app(ReportService::class)->getValuableCustomers(30)['first']->user_id);
+        $this->assertSame($big->id, app(ReportService::class)->getValuableCustomers(0, 'first')['customers']->first()->user_id);
 
         $this->actingAs($this->admin(['reports.view', 'users.view']))->get(route('admin.reports.customers'))
-            ->assertOk()->assertSeeInOrder(['Big Spender', 'Often Buyer'])->assertSee('big@example.test')->assertSee('Follow up');
+            ->assertOk()->assertSeeInOrder(['Big Spender', 'Often Buyer'])->assertSee('big@example.test')->assertSee('Follow up')->assertSee('First customer');
     }
 
     public function test_contacts_need_users_view_and_the_page_needs_reports_view(): void

@@ -44,13 +44,13 @@ class ReportService
     /** A customer with no confirmed order for this many days should be followed up. */
     public const FOLLOW_UP_DAYS = 30;
 
-    public const CUSTOMER_SORTS = ['total' => 'Most spent', 'orders' => 'Most orders', 'recent' => 'Bought recently'];
+    public const CUSTOMER_SORTS = ['total' => 'Most spent', 'orders' => 'Most orders', 'recent' => 'Bought recently', 'first' => 'First to buy'];
 
     /**
      * Customers ranked by their confirmed orders (staff accounts left out),
      * optionally only those placed in the last $days days.
      *
-     * @return array{customers: \Illuminate\Contracts\Pagination\LengthAwarePaginator, summary: array{customers:int,total:float,repeat:int,follow_up:int}}
+     * @return array{first: ?Order, customers: \Illuminate\Contracts\Pagination\LengthAwarePaginator, summary: array{customers:int,total:float,repeat:int,follow_up:int}}
      */
     public function getValuableCustomers(int $days = 0, string $sort = 'total'): array
     {
@@ -64,11 +64,18 @@ class ReportService
         $all = $base()->toBase()->get();
         $quietSince = now()->subDays(self::FOLLOW_UP_DAYS)->toDateTimeString();
 
-        $column = ['total' => 'total', 'orders' => 'orders_count', 'recent' => 'last_at'][$sort] ?? 'total';
+        [$column, $direction] = ['total' => ['total', 'desc'], 'orders' => ['orders_count', 'desc'], 'recent' => ['last_at', 'desc'], 'first' => ['first_at', 'asc']][$sort] ?? ['total', 'desc'];
+
+        // The very first customer, whatever period is being looked at.
+        $first = Order::query()->with('user:id,name,email,phone')
+            ->where('status', 'confirmed')
+            ->whereHas('user', fn ($q) => $q->where('is_admin', false))
+            ->orderBy('created_at')->orderBy('id')->first();
 
         return [
+            'first' => $first,
             'customers' => $base()->with('user:id,name,email,phone')
-                ->orderByDesc($column)->orderByDesc('total')->orderBy('user_id')
+                ->orderBy($column, $direction)->orderByDesc('total')->orderBy('user_id')
                 ->paginate(25)->withQueryString(),
             'summary' => [
                 'customers' => $all->count(),

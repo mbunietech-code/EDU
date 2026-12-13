@@ -37,6 +37,20 @@
         @endforeach
     </div>
 
+    @if ($first)
+        <div class="mbui-card mt-4 p-5">
+            <p class="mbui-section-label">First customer</p>
+            <p class="mt-1 text-lg font-bold text-gray-900">
+                @if ($seesUsers)
+                    <a href="{{ route('admin.users.show', $first->user) }}" class="mbui-anchor">{{ $first->user->name }}</a>
+                @else
+                    {{ $first->user->name }}
+                @endif
+            </p>
+            <p class="text-sm text-gray-500">First confirmed order on {{ $first->created_at->format('d M Y') }} · TZS {{ number_format((float) $first->amount) }}@if ($seesUsers) · {{ $first->user->email }}@endif</p>
+        </div>
+    @endif
+
     <div class="mbui-card mt-5 overflow-x-auto">
         <table class="min-w-full text-sm">
             <thead class="border-b border-gray-200 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
