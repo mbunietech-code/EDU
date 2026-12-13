@@ -37,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'dm.unlocked' => \App\Digital\Http\Middleware\EnsureDigitalUnlocked::class,
             'vault.unlocked' => \App\Http\Middleware\EnsureVaultUnlocked::class,
             'research.contribute' => \App\Http\Middleware\EnsureCanWriteResearch::class,
+            // Each route counts its own requests (Laravel's default shares one counter).
+            'throttle' => \App\Http\Middleware\ThrottlePerRoute::class,
         ]);
 
         // The app: looking at (or acting on) something reads its notification there too.
