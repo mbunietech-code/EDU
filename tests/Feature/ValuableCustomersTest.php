@@ -34,6 +34,7 @@ class ValuableCustomersTest extends TestCase
         $this->order($often, 10000);
         $this->order($often, 500000, 0, 'pending');
         $this->order($this->admin([]), 999999);
+        $this->order(User::factory()->create(['email' => 'gaomuran1@gmail.com']), 888888, 200);
 
         $report = app(ReportService::class)->getValuableCustomers();
         $this->assertSame([$big->id, $often->id], $report['customers']->pluck('user_id')->all());

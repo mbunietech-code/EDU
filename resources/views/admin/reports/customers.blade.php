@@ -98,6 +98,6 @@
 
     <div class="mt-4">{{ $customers->links() }}</div>
 
-    <p class="mt-3 text-xs text-gray-500">Counts confirmed orders only; staff accounts and research work requests are not included.</p>
+    <p class="mt-3 text-xs text-gray-500">Counts confirmed orders only; admin accounts, our own test account and research work requests are not included.</p>
 
 </x-layouts.admin>

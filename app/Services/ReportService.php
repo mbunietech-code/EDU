@@ -46,6 +46,15 @@ class ReportService
 
     public const CUSTOMER_SORTS = ['total' => 'Most spent', 'orders' => 'Most orders', 'recent' => 'Bought recently', 'first' => 'First to buy'];
 
+    /** Confirmed orders placed by real customers: not admins, not our own accounts. */
+    private function customerOrders()
+    {
+        return Order::query()
+            ->where('status', 'confirmed')
+            ->whereHas('user', fn ($q) => $q->where('is_admin', false)
+                ->whereNotIn('email', (array) config('reports.not_customers', [])));
+    }
+
     /**
      * Customers ranked by their confirmed orders (staff accounts left out),
      * optionally only those placed in the last $days days.
@@ -54,9 +63,7 @@ class ReportService
      */
     public function getValuableCustomers(int $days = 0, string $sort = 'total'): array
     {
-        $base = fn () => Order::query()
-            ->where('status', 'confirmed')
-            ->whereHas('user', fn ($q) => $q->where('is_admin', false))
+        $base = fn () => $this->customerOrders()
             ->when($days > 0, fn ($q) => $q->where('created_at', '>=', now()->subDays($days)))
             ->groupBy('user_id')
             ->selectRaw('user_id, COUNT(*) as orders_count, SUM(amount) as total, MIN(created_at) as first_at, MAX(created_at) as last_at');
@@ -67,9 +74,7 @@ class ReportService
         [$column, $direction] = ['total' => ['total', 'desc'], 'orders' => ['orders_count', 'desc'], 'recent' => ['last_at', 'desc'], 'first' => ['first_at', 'asc']][$sort] ?? ['total', 'desc'];
 
         // The very first customer, whatever period is being looked at.
-        $first = Order::query()->with('user:id,name,email,phone')
-            ->where('status', 'confirmed')
-            ->whereHas('user', fn ($q) => $q->where('is_admin', false))
+        $first = $this->customerOrders()->with('user:id,name,email,phone')
             ->orderBy('created_at')->orderBy('id')->first();
 
         return [
