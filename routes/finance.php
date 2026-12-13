@@ -285,6 +285,7 @@ Route::middleware(['auth', 'verified', 'admin', 'fin.auth', 'fin.unlocked', 'ui.
     Route::middleware('fin.can:finance.settings.manage')->group(function () {
         Route::put('settings/company', [C\SettingsController::class, 'company'])->name('settings.company');
         Route::put('settings/users/{user}', [C\SettingsController::class, 'userRole'])->name('settings.users.role');
+        Route::put('settings/exchange-rates', [C\SettingsController::class, 'exchangeRates'])->name('settings.rates');
         Route::post('settings/currencies', [C\SettingsController::class, 'storeCurrency'])->name('settings.currencies.store');
         Route::put('settings/currencies/{currency}', [C\SettingsController::class, 'updateCurrency'])->name('settings.currencies.update');
         Route::post('settings/integrations', [C\SettingsController::class, 'storeKey'])->name('settings.keys.store');

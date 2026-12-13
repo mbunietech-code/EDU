@@ -13,6 +13,7 @@ use App\Finance\Services\LegacyImportService;
 use App\Finance\Support\Audit;
 use App\Finance\Support\FinanceSettings;
 use App\Models\User;
+use App\Services\CurrencyRateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -41,6 +42,8 @@ class SettingsController extends Controller
         return view('finance.settings.index', [
             'tab' => $tab, 'canManage' => $canManage, 'logs' => $logs, 'brokenAt' => $brokenAt, 'users' => $users,
             'currencies' => Currency::orderByDesc('is_base')->orderBy('code')->get(),
+            'rates' => $tab === 'currencies' ? app(CurrencyRateService::class)->rates() : [],
+            'manualRates' => $tab === 'currencies' && app(CurrencyRateService::class)->manualRates() !== null,
             'keys' => IntegrationKey::latest('id')->get(),
             'settings' => FinanceSettings::all(),
             'legacy' => $tab === 'legacy' ? $legacy->pending() : null,
@@ -140,6 +143,28 @@ class SettingsController extends Controller
         Audit::log('settings.currency_rate', $currency, "Rate for {$currency->code}: {$before} → {$currency->rate_to_base}");
 
         return $this->done('Rate updated.');
+    }
+
+    /** The rates the whole system converts with, typed by hand (TZS for 1 unit). */
+    public function exchangeRates(Request $request)
+    {
+        // The limits only catch typing mistakes: card payments are charged with these.
+        $data = $request->validate([
+            'usd' => ['required', 'numeric', 'min:1000', 'max:20000'],
+            'cny' => ['required', 'numeric', 'min:100', 'max:3000'],
+        ]);
+
+        $changes = [];
+        foreach (['USD' => ['US dollar', (float) $data['usd']], 'CNY' => ['Chinese yuan', (float) $data['cny']]] as $code => [$name, $rate]) {
+            $currency = Currency::firstOrNew(['code' => $code]);
+            $before = $currency->exists ? (float) $currency->rate_to_base : null;
+            $currency->fill(['name' => $currency->name ?: $name, 'rate_to_base' => $rate, 'is_base' => false, 'is_active' => true])->save();
+            $changes[] = $code.' '.($before ?? 'new').' → '.$rate;
+        }
+        FinanceSettings::set('manual_exchange_rates', '1');
+        Audit::log('settings.currency_rate', Currency::where('code', 'USD')->first(), 'Exchange rates set by hand: '.implode(', ', $changes));
+
+        return $this->done('Exchange rates saved. The system now uses them.');
     }
 
     public function storeKey(Request $request)

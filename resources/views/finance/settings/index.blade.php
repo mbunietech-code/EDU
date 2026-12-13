@@ -7,7 +7,7 @@
     </x-fin.page-head>
 
     <x-fin.tabs :active="$tab" :tabs="$canManage
-        ? ['audit' => 'Audit trail', 'roles' => 'Role permissions', 'periods' => 'Period locks', 'currencies' => 'Currencies', 'integrations' => 'Integrations', 'company' => 'Company & accounting', 'legacy' => 'Historic records']
+        ? ['audit' => 'Audit trail', 'roles' => 'Role permissions', 'periods' => 'Period locks', 'currencies' => 'Exchange rates', 'integrations' => 'Integrations', 'company' => 'Company & accounting', 'legacy' => 'Historic records']
         : ['audit' => 'Audit trail']" />
 
     @if ($tab === 'audit')
@@ -101,6 +101,14 @@
             <div class="mt-4"><x-fin.btn variant="secondary" icon="calendar" :href="route('fin.ledger.index', ['tab' => 'periods'])">Manage fiscal periods</x-fin.btn></div>
         </x-fin.card>
     @elseif ($tab === 'currencies')
+        <x-fin.card title="Exchange rates" :subtitle="$manualRates ? 'Set by hand. The system converts with these rates.' : 'Still taken from the internet. Save your own rates and the system will use only those.'" class="mb-5">
+            <form method="POST" action="{{ route('fin.settings.rates') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+                @csrf @method('PUT')
+                <x-fin.field label="TZS for 1 US dollar" name="usd" type="number" step="0.01" required :value="round(1 / $rates['USD'], 2)" />
+                <x-fin.field label="TZS for 1 Chinese yuan" name="cny" type="number" step="0.01" required :value="round(1 / $rates['CNY'], 2)" />
+                <x-fin.btn>Save rates</x-fin.btn>
+            </form>
+        </x-fin.card>
         <x-fin.card title="Currencies" subtitle="All postings are in the base currency. Rates convert foreign-currency documents and reports." flush>
             <div class="fin-scroll">
                 <table class="fin-table">

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Finance\Models\Currency;
+use App\Finance\Support\FinanceSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -11,8 +13,16 @@ class CurrencyRateService
 
     protected array $targets = ['USD', 'CNY'];
 
+    /**
+     * 1 TZS in USD / CNY. Once the rates have been typed in Finance they are the
+     * only source: nothing is fetched from outside any more.
+     */
     public function rates(): array
     {
+        if ($manual = $this->manualRates()) {
+            return $manual;
+        }
+
         $cached = Cache::get('currency_rates');
 
         if (is_array($cached)) {
@@ -46,6 +56,30 @@ class CurrencyRateService
             'USD' => (float) config('currency.tzs_to_usd'),
             'CNY' => (float) config('currency.tzs_to_cny'),
         ];
+    }
+
+    /** Rates set by hand (Finance stores TZS per 1 unit); null until they have been set. */
+    public function manualRates(): ?array
+    {
+        try {
+            if (FinanceSettings::get('manual_exchange_rates') !== '1') {
+                return null;
+            }
+
+            $perUnit = Currency::query()->whereIn('code', $this->targets)->pluck('rate_to_base', 'code');
+            $rates = [];
+            foreach ($this->targets as $target) {
+                $tzs = (float) ($perUnit[$target] ?? 0);
+                if ($tzs <= 0) {
+                    return null;
+                }
+                $rates[$target] = 1 / $tzs;
+            }
+
+            return $rates;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public function convert(float|int $amount, string $target): ?float
