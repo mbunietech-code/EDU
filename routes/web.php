@@ -321,12 +321,12 @@ Route::prefix('admin')
         // --- Password vault (vault.view + PIN; vault.manage to change) ------
         Route::middleware('can:vault.view')->prefix('vault')->name('vault.')->controller(\App\Http\Controllers\Admin\VaultController::class)->group(function () {
             Route::get('pin', 'pin')->name('pin');
-            Route::post('pin', 'verify')->middleware('throttle:10,1')->name('pin.verify');
-            Route::post('pin/set', 'setPin')->middleware('throttle:10,1')->name('pin.set');
+            Route::post('pin', 'verify')->middleware('throttle:10,1,vault-pin')->name('pin.verify');
+            Route::post('pin/set', 'setPin')->middleware('throttle:10,1,vault-pin-set')->name('pin.set');
             Route::post('lock', 'lock')->name('lock');
             Route::middleware('vault.unlocked')->group(function () {
                 Route::get('/', 'index')->name('index');
-                Route::post('{entry}/reveal', 'reveal')->whereNumber('entry')->middleware('throttle:60,1')->name('reveal');
+                Route::post('{entry}/reveal', 'reveal')->whereNumber('entry')->middleware('throttle:60,1,vault-reveal')->name('reveal');
                 Route::middleware('can:vault.manage')->group(function () {
                     Route::post('/', 'store')->name('store');
                     Route::put('{entry}', 'update')->whereNumber('entry')->name('update');
