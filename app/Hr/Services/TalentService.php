@@ -107,7 +107,7 @@ class TalentService
                 'email' => $a->email, 'phone' => $a->phone, 'worker_type' => $v->worker_type, 'finance_department_id' => $v->finance_department_id,
                 'finance_position_id' => $v->finance_position_id, 'hire_date' => $a->offer_start_date, 'status' => 'probation',
             ]);
-            $person->forceFill(['basic_salary' => $a->offer_salary])->save();
+            $person->forceFill(['basic_salary' => $a->offer_salary ?? 0])->save();
             $a->update(['stage' => 'hired', 'offer_status' => 'accepted', 'staff_id' => $person->id]);
             $this->startOnboarding($person, null, $a->id);
             if ($v->applicants()->where('stage', 'hired')->count() >= $v->openings) {

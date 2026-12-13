@@ -54,7 +54,8 @@ class PeopleService
         }
         $fill = array_intersect_key($data, array_flip(self::FIELDS));
         if ($canSalary) {
-            $fill += array_intersect_key($data, array_flip(self::SALARY_FIELDS));
+            // A salary field left blank arrives as null; the columns do not take null.
+            $fill += array_map(fn ($amount) => $amount ?? 0, array_intersect_key($data, array_flip(self::SALARY_FIELDS)));
         }
 
         return DB::transaction(function () use ($fill, $p) {
