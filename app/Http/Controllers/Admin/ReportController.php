@@ -76,6 +76,20 @@ class ReportController extends Controller
         ]);
     }
 
+    /** Who buys the most: the customers worth looking after. */
+    public function customers(Request $request)
+    {
+        $days = (int) $request->input('days', 0);
+        $days = in_array($days, [30, 90, 365], true) ? $days : 0;
+        $sort = (string) $request->input('sort', 'total');
+        $sort = array_key_exists($sort, ReportService::CUSTOMER_SORTS) ? $sort : 'total';
+
+        return view('admin.reports.customers', $this->reportService->getValuableCustomers($days, $sort) + [
+            'days' => $days,
+            'sort' => $sort,
+        ]);
+    }
+
     public function index()
     {
         $metrics = $this->reportService->getDashboardMetrics();

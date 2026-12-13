@@ -619,6 +619,7 @@ Route::prefix('admin')
         Route::middleware('can:reports.view')->group(function () {
             Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
             Route::get('reports/analytics', [ReportController::class, 'analytics'])->name('reports.analytics');
+            Route::get('reports/customers', [ReportController::class, 'customers'])->name('reports.customers');
             Route::get('reports/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
             Route::get('reports/orders', [ReportController::class, 'orders'])->name('reports.orders');
             Route::get('reports/products', [ReportController::class, 'products'])->name('reports.products');

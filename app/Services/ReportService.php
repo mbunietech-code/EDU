@@ -41,6 +41,44 @@ class ReportService
         ];
     }
 
+    /** A customer with no confirmed order for this many days should be followed up. */
+    public const FOLLOW_UP_DAYS = 30;
+
+    public const CUSTOMER_SORTS = ['total' => 'Most spent', 'orders' => 'Most orders', 'recent' => 'Bought recently'];
+
+    /**
+     * Customers ranked by their confirmed orders (staff accounts left out),
+     * optionally only those placed in the last $days days.
+     *
+     * @return array{customers: \Illuminate\Contracts\Pagination\LengthAwarePaginator, summary: array{customers:int,total:float,repeat:int,follow_up:int}}
+     */
+    public function getValuableCustomers(int $days = 0, string $sort = 'total'): array
+    {
+        $base = fn () => Order::query()
+            ->where('status', 'confirmed')
+            ->whereHas('user', fn ($q) => $q->where('is_admin', false))
+            ->when($days > 0, fn ($q) => $q->where('created_at', '>=', now()->subDays($days)))
+            ->groupBy('user_id')
+            ->selectRaw('user_id, COUNT(*) as orders_count, SUM(amount) as total, MIN(created_at) as first_at, MAX(created_at) as last_at');
+
+        $all = $base()->toBase()->get();
+        $quietSince = now()->subDays(self::FOLLOW_UP_DAYS)->toDateTimeString();
+
+        $column = ['total' => 'total', 'orders' => 'orders_count', 'recent' => 'last_at'][$sort] ?? 'total';
+
+        return [
+            'customers' => $base()->with('user:id,name,email,phone')
+                ->orderByDesc($column)->orderByDesc('total')->orderBy('user_id')
+                ->paginate(25)->withQueryString(),
+            'summary' => [
+                'customers' => $all->count(),
+                'total' => (float) $all->sum('total'),
+                'repeat' => $all->where('orders_count', '>', 1)->count(),
+                'follow_up' => $all->where('last_at', '<', $quietSince)->count(),
+            ],
+        ];
+    }
+
     public function getRevenueReport(int $months = 12): array
     {
         $startDate = now(config('app.timezone'))->subMonths($months)->startOfMonth();
