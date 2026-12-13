@@ -2,7 +2,12 @@
 <x-dynamic-component :component="auth()->user()->is_admin ? 'layouts.admin' : 'layouts.user'" title="Profile & settings" header="Profile & settings">
 
     <div class="grid gap-6 lg:grid-cols-2">
-        @php $me = auth()->user(); @endphp
+        @php $me = auth()->user(); $hrPerson = $me->person; @endphp
+        @if ($hrPerson || $me->is_admin)
+            <div class="lg:col-span-2">
+                <x-mbui.btn-link href="#hr-details" variant="secondary">My HR details</x-mbui.btn-link>
+            </div>
+        @endif
         <div class="mbui-card p-6 lg:col-span-2">
             <h2 class="mbui-section-label">Profile information</h2>
             <p class="mt-1 text-sm text-gray-500">A complete profile helps our team serve you better. Your photo is private: only you and our team can see it.</p>
@@ -60,9 +65,8 @@
             </form>
         </div>
 
-        @php $hrPerson = auth()->user()->person; @endphp
         @if ($hrPerson)
-            <div class="mbui-card p-6 lg:col-span-2">
+            <div id="hr-details" class="mbui-card scroll-mt-24 p-6 lg:col-span-2">
                 <h2 class="mbui-section-label">HR contact details</h2>
                 <p class="mt-1 text-sm text-gray-500">
                     These are your own HR details. You can update them here without opening HR. Name, position, salary and bank changes still go through HR.
@@ -106,6 +110,11 @@
                         <x-mbui.button type="submit" variant="secondary">Save HR details</x-mbui.button>
                     </div>
                 </form>
+            </div>
+        @elseif ($me->is_admin)
+            <div id="hr-details" class="mbui-card scroll-mt-24 p-6 lg:col-span-2">
+                <h2 class="mbui-section-label">HR contact details</h2>
+                <p class="mt-1 text-sm text-gray-500">Your login is not linked to an HR record yet. Ask HR to add you, or to link your login to your record; your details will then appear here.</p>
             </div>
         @endif
 
