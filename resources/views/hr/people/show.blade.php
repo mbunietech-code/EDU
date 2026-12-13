@@ -37,7 +37,7 @@
                         <div><dt>Basic salary</dt><dd class="font-semibold">{{ hr_money($person->basic_salary) }}</dd></div>
                         <div><dt>Allowances</dt><dd>{{ hr_money($person->allowances) }}</dd></div>
                     @endif
-                    <div><dt>Emergency contact</dt><dd>{{ $person->emergency_contact ?? '—' }} {{ $person->emergency_contact_phone }}</dd></div>
+                    <div><dt>Emergency Name</dt><dd>{{ $person->emergency_contact ?? '—' }} {{ $person->emergency_contact_phone }}</dd></div>
                     @if ($person->reports->isNotEmpty())<div class="sm:col-span-2 lg:col-span-3"><dt>Direct reports</dt><dd>{{ $person->reports->map->fullName()->join(', ') }}</dd></div>@endif
                 </dl>
             </x-hr.card>

@@ -14,7 +14,7 @@
                 <x-hr.field label="Phone" name="phone" :value="$person->phone" />
                 <x-hr.field label="Region" name="region" :value="$person->region" />
                 <x-hr.field label="Address" name="address" :value="$person->address" class="sm:col-span-3" />
-                <x-hr.field label="Emergency contact" name="emergency_contact" :value="$person->emergency_contact" />
+                <x-hr.field label="Emergency Name" name="emergency_contact" :value="$person->emergency_contact" />
                 <x-hr.field label="Emergency phone" name="emergency_contact_phone" :value="$person->emergency_contact_phone" />
             </div>
         </x-hr.card>

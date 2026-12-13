@@ -25,7 +25,7 @@ class ProfileChangeService
         'first_name' => 'First name', 'middle_name' => 'Middle name', 'last_name' => 'Last name', 'gender' => 'Gender',
         'date_of_birth' => 'Date of birth', 'national_id' => 'National ID', 'phone' => 'Phone', 'alternative_phone' => 'Alternative phone',
         'email' => 'Personal email', 'address' => 'Address', 'region' => 'Region', 'district' => 'District',
-        'emergency_contact' => 'Emergency contact', 'emergency_contact_phone' => 'Emergency phone', 'bank_name' => 'Bank name',
+        'emergency_contact' => 'Emergency Name', 'emergency_contact_phone' => 'Emergency phone', 'bank_name' => 'Bank name',
         'bank_account_number' => 'Bank account number', 'mobile_money' => 'Mobile money', 'tax_number' => 'Tax number (TIN)',
         'pension_number' => 'Pension number',
     ];

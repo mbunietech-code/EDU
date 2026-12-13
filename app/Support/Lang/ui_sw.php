@@ -90,7 +90,7 @@ return [
     'Probation ends' => 'Majaribio yanaisha', 'Basic salary' => 'Mshahara wa msingi', 'Help & support' => 'Msaada na usaidizi', 'Adjust' => 'Rekebisha', 'Leave' => 'Likizo', 'My HR' => 'HR Yangu',
     'Today' => 'Leo', 'New message' => 'Ujumbe mpya', 'Send' => 'Tuma', 'Complete exit' => 'Kamilisha kuondoka', 'Start onboarding' => 'Anza kuingiza kazini', 'Progress' => 'Maendeleo',
     'Onboarding' => 'Kuingia kazini', 'By worker type' => 'Kwa aina ya mfanyakazi', 'Members' => 'Wanachama', 'HR workspace' => 'Eneo la kazi la HR', 'Basis' => 'Msingi',
-    'My payslips' => 'Hati zangu za mshahara', 'Payslip' => 'Hati ya mshahara', 'Emergency contact' => 'Mawasiliano ya dharura', 'Line manager' => 'Msimamizi wa moja kwa moja',
+    'My payslips' => 'Hati zangu za mshahara', 'Payslip' => 'Hati ya mshahara', 'Emergency contact' => 'Mawasiliano ya dharura', 'Emergency Name' => 'Jina la dharura', 'Line manager' => 'Msimamizi wa moja kwa moja',
     'Change status' => 'Badilisha hali', 'Cycle' => 'Mzunguko', 'New policy' => 'Sera mpya', 'Acknowledged' => 'Imethibitishwa', 'Profile, preferences & security' => 'Wasifu, mapendeleo na usalama',
     '10+ characters, letters and numbers' => 'Herufi 10+, herufi na namba', 'Confirm' => 'Thibitisha', 'Failed' => 'Imeshindwa', 'Panel' => 'Paneli', 'Offer' => 'Ofa',
     'Openings' => 'Nafasi za kazi', 'Applicants' => 'Waombaji', 'Applicant' => 'Mwombaji', 'Headcount (Dec)' => 'Idadi ya wafanyakazi (Des)', 'Turnover' => 'Mzunguko wa wafanyakazi',
