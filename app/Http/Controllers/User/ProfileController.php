@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Hr\Services\PeopleService;
 use Illuminate\Http\Request;
 use App\Support\ProfilePhoto;
 use Illuminate\Support\Facades\Hash;
@@ -49,26 +48,15 @@ class ProfileController extends Controller
         return back()->with('success', 'Profile updated successfully.');
     }
 
-    /** HR contact fields a person may change from the main profile page, without opening HR. */
-    public function updateHr(Request $request)
+    /** A person asks to change their own HR details; HR approves them first. */
+    public function updateHr(Request $request, \App\Hr\Services\ProfileChangeService $changes)
     {
         $person = $request->user()->person;
         abort_unless($person, 403, 'Your login is not linked to an HR record yet.');
 
-        $data = $request->validate([
-            'phone' => ['nullable', 'string', 'max:40'],
-            'alternative_phone' => ['nullable', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'region' => ['nullable', 'string', 'max:80'],
-            'district' => ['nullable', 'string', 'max:80'],
-            'emergency_contact' => ['nullable', 'string', 'max:120'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
-        ]);
+        $sent = $changes->request($person, $request->validate($changes::rules()));
 
-        app(PeopleService::class)->updateSelf($person, $data);
-
-        return back()->with('success', 'Your HR contact details were updated.');
+        return back()->with('success', $sent ? 'Sent to HR for approval.' : 'Nothing was changed.');
     }
 
     /** A new sign-in email; your password confirms it is you. */

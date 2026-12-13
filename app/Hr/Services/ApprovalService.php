@@ -34,6 +34,7 @@ class ApprovalService
         'payroll' => [PayrollPeriod::class, 'Payroll draft', 'hr.payroll.approve'],
         'salary_change' => [SalaryChange::class, 'Salary change', 'hr.payroll.approve'],
         'request' => [HrRequest::class, 'Staff request', 'hr.people.manage'],
+        'profile_change' => [HrRequest::class, 'Personal details change', 'hr.people.manage'],
     ];
 
     /** Types the line manager may decide for their team. */

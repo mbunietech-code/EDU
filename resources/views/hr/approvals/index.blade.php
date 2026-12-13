@@ -21,6 +21,13 @@
                         <p class="text-sm font-medium">{{ $a->title }}</p>
                         <p class="text-xs text-gray-500">{{ $types[$a->approvable_type] ?? $a->approvable_type }} · from {{ $a->requester?->name ?? 'system' }}{{ $a->subject ? ' · for '.$a->subject->fullName() : '' }} · {{ $a->created_at->diffForHumans() }}{{ $a->delegated_from_user_id ? ' · delegated to you' : '' }}</p>
                         @if ($a->comment)<p class="mt-1 text-xs text-gray-600">“{{ $a->comment }}”</p>@endif
+                        @if (isset($diffs[$a->id]))
+                            <ul class="mt-2 space-y-1 text-xs [overflow-wrap:anywhere]">
+                                @foreach ($diffs[$a->id] as [$label, $now, $asked])
+                                    <li><span class="font-semibold text-gray-700">{{ $label }}:</span> <span class="text-gray-500">{{ $now ?? '(empty)' }}</span> &rarr; <span class="font-semibold text-gray-900">{{ $asked ?? '(empty)' }}</span></li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                     @if ((int) $a->requested_by === (int) auth()->id())
                         <span class="text-xs text-gray-500">Your own request, another approver decides.</span>

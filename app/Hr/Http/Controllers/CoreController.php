@@ -255,25 +255,14 @@ class CoreController extends Controller
         return view('hr.me', compact('p', 'today', 'balances', 'shift', 'payslips', 'requests', 'announcements', 'onboarding') + ['leave' => $leave]);
     }
 
-    public function updateMyDetails(Request $request, PeopleService $people)
+    public function updateMyDetails(Request $request, \App\Hr\Services\ProfileChangeService $changes)
     {
         $p = $request->user()->person;
         abort_unless($p, 403, 'Your login is not linked to an HR record yet. Ask HR to link it.');
 
-        $data = $request->validate([
-            'phone' => ['nullable', 'string', 'max:40'],
-            'alternative_phone' => ['nullable', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'region' => ['nullable', 'string', 'max:80'],
-            'district' => ['nullable', 'string', 'max:80'],
-            'emergency_contact' => ['nullable', 'string', 'max:120'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
-        ]);
+        $sent = $changes->request($p, $request->validate($changes::rules()));
 
-        $people->updateSelf($p, $data);
-
-        return back()->with('success', 'Your details were updated. Name, position, salary and bank changes still go through HR.');
+        return back()->with('success', $sent ? 'Sent to HR for approval.' : 'Nothing was changed.');
     }
 
     public function clock(Request $request, TimeService $time)

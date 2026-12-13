@@ -32,7 +32,12 @@ class OpsController extends Controller
         $delegations = Delegation::with(['fromUser', 'toUser'])->where(fn ($q) => $q->where('from_user_id', $u->id)->orWhere('to_user_id', $u->id))->latest('id')->get();
         $stats = ['pending' => $inbox->count(), 'today' => Approval::whereDate('decided_at', today())->count(), 'info' => Approval::where('status', 'info_requested')->where('requested_by', $u->id)->count()];
 
-        return view('hr.approvals.index', compact('tab', 'inbox', 'mine', 'history', 'delegations', 'stats', 'type') + [
+        // What a person wants changed, so the approver sees it before deciding.
+        $profile = app(\App\Hr\Services\ProfileChangeService::class);
+        $diffs = $inbox->where('approvable_type', $profile::TYPE)
+            ->mapWithKeys(fn ($a) => [$a->id => $profile->diff(\App\Hr\Models\HrRequest::findOrFail($a->approvable_id))])->all();
+
+        return view('hr.approvals.index', compact('tab', 'inbox', 'mine', 'history', 'delegations', 'stats', 'type', 'diffs') + [
             'users' => User::where('id', '!=', $u->id)->get()->filter->hasHrAccess()->pluck('name', 'id')->all(),
             'types' => collect(ApprovalService::TYPES)->map(fn ($t) => $t[1])->all(),
         ]);

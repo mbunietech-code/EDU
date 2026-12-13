@@ -15,6 +15,7 @@ class ApprovalHandlers
             'attendance_correction' => app(TimeService::class)->correctionDecided($doc, $approved),
             'payroll' => app(PayrollService::class)->decided($doc, $approved, $a),
             'salary_change' => app(PayrollService::class)->salaryChangeDecided($doc, $approved),
+            'profile_change' => app(ProfileChangeService::class)->decided($doc, $approved),
             default => $doc->forceFill(['status' => $approved ? 'approved' : 'rejected'])->save(),
         };
     }
