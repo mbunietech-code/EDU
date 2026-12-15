@@ -44,6 +44,7 @@ return [
         'People & messages' => [
             'users.view'             => 'View members',
             'users.manage'           => 'Suspend / activate / delete members',
+            'bulk_email.send'        => 'Send bulk emails to customers (filtered by product, purchases, country) and see how they went',
             'chat.view'              => 'Read support messages',
             'chat.manage'            => 'Reply to support messages',
             'contact_messages.view'  => 'View contact messages',

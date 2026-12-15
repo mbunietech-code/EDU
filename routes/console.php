@@ -21,6 +21,9 @@ Schedule::command(OptimizationScanCommand::class)->dailyAt('02:00');
 
 Schedule::command(\App\Console\Commands\ChatAutoReplyCommand::class)->everyMinute();
 
+// Bulk emails go out a few a minute so the mail server's hourly limit is never hit.
+Schedule::command(\App\Console\Commands\BulkMailSendCommand::class)->everyMinute()->withoutOverlapping();
+
 // Video help calls nobody answered become "missed" (polls do it too; this covers closed pages).
 Schedule::command(\App\Console\Commands\VideoHelpExpireCommand::class)->everyMinute()->withoutOverlapping();
 

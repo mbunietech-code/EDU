@@ -39,7 +39,7 @@
                     $systemSectionVisible = $canAny('settings.manage', 'chatbot.manage', 'finance.access', 'vault.view', 'database.access', 'ai.access', 'team.manage');
                     $adminNavSection = match (true) {
                         request()->routeIs('admin.tasks.*', 'admin.assets.*') => 'company',
-                        request()->routeIs('admin.research-requests.*', 'admin.research-supervision.*', 'admin.users.*', 'admin.products.*', 'admin.plans.*', 'admin.accounts.*', 'admin.tools.*', 'admin.scholarships.*', 'admin.research.*', 'library.*', 'research.contributor.*') => 'management',
+                        request()->routeIs('admin.research-requests.*', 'admin.research-supervision.*', 'admin.bulk-emails.*', 'admin.users.*', 'admin.products.*', 'admin.plans.*', 'admin.accounts.*', 'admin.tools.*', 'admin.scholarships.*', 'admin.research.*', 'library.*', 'research.contributor.*') => 'management',
                         request()->routeIs('admin.learning.*', 'studio.*', 'learn.*') => 'learning',
                         request()->routeIs('admin.orders.*', 'admin.payments.*', 'admin.chat.*', 'admin.team-chat.*', 'admin.contact-messages.*', 'admin.payment-methods.*', 'admin.subscriptions.*') => 'operations',
                         request()->routeIs('admin.reports.*', 'admin.notifications.*') => 'insights',
@@ -98,6 +98,12 @@
                     </button>
 
                     <div class="space-y-1 pl-1" x-show="openSection === 'management'" x-cloak>
+
+                @can('bulk_email.send')
+                <x-admin.sidebar-link :route="route('admin.bulk-emails.index')" :active="request()->routeIs('admin.bulk-emails.*')" label="Bulk Email">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </x-admin.sidebar-link>
+                @endcan
 
                 @can('users.view')
                 <x-admin.sidebar-link :route="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" label="Users">

@@ -56,6 +56,10 @@ Route::get('/media/avatars/{user}', [\App\Http\Controllers\Public\MediaControlle
 Route::get('/media/spotlights/{spotlight}', [\App\Http\Controllers\Public\MediaController::class, 'spotlight'])
     ->whereNumber('spotlight')->middleware('throttle:120,1')->name('public.media.spotlight');
 
+// The unsubscribe link of a bulk email (signed per person).
+Route::match(['get', 'post'], '/email/unsubscribe/{user}', \App\Http\Controllers\BulkEmailUnsubscribeController::class)
+    ->whereNumber('user')->middleware(['signed', 'throttle:20,1'])->name('bulkmail.unsubscribe');
+
 // Counted MHub app download: records it for Reports -> Analytics, then
 // redirects to the file / store link from Settings -> App downloads.
 Route::get('/app/download/{platform}', [\App\Http\Controllers\AppDownloadController::class, 'download'])
@@ -334,6 +338,19 @@ Route::prefix('admin')
                 });
             });
         });
+
+        // --- Bulk email -----------------------------------------------------
+        Route::controller(\App\Http\Controllers\Admin\BulkEmailController::class)->prefix('bulk-emails')->name('bulk-emails.')
+            ->middleware('can:bulk_email.send')->whereNumber('bulkEmail')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/preview', 'preview')->middleware('throttle:30,1')->name('preview');
+                Route::post('/test', 'test')->middleware('throttle:10,1')->name('test');
+                Route::post('/', 'store')->middleware('throttle:5,1')->name('store');
+                Route::get('/{bulkEmail}', 'show')->name('show');
+                Route::post('/{bulkEmail}/cancel', 'cancel')->name('cancel');
+                Route::post('/{bulkEmail}/resume', 'resume')->name('resume');
+            });
 
         // --- Users --------------------------------------------------------
         Route::middleware('can:users.view')->group(function () {
