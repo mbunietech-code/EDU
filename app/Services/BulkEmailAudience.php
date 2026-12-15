@@ -61,7 +61,8 @@ class BulkEmailAudience
         $q = User::query()
             ->where('is_admin', false)->where('is_guest', false)->where('status', 'active')
             ->whereNotNull('email')->where('email', '!=', '')
-            ->whereNotIn('email', BulkEmailOptOut::query()->select('email'))
+            // A list, not a sub-query: the two tables use different collations on live, and MySQL refuses to compare them directly.
+            ->whereNotIn('email', BulkEmailOptOut::query()->pluck('email')->all())
             ->when($f['verified_only'], fn ($q) => $q->whereNotNull('email_verified_at'))
             ->when($f['country'] !== '', fn ($q) => $q->where('country', $f['country']));
 

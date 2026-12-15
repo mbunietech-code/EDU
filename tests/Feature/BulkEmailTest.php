@@ -87,6 +87,7 @@ class BulkEmailTest extends TestCase
         $campaign = BulkEmail::firstOrFail();
         $this->get(route('admin.bulk-emails.index'))->assertOk()->assertSee('Offer')->assertSee('0 of 3 sent');
         $this->get(route('admin.bulk-emails.create'))->assertOk()->assertSee('Check who this reaches');
+        $this->get('/admin/bulk-emails/preview')->assertRedirect(route('admin.bulk-emails.create'));
         $this->assertSame(3, $campaign->recipients()->count());
 
         $sender = app(BulkEmailSender::class);

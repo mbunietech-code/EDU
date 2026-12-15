@@ -345,6 +345,8 @@ Route::prefix('admin')
                 Route::get('/', 'index')->name('index');
                 Route::get('/create', 'create')->name('create');
                 Route::post('/preview', 'preview')->middleware('throttle:30,1')->name('preview');
+                // Opened by address (or reloaded) it has nothing to show without the form: back to the form.
+                Route::get('/preview', fn () => redirect()->route('admin.bulk-emails.create'));
                 Route::post('/test', 'test')->middleware('throttle:10,1')->name('test');
                 Route::post('/', 'store')->middleware('throttle:5,1')->name('store');
                 Route::get('/{bulkEmail}', 'show')->name('show');
