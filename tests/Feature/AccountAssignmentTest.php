@@ -118,4 +118,25 @@ class AccountAssignmentTest extends TestCase
         $this->actingAs($admin)->get(route('admin.accounts.index', ['search' => 'chatgpt-99']))
             ->assertOk()->assertSee('chatgpt-99')->assertDontSee('chatgpt-07');
     }
+
+    public function test_the_current_user_can_be_emailed_from_the_account_page(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $product = Product::factory()->create(['status' => 'published']);
+        $account = Account::factory()->create(['product_id' => $product->id, 'status' => 'assigned']);
+        $holder = User::factory()->create(['name' => 'Holder Now']);
+        Subscription::factory()->create(['account_id' => $account->id, 'product_id' => $product->id, 'user_id' => $holder->id, 'status' => 'active', 'expiry_date' => now()->addDays(30)]);
+
+        $page = route('admin.accounts.show', $account);
+        $this->actingAs($this->superAdmin())->get($page)->assertOk()
+            ->assertSee('Send email to Holder Now')
+            ->assertSee(route('admin.users.email', $holder));
+        $this->from($page)->post(route('admin.users.email', $holder), ['subject' => 'Hi', 'message' => 'Hello'])
+            ->assertRedirect($page)->assertSessionHas('success');
+
+        // Seeing accounts is not enough to write to people.
+        $viewer = User::factory()->create(['is_admin' => true, 'role' => \App\Support\Permissions::ROLE_ADMIN, 'permissions' => ['accounts.view']]);
+        $this->actingAs($viewer)->get($page)->assertOk()->assertDontSee('Send email to Holder Now');
+        $this->post(route('admin.users.email', $holder), ['subject' => 'Hi', 'message' => 'Hello'])->assertForbidden();
+    }
 }
