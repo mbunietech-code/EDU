@@ -134,6 +134,10 @@ class AccountAssignmentTest extends TestCase
         $this->from($page)->post(route('admin.users.email', $holder), ['subject' => 'Hi', 'message' => 'Hello'])
             ->assertRedirect($page)->assertSessionHas('success');
 
+        // The same form is on the subscription page.
+        $this->get(route('admin.subscriptions.show', Subscription::where('user_id', $holder->id)->first()))->assertOk()
+            ->assertSee('Send email to Holder Now');
+
         // Seeing accounts is not enough to write to people.
         $viewer = User::factory()->create(['is_admin' => true, 'role' => \App\Support\Permissions::ROLE_ADMIN, 'permissions' => ['accounts.view']]);
         $this->actingAs($viewer)->get($page)->assertOk()->assertDontSee('Send email to Holder Now');

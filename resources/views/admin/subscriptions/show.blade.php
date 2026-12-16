@@ -51,6 +51,7 @@
                         </dd>
                     </div>
                 </dl>
+                @include('admin.partials.email-person', ['person' => $subscription->user])
             </x-mbui.card>
 
             <x-mbui.card>
