@@ -54,6 +54,8 @@
                 @include('admin.partials.email-person', ['person' => $subscription->user])
             </x-mbui.card>
 
+            @include('admin.partials.refund')
+
             <x-mbui.card>
                 <h2 class="mbui-section-label">Account</h2>
                 <div class="mt-3">

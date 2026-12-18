@@ -103,6 +103,15 @@ class ReportService
             ->orderBy('month', 'desc')
             ->get();
 
+        // Money given back comes off the month it was refunded.
+        if (\App\Models\Refund::ready()) {
+            $back = \App\Models\Refund::whereDate('created_at', '>=', $startDate)->get(['amount', 'created_at'])
+                ->groupBy(fn ($r) => $r->created_at->format('Y-n'))->map->sum('amount');
+            $revenue->each(function ($row) use ($back) {
+                $row->total = (float) $row->total - (float) ($back[((int) $row->year).'-'.((int) $row->month)] ?? 0);
+            });
+        }
+
         return $revenue->toArray();
     }
 
@@ -162,7 +171,8 @@ class ReportService
             'approved_payments' => Payment::where('status', 'approved')->count(),
             'monthly_revenue' => Payment::where('status', 'approved')
                 ->whereMonth('created_at', now(config('app.timezone'))->month)
-                ->sum('amount'),
+                ->sum('amount')
+                - (\App\Models\Refund::ready() ? \App\Models\Refund::whereMonth('created_at', now(config('app.timezone'))->month)->sum('amount') : 0),
         ];
     }
 }

@@ -37,6 +37,7 @@ return [
             'payment_methods.manage' => 'Manage payment methods',
             'subscriptions.view'  => 'View subscriptions',
             'subscriptions.manage'=> 'Extend / suspend / revoke subscriptions',
+            'refunds.manage'      => 'Refund a customer for unused days (ends their service)',
             'accounts.view'       => 'View shared accounts',
             'accounts.manage'     => 'Create / edit / decrypt shared accounts',
         ],

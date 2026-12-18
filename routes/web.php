@@ -634,6 +634,10 @@ Route::prefix('admin')
             Route::post('subscriptions/{subscription}/expire', [AdminSubscriptionController::class, 'expire'])->name('subscriptions.expire');
         });
 
+        // --- Refunds (admins with refunds.manage only) ------------
+        Route::post('subscriptions/{subscription}/refund', [\App\Http\Controllers\Admin\RefundController::class, 'store'])
+            ->middleware(['can:refunds.manage', 'throttle:10,1'])->name('subscriptions.refund');
+
         // --- Reports ---------------------------------------------
         Route::middleware('can:reports.view')->group(function () {
             Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
