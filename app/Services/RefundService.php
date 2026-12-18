@@ -11,14 +11,17 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Money back for the days a customer did not use: what they paid, divided over
- * the days of the plan (30 for a month), times the days left on the day they
- * asked. The money itself is sent by the admin; this records it and ends the service.
+ * Money back for the days a customer did not use: each day used costs what they
+ * paid divided by 30 (a plan shorter than 30 days is divided by its own days),
+ * and the rest is returned. The money itself is sent by the admin; this records it and ends the service.
  */
 class RefundService
 {
+    /** A day used costs the price divided by this, however long the plan is. */
+    public const DAYS_IN_PRICE = 30;
+
     /**
-     * @return array{error:?string, paid:float, total_days:int, used_days:int, per_day:float, amount:float, from:?CarbonImmutable, requested:CarbonImmutable}
+     * @return array{error:?string, paid:float, total_days:int, used_days:int, divisor:int, per_day:float, amount:float, from:?CarbonImmutable, requested:CarbonImmutable}
      */
     public function quote(Subscription $subscription, ?string $requestedOn = null): array
     {
@@ -26,7 +29,7 @@ class RefundService
         $requested = CarbonImmutable::parse($requestedOn ?: 'today', $tz)->startOfDay();
         $order = $subscription->order;
         $plan = $subscription->plan;
-        $out = ['error' => null, 'paid' => (float) ($order?->amount ?? 0), 'total_days' => (int) ($plan?->duration_days ?? 0), 'used_days' => 0, 'per_day' => 0.0, 'amount' => 0.0, 'from' => null, 'requested' => $requested];
+        $out = ['error' => null, 'paid' => (float) ($order?->amount ?? 0), 'total_days' => (int) ($plan?->duration_days ?? 0), 'used_days' => 0, 'divisor' => self::DAYS_IN_PRICE, 'per_day' => 0.0, 'amount' => 0.0, 'from' => null, 'requested' => $requested];
 
         if (! $order || $order->status !== 'confirmed' || $out['paid'] <= 0) {
             return ['error' => 'There is no confirmed payment on this subscription to give back.'] + $out;
@@ -51,11 +54,12 @@ class RefundService
         }
         $used = $from->gte($requested) ? 0 : (int) round($from->diffInDays($requested, true));
         $used = min($used, $out['total_days']);
-        $amount = (float) floor($out['paid'] * ($out['total_days'] - $used) / $out['total_days']);
+        $divisor = min(self::DAYS_IN_PRICE, $out['total_days']);
+        $amount = (float) max(0, floor($out['paid'] * ($divisor - $used) / $divisor));
 
         return array_merge($out, [
-            'from' => $from, 'used_days' => $used, 'per_day' => $out['paid'] / $out['total_days'], 'amount' => $amount,
-            'error' => $amount > 0 ? null : 'All the days have been used, so there is nothing to give back.',
+            'from' => $from, 'used_days' => $used, 'divisor' => $divisor, 'per_day' => $out['paid'] / $divisor, 'amount' => $amount,
+            'error' => $amount > 0 ? null : 'The days used cost as much as was paid, so there is nothing to give back.',
         ]);
     }
 
@@ -104,7 +108,7 @@ class RefundService
             return;
         }
         $text = "Hello {$user->name},\n\nWe have refunded TZS ".number_format((float) $refund->amount)." to you by {$refund->method} (reference {$refund->reference}).\n"
-            ."You paid TZS ".number_format((float) $refund->amount_paid)." for {$refund->total_days} days and used {$refund->used_days}.\n\n".config('app.name');
+            ."You paid TZS ".number_format((float) $refund->amount_paid)." and used {$refund->used_days} days.\n\n".config('app.name');
         try {
             Mail::raw($text, fn ($mail) => $mail->to($user->email)->subject('Your refund from '.config('app.name')));
         } catch (\Throwable $e) {

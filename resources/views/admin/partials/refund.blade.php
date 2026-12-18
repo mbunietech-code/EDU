@@ -32,7 +32,7 @@
             @else
                 <dl class="mt-4 space-y-1 text-sm">
                     <div class="flex justify-between"><dt class="text-gray-500">Paid</dt><dd>TZS {{ number_format($quote['paid']) }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-gray-500">Per day (paid / {{ $quote['total_days'] }})</dt><dd>TZS {{ number_format($quote['per_day'], 2) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-gray-500">Per day (paid / {{ $quote['divisor'] }})</dt><dd>TZS {{ number_format($quote['per_day'], 2) }}</dd></div>
                     <div class="flex justify-between"><dt class="text-gray-500">Days used (from {{ $quote['from']->format('d M Y') }})</dt><dd>{{ $quote['used_days'] }}</dd></div>
                     <div class="flex justify-between border-t border-gray-200 pt-2 text-base font-bold text-gray-900"><dt>To refund</dt><dd>TZS {{ number_format($quote['amount']) }}</dd></div>
                 </dl>

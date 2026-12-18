@@ -61,6 +61,21 @@ class RefundTest extends TestCase
         $this->get(route('admin.subscriptions.show', $sub))->assertOk()->assertSee('ref ABC123');
     }
 
+    public function test_a_day_used_costs_a_thirtieth_of_the_price_even_on_a_long_plan(): void
+    {
+        $sub = $this->subscription(6);
+        $sub->plan->update(['duration_days' => 365]);
+        $sub->order->update(['amount' => 50000]);
+        $quotes = app(\App\Services\RefundService::class);
+
+        $this->assertEquals(40000, $quotes->quote($sub->fresh(['order', 'plan']))['amount']);
+
+        // After a month of a year's plan nothing is left.
+        $sub->update(['start_date' => now()->subDays(45)]);
+        $this->assertEquals(0, $quotes->quote($sub->fresh(['order', 'plan']))['amount']);
+        $this->assertNotNull($quotes->quote($sub->fresh(['order', 'plan']))['error']);
+    }
+
     public function test_only_admins_with_the_permission_can_refund(): void
     {
         $sub = $this->subscription();
