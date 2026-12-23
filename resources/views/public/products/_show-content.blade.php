@@ -47,14 +47,21 @@
                     <h2 class="text-lg font-semibold text-gray-900">Plans</h2>
                     <p class="mt-1 text-sm text-gray-500">Select a plan to continue.</p>
                     <div class="mt-6 space-y-4">
+                        @php($rates = app(\App\Services\CurrencyRateService::class)->rates())
                         @forelse ($product->plans as $plan)
                             <div class="rounded-lg border border-gray-200 p-4">
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-start justify-between gap-3">
                                     <h3 class="text-sm font-semibold text-gray-900">{{ $plan->name }}</h3>
-                                    <span class="text-sm font-bold text-gray-900">TZS {{ number_format($plan->price) }}</span>
-                                </div>
-                                <div class="mt-1 text-right">
-                                    <x-currency-conversion :amount="$plan->price" class="text-xs font-semibold text-gray-600" />
+                                    {{-- Yuan first. Shillings (what is charged) in black, the other currencies in green. --}}
+                                    <div class="shrink-0 text-right">
+                                        @if ($plan->price > 0)
+                                            <p class="text-lg font-bold text-green-700">&yen; {{ number_format($plan->price * $rates['CNY'], 2) }}</p>
+                                        @endif
+                                        <p class="text-sm font-bold text-gray-900">TZS {{ number_format($plan->price) }}</p>
+                                        @if ($plan->price > 0)
+                                            <p class="text-xs font-semibold text-green-700">&asymp; ${{ number_format($plan->price * $rates['USD'], 2) }} USD</p>
+                                        @endif
+                                    </div>
                                 </div>
                                 <p class="mt-1 text-xs text-gray-500">{{ $plan->description }}</p>
                                 <p class="mt-2 text-xs font-medium text-gray-600">{{ $plan->durationLabel() }} duration</p>
