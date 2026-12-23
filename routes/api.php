@@ -43,6 +43,23 @@ Route::post('/payments/callback/{gateway}/{token}', \App\Http\Controllers\Api\Pa
     ->middleware('throttle:120,1')
     ->name('api.payments.callback');
 
+// Mbunie hub: signed system-to-system events and SSO code exchange (see config/hub.php).
+Route::post('/hub/events', \App\Http\Controllers\HubEventController::class)
+    ->middleware([\App\Http\Middleware\VerifyHubSignature::class, 'throttle:120,1']);
+Route::post('/hub/sso/exchange', [\App\Http\Controllers\SsoController::class, 'exchange'])
+    ->middleware([\App\Http\Middleware\VerifyHubSignature::class, 'throttle:60,1']);
+
+// Direct Mbunie AI checkout (signed with the mbunie partner secret).
+Route::controller(\App\Http\Controllers\Hub\MbunieAiPaymentController::class)
+    ->prefix('hub/mbunie')
+    ->middleware([\App\Http\Middleware\VerifyHubSignature::class, 'throttle:600,1'])
+    ->group(function () {
+        Route::post('/payment/options', 'options');
+        Route::post('/payment/start', 'start');
+        Route::post('/payment/status', 'status');
+        Route::post('/payment/reference', 'reference');
+    });
+
 // Signed learning room materials for app clients (no browser session required).
 Route::get('/signed/learning/rooms/{slug}/materials/{material}', [\App\Http\Controllers\Api\LearningController::class, 'signedLiveMaterial'])
     ->middleware(['signed', 'throttle:120,1'])

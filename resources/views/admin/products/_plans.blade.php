@@ -2,7 +2,7 @@
 <div class="border-t border-gray-100 pt-5"
     x-data="{
         rows: @js($planRows),
-        add() { this.rows.push({ id: null, name: '', price: '', duration_type: 'days', duration_days: '30', status: 'active', remove: false }); },
+        add() { this.rows.push({ id: null, name: '', price: '', duration_type: 'days', duration_days: '30', status: 'active', mbunie_plan_code: '', remove: false }); },
         drop(i) { if (this.rows[i].id) { this.rows[i].remove = true; } else { this.rows.splice(i, 1); } },
     }">
     <div class="flex items-center justify-between gap-3">
@@ -28,11 +28,11 @@
 
                 <div x-show="! row.remove" class="rounded-lg border border-gray-200 bg-white p-3">
                     <div class="grid gap-3 sm:grid-cols-12">
-                        <div class="sm:col-span-4">
+                        <div class="sm:col-span-3">
                             <label class="text-xs font-medium text-gray-600" :for="'plan-name-' + i">Plan name</label>
                             <input :id="'plan-name-' + i" type="text" :name="'plans[' + i + '][name]'" x-model="row.name" class="mbui-input mt-1" placeholder="1 month">
                         </div>
-                        <div class="sm:col-span-3">
+                        <div class="sm:col-span-2">
                             <label class="text-xs font-medium text-gray-600" :for="'plan-price-' + i">Price (TZS)</label>
                             <input :id="'plan-price-' + i" type="number" min="0" step="0.01" :name="'plans[' + i + '][price]'" x-model="row.price" class="mbui-input mt-1" placeholder="45000">
                         </div>
@@ -47,6 +47,15 @@
                                     class="mbui-input w-20" aria-label="Number of days">
                             </div>
                         </div>
+                        <div class="sm:col-span-2">
+                            <label class="text-xs font-medium text-gray-600" :for="'plan-mbunie-' + i">Mbunie AI plan</label>
+                            <select :id="'plan-mbunie-' + i" :name="'plans[' + i + '][mbunie_plan_code]'" x-model="row.mbunie_plan_code" class="mbui-input mt-1">
+                                <option value="">Not Mbunie AI</option>
+                                <option value="plus">Plus</option>
+                                <option value="pro">Pro</option>
+                                <option value="max">Max</option>
+                            </select>
+                        </div>
                         <div class="flex items-end justify-between gap-2 sm:col-span-2">
                             <label class="flex items-center gap-1.5 pb-2 text-xs font-medium text-gray-600">
                                 <input type="hidden" :name="'plans[' + i + '][status]'" :value="row.status">
@@ -60,6 +69,7 @@
                             </button>
                         </div>
                     </div>
+                    <p class="mt-2 text-[11px] leading-4 text-gray-500">Plans with <b>Plus / Pro / Max</b> activate the same plan on Mbunie AI after payment and show the <b>Open Mbunie AI</b> link.</p>
                 </div>
 
                 <div x-show="row.remove" x-cloak class="flex items-center justify-between rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">

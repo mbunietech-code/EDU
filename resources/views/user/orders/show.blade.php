@@ -208,6 +208,15 @@
                 </x-mbui.card>
             @endif
 
+            @if ($order->isConfirmed() && $order->plan?->mbunie_plan_code && $order->subscription)
+                <x-mbui.card>
+                    <h2 class="mbui-section-label">Mbunie AI</h2>
+                    <p class="mt-3 text-sm text-gray-600">Your <strong>{{ $order->plan->name }}</strong> plan is active on Mbunie AI until {{ $order->subscription->expiry_date->format('d M Y') }}. Sign in with this MbunieHub account — no separate password is needed.</p>
+                    <a href="{{ \App\Services\MbunieAiSync::launchUrl() }}" class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Open Mbunie AI</a>
+                    <p class="mt-2 text-xs text-gray-500">If the button does not sign you in automatically, open mbunie.tech and choose Sign in with MbunieHub using this account's email.</p>
+                </x-mbui.card>
+            @endif
+
             @if ($order->subscription)
                 <x-mbui.card>
                     <h2 class="mbui-section-label">Linked subscription</h2>

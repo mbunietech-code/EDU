@@ -25,6 +25,7 @@ class ProductPlanService
             'plans.*.duration_type' => ['nullable', Rule::in(['days', 'lifetime'])],
             'plans.*.duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'plans.*.status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'plans.*.mbunie_plan_code' => ['nullable', Rule::in(['plus', 'pro', 'max'])],
             'plans.*.remove' => ['nullable', 'boolean'],
         ];
     }
@@ -64,12 +65,14 @@ class ProductPlanService
             }
 
             $lifetime = ($row['duration_type'] ?? 'days') === 'lifetime';
+            $mbunieCode = trim((string) ($row['mbunie_plan_code'] ?? ''));
             $data = [
                 'name' => $name,
                 'price' => (float) ($row['price'] ?? 0),
                 'duration_type' => $lifetime ? 'lifetime' : 'days',
                 'duration_days' => $lifetime ? null : max(1, (int) ($row['duration_days'] ?? 30)),
                 'status' => ($row['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
+                'mbunie_plan_code' => in_array($mbunieCode, ['plus', 'pro', 'max'], true) ? $mbunieCode : null,
                 'sort_order' => ++$sort,
             ];
 
@@ -121,12 +124,14 @@ class ProductPlanService
                 'duration_type' => ($row['duration_type'] ?? 'days') === 'lifetime' ? 'lifetime' : 'days',
                 'duration_days' => (string) ($row['duration_days'] ?? '30'),
                 'status' => ($row['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
+                'mbunie_plan_code' => in_array(($row['mbunie_plan_code'] ?? ''), ['plus', 'pro', 'max'], true)
+                    ? (string) $row['mbunie_plan_code'] : '',
                 'remove' => ! empty($row['remove']),
             ], old('plans')));
         }
 
         if (! $product) {
-            return [['id' => null, 'name' => '1 month', 'price' => '', 'duration_type' => 'days', 'duration_days' => '30', 'status' => 'active', 'remove' => false]];
+            return [['id' => null, 'name' => '1 month', 'price' => '', 'duration_type' => 'days', 'duration_days' => '30', 'status' => 'active', 'mbunie_plan_code' => '', 'remove' => false]];
         }
 
         return $product->plans()->orderBy('sort_order')->orderBy('id')->get()->map(fn (Plan $plan) => [
@@ -136,6 +141,7 @@ class ProductPlanService
             'duration_type' => $plan->duration_type === 'lifetime' ? 'lifetime' : 'days',
             'duration_days' => (string) ($plan->duration_days ?? 30),
             'status' => $plan->status === 'inactive' ? 'inactive' : 'active',
+            'mbunie_plan_code' => (string) ($plan->mbunie_plan_code ?? ''),
             'remove' => false,
         ])->values()->all();
     }

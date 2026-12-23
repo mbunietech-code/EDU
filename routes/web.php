@@ -47,6 +47,10 @@ Route::get('/up', function () {
     return response('ok');
 });
 
+// "Login with MbunieHub": EDU is the identity provider for Mbunie AI / MChat / VPN.
+Route::get('/sso/authorize', [\App\Http\Controllers\SsoController::class, 'login'])
+    ->middleware(['auth', 'verified', 'throttle:30,1'])->name('sso.authorize');
+
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
 // Small face photos for testimonials and Best-of spotlights (kept on the private disk).
 Route::get('/media/testimonials/{testimonial}', [\App\Http\Controllers\Public\MediaController::class, 'testimonial'])

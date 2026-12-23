@@ -60,6 +60,20 @@ class PaymentApprovalService
                     'subscription_id' => $order->subscription?->id,
                 ]
             );
+
+            // After the payment is safely committed, queue the Mbunie AI plan event.
+            // Never let an integration problem undo or block an approved payment.
+            $orderId = $order->id;
+            DB::afterCommit(function () use ($orderId) {
+                try {
+                    $fresh = \App\Models\Order::with(['plan', 'subscription', 'user'])->find($orderId);
+                    if ($fresh) {
+                        app(MbunieAiSync::class)->publishForOrder($fresh);
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
         });
     }
 

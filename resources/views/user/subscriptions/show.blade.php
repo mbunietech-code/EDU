@@ -70,6 +70,14 @@
                                 Your access is active, but login details aren't available yet. Contact support if this doesn't resolve shortly.
                             </div>
                         @endif
+
+                        @if ($subscription->plan?->mbunie_plan_code)
+                            <div class="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-4 text-sm text-gray-900">
+                                <p class="font-semibold">Open Mbunie AI</p>
+                                <p class="mt-1 text-gray-700">Your {{ $subscription->plan->name }} plan is active until {{ $subscription->expiry_date->format('d M Y') }}. Sign in with your MbunieHub account.</p>
+                                <a href="{{ \App\Services\MbunieAiSync::launchUrl() }}" class="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Open Mbunie AI</a>
+                            </div>
+                        @endif
                     @else
                         <div class="rounded-lg bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-600">
                             Access is currently <strong>{{ str_replace('_', ' ', $subscription->status) }}</strong>.

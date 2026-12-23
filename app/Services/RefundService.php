@@ -96,6 +96,17 @@ class RefundService
         \App\Models\ActivityLog::log('subscription_refunded', 'Subscription', $subscription->id, [
             'refund_id' => $refund->id, 'amount' => (float) $refund->amount, 'used_days' => $refund->used_days, 'reference' => $refund->reference,
         ]);
+        try {
+            $fresh = Subscription::with(['plan', 'user', 'order'])->find($subscription->id);
+            if ($fresh) {
+                $sync = app(MbunieAiSync::class);
+                $fresh->status === 'revoked'
+                    ? $sync->publishRevoked($fresh)
+                    : $sync->publishForSubscription($fresh, 'mbunie.plan.renewed');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
         $this->tellCustomer($refund);
 
         return $refund;

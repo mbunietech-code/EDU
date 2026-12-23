@@ -68,6 +68,17 @@
                 <p class="mt-1 text-xs text-gray-500">The plan code on vpn.mbuniehub.com this plan activates. Leave empty for other products.</p>
                 <x-input-error :messages="$errors->get('mvpn_plan_code')" class="mt-2" />
             </div>
+            <div>
+                <x-input-label for="mbunie_plan_code" value="Mbunie AI plan code (Plus / Pro / Max)" />
+                <select id="mbunie_plan_code" name="mbunie_plan_code" class="mbui-input mt-1">
+                    <option value="" @selected(! old('mbunie_plan_code', $plan->mbunie_plan_code))>Not a Mbunie AI plan</option>
+                    <option value="plus" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'plus')>Plus</option>
+                    <option value="pro" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'pro')>Pro</option>
+                    <option value="max" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'max')>Max</option>
+                </select>
+                <p class="mt-1 text-xs text-gray-500">When a payment for this plan is approved, it activates the same plan on Mbunie AI and gives the customer the Open Mbunie AI link.</p>
+                <x-input-error :messages="$errors->get('mbunie_plan_code')" class="mt-2" />
+            </div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <x-input-label for="status" value="Status" />

@@ -18,6 +18,7 @@ class Plan extends Model
         'duration_type',
         'duration_days',
         'mvpn_plan_code',
+        'mbunie_plan_code',
         'price',
         'status',
         'sort_order',

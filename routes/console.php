@@ -68,6 +68,11 @@ Schedule::call(function () {
 // Copy the VPN's plans onto the EduHub "vpn" product (prices live in Mbunie VPN → Plans).
 Schedule::command('mvpn:sync-plans')->hourly()->withoutOverlapping();
 
+// Mbunie hub: send queued events to Mbunie AI / MChat / VPN (retries with backoff).
+Schedule::command('hub:deliver')->everyMinute()->withoutOverlapping();
+Schedule::call(fn () => \App\Models\HubSsoCode::where('expires_at', '<', now()->subDay())->delete())
+    ->daily()->name('hub:prune-sso-codes');
+
 // Security: look for web shells, miners, changed code, new SSH keys / cron jobs /
 // admins and leaked secrets on every site of the hosting account. New problems
 // are emailed at once; the daily run also sends a summary (even when all is clean).
