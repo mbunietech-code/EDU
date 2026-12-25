@@ -11,15 +11,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
     private const PENDING_EMAIL_SESSION_KEY = 'pending_registration_email';
+
+    private bool $lastMailFailed = false;
 
     /**
      * Display the registration view.
@@ -47,7 +51,7 @@ class RegisteredUserController extends Controller
         $request->session()->put(self::PENDING_EMAIL_SESSION_KEY, $pending->email);
 
         return redirect()->route('register.verify')
-            ->with('status', 'verification-code-sent');
+            ->with('status', $this->lastMailFailed ? 'verification-email-failed' : 'verification-code-sent');
     }
 
     public function verifyForm(Request $request): RedirectResponse|View
@@ -119,7 +123,25 @@ class RegisteredUserController extends Controller
 
         $this->refreshPendingRegistrationCode($pending);
 
-        return back()->with('status', 'verification-code-sent');
+        return back()->with('status', $this->lastMailFailed ? 'verification-email-failed' : 'verification-code-sent');
+    }
+
+    /** Mail outages/rate limits must never turn registration into a 500 error. */
+    protected function sendVerificationCode(string $email, string $code, int $expiresInMinutes): bool
+    {
+        try {
+            Notification::route('mail', $email)
+                ->notify(new EmailVerificationCode($code, $expiresInMinutes));
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('Registration verification email failed', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     protected function pendingRegistration(Request $request): ?object
@@ -156,7 +178,7 @@ class RegisteredUserController extends Controller
                 'verification_code_expires_at' => now(),
             ]);
 
-            $pending->refreshVerificationCode();
+            $this->lastMailFailed = ! $pending->refreshVerificationCode();
 
             return $pending;
         }
@@ -172,8 +194,7 @@ class RegisteredUserController extends Controller
         ];
 
         Cache::put($this->pendingRegistrationCacheKey($validated['email']), $payload, now()->addMinutes($expiresInMinutes));
-        Notification::route('mail', $validated['email'])
-            ->notify(new EmailVerificationCode($code, $expiresInMinutes));
+        $this->lastMailFailed = ! $this->sendVerificationCode($validated['email'], $code, $expiresInMinutes);
 
         return (object) $payload;
     }
@@ -181,7 +202,7 @@ class RegisteredUserController extends Controller
     protected function refreshPendingRegistrationCode(object $pending): void
     {
         if ($pending instanceof PendingRegistration) {
-            $pending->refreshVerificationCode();
+            $this->lastMailFailed = ! $pending->refreshVerificationCode();
 
             return;
         }
@@ -197,8 +218,7 @@ class RegisteredUserController extends Controller
         ];
 
         Cache::put($this->pendingRegistrationCacheKey($pending->email), $payload, now()->addMinutes($expiresInMinutes));
-        Notification::route('mail', $pending->email)
-            ->notify(new EmailVerificationCode($code, $expiresInMinutes));
+        $this->lastMailFailed = ! $this->sendVerificationCode($pending->email, $code, $expiresInMinutes);
     }
 
     protected function pendingCodeIsValid(object $pending, string $code): bool

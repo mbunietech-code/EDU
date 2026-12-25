@@ -35,7 +35,7 @@ class PendingRegistration extends Model
         return $this->email;
     }
 
-    public function refreshVerificationCode(): void
+    public function refreshVerificationCode(): bool
     {
         $expiresInMinutes = 15;
         $code = (string) random_int(100000, 999999);
@@ -45,7 +45,18 @@ class PendingRegistration extends Model
             'verification_code_expires_at' => now()->addMinutes($expiresInMinutes),
         ])->save();
 
-        $this->notify(new EmailVerificationCode($code, $expiresInMinutes));
+        try {
+            $this->notify(new EmailVerificationCode($code, $expiresInMinutes));
+
+            return true;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Registration verification email failed', [
+                'email' => $this->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     public function hasValidVerificationCode(string $code): bool

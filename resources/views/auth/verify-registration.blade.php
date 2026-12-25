@@ -16,6 +16,11 @@
                     <div class="mt-6 rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-700">
                         A fresh verification code has been sent to your email.
                     </div>
+                @elseif (session('status') === 'verification-email-failed')
+                    <div class="mt-6 rounded-lg px-4 py-3 text-sm" style="border:1px solid #fcd34d;background:#fffbeb;color:#92400e;">
+                        Your registration is saved, but our email service is busy right now and could not send the code.
+                        Please wait a minute, then press <b>Send a new code</b>. If it still does not arrive, contact support.
+                    </div>
                 @endif
 
                 <form method="POST" action="{{ route('register.verify.store') }}" class="mt-6 space-y-5">
