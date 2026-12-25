@@ -598,6 +598,7 @@ Route::prefix('admin')
         });
         Route::middleware('can:chat.manage')->group(function () {
             Route::post('messages/create', [AdminChatController::class, 'start'])->name('chat.start');
+            Route::post('messages/broadcast', [AdminChatController::class, 'broadcast'])->middleware('throttle:3,1')->name('chat.broadcast');
             Route::post('messages/{conversation}', [AdminChatController::class, 'store'])->name('chat.store');
             Route::put('messages/{conversation}/{message}', [AdminChatController::class, 'update'])->name('chat.update');
             Route::delete('messages/{conversation}/{message}', [AdminChatController::class, 'destroy'])->name('chat.destroy');

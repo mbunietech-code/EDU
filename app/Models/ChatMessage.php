@@ -34,6 +34,15 @@ class ChatMessage extends Model
         'is_auto' => 'boolean',
     ];
 
+    /**
+     * A broadcast is one message sent to every customer at once. It is marked as automatic but,
+     * unlike the auto reply, has a staff sender. It never counts as answering a customer.
+     */
+    public function scopeNotBroadcast($query)
+    {
+        return $query->where(fn ($q) => $q->where('is_auto', false)->orWhereNull('is_auto')->orWhereNull('sender_id'));
+    }
+
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);

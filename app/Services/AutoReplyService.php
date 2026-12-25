@@ -171,14 +171,14 @@ class AutoReplyService
         }
 
         // Someone (a person or an earlier auto-reply) already answered it.
-        if ($conversation->messages()->where('is_from_admin', true)->where('id', '>', $lastCustomer->id)->exists()) {
+        if ($conversation->messages()->notBroadcast()->where('is_from_admin', true)->where('id', '>', $lastCustomer->id)->exists()) {
             return null;
         }
 
         // Only one auto-reply until a person actually responds.
         $lastHuman = (int) $conversation->messages()->where('is_from_admin', true)->where('is_auto', false)->max('id');
 
-        return $conversation->messages()->where('is_auto', true)->where('id', '>', $lastHuman)->exists()
+        return $conversation->messages()->notBroadcast()->where('is_auto', true)->where('id', '>', $lastHuman)->exists()
             ? null
             : $lastCustomer;
     }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ChatMessage;
 use App\Models\Conversation;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ChatService
@@ -87,6 +88,37 @@ class ChatService
         }
 
         return $message;
+    }
+
+    /**
+     * Put one text message into every customer's own chat. "{name}" becomes the customer's name.
+     * Conversations are not bumped up the staff inbox, and nobody is marked as serving them.
+     *
+     * @return int how many customers received it
+     */
+    public function broadcast(string $body): int
+    {
+        @set_time_limit(300);
+        $sent = 0;
+
+        User::query()->realUsers()->where('is_admin', false)->select(['id', 'name'])
+            ->chunkById(100, function ($users) use ($body, &$sent) {
+                foreach ($users as $user) {
+                    $conversation = Conversation::firstOrCreate(['user_id' => $user->id]);
+                    $conversation->messages()->create([
+                        'is_from_admin' => true,
+                        'is_auto' => true,
+                        'sender_id' => auth()->id(),
+                        'type' => 'text',
+                        'body' => str_replace('{name}', $user->name, $body),
+                    ]);
+                    $conversation->setRelation('user', $user);
+                    $this->notifications->notifyUserNewChatMessage($conversation);
+                    $sent++;
+                }
+            });
+
+        return $sent;
     }
 
     /**

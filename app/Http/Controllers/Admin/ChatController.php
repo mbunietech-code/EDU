@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Services\ChatService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
@@ -49,6 +51,25 @@ class ChatController extends Controller
             ->get(['id', 'name', 'email']);
 
         return view('admin.chat.create', compact('users'));
+    }
+
+    public function broadcast(Request $request)
+    {
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:4000'],
+            'confirm' => ['accepted'],
+        ], ['confirm.accepted' => 'Tick the box to confirm that this goes to every customer.']);
+
+        // A double click or a resent form must not deliver the same message twice.
+        if (! Cache::add('chat-broadcast:'.sha1($validated['body']), true, now()->addMinutes(10))) {
+            return back()->withErrors(['body' => 'This exact message was just sent to everyone.']);
+        }
+
+        $sent = $this->chatService->broadcast($validated['body']);
+
+        ActivityLog::log('chat_broadcast', 'ChatMessage', null, ['customers' => $sent, 'body' => $validated['body']]);
+
+        return redirect()->route('admin.chat.index')->with('success', "Message sent to {$sent} customers.");
     }
 
     public function start(Request $request)

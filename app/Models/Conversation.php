@@ -54,6 +54,12 @@ class Conversation extends Model
         return $this->hasOne(ChatMessage::class)->latestOfMany();
     }
 
+    /** The latest message of the actual conversation, ignoring broadcasts. */
+    public function latestDirectMessage(): HasOne
+    {
+        return $this->hasOne(ChatMessage::class)->ofMany(['id' => 'max'], fn ($q) => $q->notBroadcast());
+    }
+
     public const INBOX_STATUSES = ['all', 'unread', 'awaiting', 'replied', 'online'];
 
     public const INBOX_PERIODS = ['today', '7d', '30d'];
@@ -75,6 +81,8 @@ class Conversation extends Model
 
         return $query
             ->whereHas('user', fn ($q) => $q->realUsers())
+            // A conversation holding nothing but broadcasts stays out of the inbox until someone writes.
+            ->where(fn ($q) => $q->whereDoesntHave('messages')->orWhereHas('messages', fn ($m) => $m->notBroadcast()))
             ->when($search !== '', fn ($q) => $q->where(fn ($outer) => $outer
                 ->whereHas('user', fn ($u) => $u->where(fn ($inner) => $inner
                     ->where('name', 'like', "%{$search}%")
@@ -88,8 +96,8 @@ class Conversation extends Model
     {
         return match ($status) {
             'unread' => $query->whereHas('messages', fn ($q) => $q->where('is_from_admin', false)->where('is_read', false)),
-            'awaiting' => $query->whereHas('latestMessage', fn ($q) => $q->where('is_from_admin', false)),
-            'replied' => $query->whereHas('latestMessage', fn ($q) => $q->where('is_from_admin', true)),
+            'awaiting' => $query->whereHas('latestDirectMessage', fn ($q) => $q->where('is_from_admin', false)),
+            'replied' => $query->whereHas('latestDirectMessage', fn ($q) => $q->where('is_from_admin', true)),
             'online' => $query->whereHas('user', fn ($q) => $q->where('last_seen_at', '>', now()->subMinutes(2))),
             default => $query,
         };
