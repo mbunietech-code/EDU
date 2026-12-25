@@ -76,6 +76,8 @@
                     <option value="plus" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'plus')>Plus</option>
                     <option value="pro" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'pro')>Pro</option>
                     <option value="max" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'max')>Max</option>
+                    <option value="chatgpt" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'chatgpt')>Individual ChatGPT</option>
+                    <option value="claude" @selected(old('mbunie_plan_code', $plan->mbunie_plan_code) === 'claude')>Individual Claude</option>
                 </select>
                 <p class="mt-1 text-xs text-gray-500">When a payment for this plan is approved, it activates the same plan on Mbunie AI and gives the customer the Open Mbunie AI link.</p>
                 <x-input-error :messages="$errors->get('mbunie_plan_code')" class="mt-2" />

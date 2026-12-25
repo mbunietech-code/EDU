@@ -23,7 +23,7 @@ class StorePlanRequest extends FormRequest
             // Plan code on vpn.mbuniehub.com (e.g. m1) — only for products of type "vpn".
             'mvpn_plan_code' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9_-]+$/'],
             // Plan on mbunie.tech this Hub plan activates (plus, pro or max).
-            'mbunie_plan_code' => ['nullable', Rule::in(['free', 'plus', 'pro', 'max'])],
+            'mbunie_plan_code' => ['nullable', Rule::in(['free', 'plus', 'pro', 'max', 'chatgpt', 'claude'])],
             'price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'sort_order' => ['nullable', 'integer', 'min:0'],

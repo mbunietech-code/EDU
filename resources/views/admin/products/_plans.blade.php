@@ -55,6 +55,8 @@
                                 <option value="plus">Plus</option>
                                 <option value="pro">Pro</option>
                                 <option value="max">Max</option>
+                                <option value="chatgpt">Individual ChatGPT</option>
+                                <option value="claude">Individual Claude</option>
                             </select>
                         </div>
                         <div class="flex items-end justify-between gap-2 sm:col-span-2">
