@@ -59,7 +59,24 @@ class OrderController extends Controller
             abort(404);
         }
 
+        if ((float) $plan->price <= 0) {
+            return $this->freePlanRedirect($product);
+        }
+
         return view('user.orders.create', compact('product', 'plan'));
+    }
+
+    /** A free plan never goes to checkout: Mbunie AI opens its free sign-in, others return to the product. */
+    private function freePlanRedirect(Product $product)
+    {
+        $isMbunieAi = strtolower((string) $product->slug) === 'mbunie-ai'
+            || strtolower((string) $product->name) === 'mbunie ai';
+        if ($isMbunieAi) {
+            return redirect()->away(\App\Services\MbunieAiSync::launchUrl());
+        }
+
+        return redirect()->route('public.products.show', ['product' => $product->slug])
+            ->with('info', 'This plan is free. No payment is needed.');
     }
 
     public function store(StoreOrderRequest $request)
@@ -77,6 +94,10 @@ class OrderController extends Controller
 
         if ($product->status !== 'published') {
             abort(404);
+        }
+
+        if ((float) $plan->price <= 0) {
+            return $this->freePlanRedirect($product);
         }
 
         // Double click, back button or a refreshed page: reuse the order the
@@ -125,7 +146,7 @@ class OrderController extends Controller
 
         $isOwner = $order->user_id === auth()->id();
         $renewPlans = $isOwner && $order->canBeRenewed()
-            ? $order->product->plans()->active()->orderBy('sort_order')->get()
+            ? $order->product->plans()->active()->where('price', '>', 0)->orderBy('sort_order')->get()
             : collect();
         $pendingRenewal = $isOwner ? $order->pendingRenewal() : null;
         $renewedBy = $order->isConfirmed() ? $order->confirmedRenewal() : null;

@@ -65,7 +65,14 @@
                                 </div>
                                 <p class="mt-1 text-xs text-gray-500">{{ $plan->description }}</p>
                                 <p class="mt-2 text-xs font-medium text-gray-600">{{ $plan->durationLabel() }} duration</p>
-                                @auth
+                                @if ((float) $plan->price <= 0)
+                                    @php($isMbunieAi = strtolower((string) $product->slug) === 'mbunie-ai' || strtolower((string) $product->name) === 'mbunie ai')
+                                    <a href="{{ $isMbunieAi ? \App\Services\MbunieAiSync::launchUrl() : route('public.products.show', ['product' => $product->slug]) }}"
+                                       class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                                        Start free
+                                    </a>
+                                    <p class="mt-2 text-center text-xs font-medium text-emerald-700">No payment needed</p>
+                                @elseif (auth()->check())
                                     {{-- One click: the order is created and the customer goes straight to choosing how to pay. --}}
                                     <form method="POST" action="{{ route('user.orders.store') }}" class="mt-3" x-data="{ sending: false }" @submit="sending = true">
                                         @csrf
@@ -80,7 +87,7 @@
                                     <a href="{{ route('user.orders.create.plan', ['product' => $product->slug, 'plan' => $plan->id]) }}" class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
                                         Order now
                                     </a>
-                                @endauth
+                                @endif
                             </div>
                         @empty
                             <p class="text-sm text-gray-500">No active plans available for this product.</p>
