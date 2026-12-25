@@ -1,5 +1,10 @@
 @props(['conversation', 'payload', 'isAdmin', 'sendUrl', 'fetchUrl', 'otherOnline' => false, 'placeholder' => null])
 
+@php
+    // Team chat shares this thread but has no replies.
+    $canReply = $conversation instanceof \App\Models\Conversation && app(\App\Services\ChatService::class)->repliesAvailable();
+@endphp
+
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('chatThread', (conversationId, viewer, sendUrl, fetchUrl, otherOnline) => ({
@@ -17,6 +22,53 @@
             editingId: null,
             editDraft: '',
             copiedId: null,
+            canReply: @js($canReply),
+            replying: null,
+            swipe: null,
+            startReply(m) {
+                if (!this.canReply || m.deleted) return;
+                const text = { image: 'Photo', video: 'Video', audio: 'Voice note' }[m.type] || (m.body || '').slice(0, 120);
+                const name = m.mine ? 'You' : @js($isAdmin ? ($conversation->user->name ?? 'Customer') : 'Support');
+                this.replying = { id: m.id, name, text };
+                this.$refs.composer.focus();
+            },
+            // Slide a message sideways to answer it, as in WhatsApp.
+            swipeStart(e, m) {
+                if (!this.canReply || m.deleted || this.editingId === m.id || e.touches.length !== 1 || e.target.closest('audio,video,textarea,input')) return;
+                this.swipe = { id: m.id, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false };
+            },
+            swipeMove(e) {
+                const s = this.swipe;
+                if (!s) return;
+                const dx = e.touches[0].clientX - s.x;
+                const dy = e.touches[0].clientY - s.y;
+                if (!s.on) {
+                    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                    if (Math.abs(dy) >= Math.abs(dx)) { this.swipe = null; return; }
+                    s.on = true;
+                }
+                s.dx = Math.max(-72, Math.min(72, dx));
+            },
+            swipeEnd(m) {
+                const far = this.swipe && this.swipe.id === m.id && Math.abs(this.swipe.dx) >= 48;
+                this.swipe = null;
+                if (far) this.startReply(m);
+            },
+            swipeStyle(m) {
+                const dx = this.swipe && this.swipe.id === m.id ? this.swipe.dx : 0;
+                return 'touch-action: pan-y; transform: translateX(' + dx + 'px); transition: transform ' + (dx ? '0s' : '.15s');
+            },
+            // A quoted message that was deleted after this page loaded must not keep showing its text.
+            quoteText(m) {
+                const target = this.messages.find((x) => x.id === m.replyTo.id);
+                return target && target.deleted ? target.body : m.replyTo.text;
+            },
+            showQuoted(id) {
+                const el = document.getElementById('chat-msg-' + id);
+                if (!el) return;
+                el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                el.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 900 });
+            },
             // Message text as safe HTML, with web links and email addresses
             // made clickable. Our own pages open here; other sites in a new tab.
             linkify(text) {
@@ -134,11 +186,14 @@
             async sendText() {
                 const body = (this.draft || '').trim();
                 if (!body) return;
+                const quoted = this.replying;
                 this.draft = '';
+                this.replying = null;
                 const fd = new URLSearchParams();
                 fd.append('_token', '{{ csrf_token() }}');
                 fd.append('type', 'text');
                 fd.append('body', body);
+                if (quoted) fd.append('reply_to_id', quoted.id);
                 await this.post(fd, true);
             },
             attachMedia(ev) {
@@ -157,6 +212,8 @@
                 fd.append('_token', '{{ csrf_token() }}');
                 fd.append('type', type);
                 fd.append('file', file);
+                if (this.replying) fd.append('reply_to_id', this.replying.id);
+                this.replying = null;
                 await this.post(fd, false);
             },
             async post(data, urlEncoded) {
@@ -212,9 +269,10 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-        <div x-ref="scroller" class="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg bg-gray-50 p-3">
+        <div x-ref="scroller" class="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg bg-gray-50 p-3" style="overflow-x: hidden">
         <template x-for="m in messages" :key="m.id">
-            <div class="flex flex-col" :class="m.fromAdmin === viewer ? 'items-end' : 'items-start'">
+            <div class="flex flex-col" :class="m.fromAdmin === viewer ? 'items-end' : 'items-start'" :id="'chat-msg-' + m.id"
+                :style="swipeStyle(m)" @touchstart.passive="swipeStart($event, m)" @touchmove.passive="swipeMove($event)" @touchend="swipeEnd(m)" @touchcancel="swipe = null">
                 <p x-show="m.sender" x-text="m.sender" class="mb-0.5 px-1 text-[11px] font-medium text-gray-500"></p>
                 <div class="max-w-[80%] rounded-2xl px-3 py-2 text-sm"
                     :class="[m.fromAdmin === viewer ? 'rounded-br-sm bg-indigo-600 text-white' : 'rounded-bl-sm border border-gray-200 bg-white text-gray-900', m.deleted ? 'opacity-70' : '']">
@@ -232,6 +290,13 @@
                     </template>
                     <template x-if="!m.deleted && editingId !== m.id">
                         <div>
+                            <template x-if="m.replyTo">
+                                <button type="button" @click="showQuoted(m.replyTo.id)" class="mb-1.5 block w-full rounded-md px-2 py-1 text-left text-xs"
+                                    :class="m.fromAdmin === viewer ? 'bg-white/15 text-white' : 'bg-gray-100 text-gray-700'" style="border-left: 3px solid currentColor">
+                                    <span class="block font-semibold" x-text="m.replyTo.name"></span>
+                                    <span class="block break-words opacity-80" x-text="quoteText(m)"></span>
+                                </button>
+                            </template>
                             <template x-if="m.type === 'text'">
                                 <p class="whitespace-pre-wrap break-words" x-html="linkify(m.body)"></p>
                             </template>
@@ -255,6 +320,11 @@
                     </p>
                 </div>
                 <div class="mt-0.5 flex items-center gap-1 px-1" x-show="!m.deleted && editingId !== m.id">
+                    <button type="button" class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-indigo-600" x-show="canReply" @click="startReply(m)" title="Reply" aria-label="Reply">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                        </svg>
+                    </button>
                     <button type="button" class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-indigo-600" x-show="m.type === 'text' && m.body" @click="copyMessage(m)" title="Copy message">
                         <svg x-show="copiedId !== m.id" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
@@ -291,6 +361,18 @@
         </div>
     @endif
 
+    <template x-if="replying">
+        <div class="flex shrink-0 items-center gap-2 border-t border-gray-100 pt-2">
+            <div class="min-w-0 flex-1 rounded-md bg-gray-100 px-3 py-1.5 text-xs text-gray-700" style="border-left: 3px solid currentColor">
+                <p class="font-semibold text-gray-900">Replying to <span x-text="replying.name"></span></p>
+                <p class="truncate" x-text="replying.text"></p>
+            </div>
+            <button type="button" @click="replying = null" class="rounded p-2 text-gray-500 hover:bg-gray-100" title="Cancel reply" aria-label="Cancel reply">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+    </template>
+
     <div class="flex shrink-0 items-end gap-2 border-t border-gray-100 bg-white/90 pb-2 pt-3 backdrop-blur">
         <label class="cursor-pointer rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-indigo-600" title="Attach image / video">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -316,7 +398,7 @@
                 <span class="text-xs font-semibold text-red-600">Stop</span>
             </template>
         </button>
-        <textarea x-model="draft" rows="1" class="mbui-input flex-1 resize-none" placeholder="{{ $placeholder ?? ($isAdmin ? 'Reply to ' . $conversation->user->name . '...' : 'Type a message...') }}" @keydown.enter.prevent="sendText()"></textarea>
+        <textarea x-model="draft" x-ref="composer" @keydown.escape="replying = null" rows="1" class="mbui-input flex-1 resize-none" placeholder="{{ $placeholder ?? ($isAdmin ? 'Reply to ' . $conversation->user->name . '...' : 'Type a message...') }}" @keydown.enter.prevent="sendText()"></textarea>
         <button type="button" @click="sendText()" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
             Send
         </button>

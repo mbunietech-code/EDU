@@ -33,6 +33,7 @@ class ChatController extends Controller
         $this->chatService->clearNotifications($conversation, false);
 
         $messages = $conversation->messages()
+            ->with('replyTo')
             ->orderByDesc('id')
             ->limit(100)
             ->get()
@@ -72,6 +73,7 @@ class ChatController extends Controller
         app(\App\Services\AutoReplyService::class)->processConversation($conversation);
 
         $messages = $conversation->messages()
+            ->with('replyTo')
             ->where('id', '>', $after)
             ->where('is_from_admin', true)
             ->orderBy('id')

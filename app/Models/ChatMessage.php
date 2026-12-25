@@ -12,6 +12,7 @@ class ChatMessage extends Model
 
     protected $fillable = [
         'conversation_id',
+        'reply_to_id',
         'is_from_admin',
         'sender_id',
         'type',
@@ -41,6 +42,11 @@ class ChatMessage extends Model
     public function scopeNotBroadcast($query)
     {
         return $query->where(fn ($q) => $q->where('is_auto', false)->orWhereNull('is_auto')->orWhereNull('sender_id'));
+    }
+
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reply_to_id');
     }
 
     public function conversation(): BelongsTo

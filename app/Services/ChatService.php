@@ -6,6 +6,8 @@ use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class ChatService
 {
@@ -22,8 +24,16 @@ class ChatService
     /** Staff keep the existing 15-minute edit window. */
     public const ADMIN_EDIT_WINDOW_MINUTES = 15;
 
+    private ?bool $repliesAvailable = null;
+
     public function __construct(protected NotificationService $notifications)
     {
+    }
+
+    /** Replying needs a column that reaches the live database after the code does. */
+    public function repliesAvailable(): bool
+    {
+        return $this->repliesAvailable ??= Schema::hasColumn('chat_messages', 'reply_to_id');
     }
 
     public function send(Conversation $conversation, Request $request, bool $fromAdmin): ChatMessage
@@ -33,6 +43,7 @@ class ChatService
         $rules = [
             'type' => ['required', 'string', 'in:text,image,video,audio'],
             'body' => ['nullable', 'string', 'max:4000'],
+            'reply_to_id' => ['nullable', 'integer'],
         ];
 
         if ($type === 'text') {
@@ -60,7 +71,12 @@ class ChatService
             }
         }
 
-        $message = $conversation->messages()->create([
+        // Only a message of this same conversation can be quoted; anything else is dropped.
+        $replyToId = (int) ($validated['reply_to_id'] ?? 0);
+        $quotes = $replyToId && $this->repliesAvailable() && $conversation->messages()->whereKey($replyToId)->exists();
+
+        // reply_to_id only when replying, so plain messages do not depend on the new column.
+        $message = $conversation->messages()->create(($quotes ? ['reply_to_id' => $replyToId] : []) + [
             'is_from_admin' => $fromAdmin,
             'sender_id' => $fromAdmin ? auth()->id() : null,
             'type' => $type,
@@ -197,9 +213,38 @@ class ChatService
             'edited' => (bool) $message->edited_at,
             'auto' => (bool) $message->is_auto,
             'mine' => $mine,
+            'replyTo' => $message->is_deleted ? null : $this->quote($conversation, $message, $viewerIsAdmin),
             'editable' => $mine && $this->isEditable($message, $viewerIsAdmin),
             'deletable' => $mine && $this->isDeletable($message, $viewerIsAdmin),
         ];
+    }
+
+    /**
+     * The message being answered, as shown above the reply.
+     *
+     * @return ?array{id: int, name: string, text: string}
+     */
+    private function quote(Conversation $conversation, ChatMessage $message, bool $viewerIsAdmin): ?array
+    {
+        $target = $message->reply_to_id ? $message->replyTo : null;
+
+        if (! $target || (int) $target->conversation_id !== (int) $conversation->id) {
+            return null;
+        }
+
+        $name = (bool) $target->is_from_admin === $viewerIsAdmin
+            ? 'You'
+            : ($viewerIsAdmin ? $conversation->user->name : 'Support');
+
+        $text = match (true) {
+            (bool) $target->is_deleted => 'This message was deleted',
+            $target->type === 'image' => 'Photo',
+            $target->type === 'video' => 'Video',
+            $target->type === 'audio' => 'Voice note',
+            default => Str::limit((string) $target->body, 120),
+        };
+
+        return ['id' => (int) $target->id, 'name' => $name, 'text' => $text];
     }
 
     /**
