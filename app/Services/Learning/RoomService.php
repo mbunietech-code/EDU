@@ -1173,7 +1173,7 @@ class RoomService
             'id' => $m->id,
             'reply_to' => $m->reply_to_id && ! $m->is_deleted ? [
                 'id' => (int) $m->reply_to_id,
-                'name' => $gone ? '' : ($quoted->user?->name ?? 'Former member'),
+                'name' => $gone ? '' : ($room?->publicName($quoted->user, 'Former member') ?? 'Former member'),
                 'body' => $gone ? '' : \Illuminate\Support\Str::limit((string) $quoted->body, 160),
                 'is_deleted' => $gone,
             ] : null,
@@ -1181,7 +1181,7 @@ class RoomService
             'body' => $m->is_deleted ? '' : (string) $m->body,
             'user' => [
                 'id' => $m->user_id,
-                'name' => $m->user?->name ?? 'Former member',
+                'name' => $room?->publicName($m->user, 'Former member') ?? 'Former member',
             ],
             'is_host' => $room !== null && $room->host_id !== null && (int) $room->host_id === (int) $m->user_id,
             'is_answered' => (bool) $m->is_answered,
@@ -1267,7 +1267,7 @@ class RoomService
             'participants' => $present->map(fn (LearningRoomAttendance $a) => array_filter([
                 'user_id' => $a->user_id,
                 'identity' => $this->live->identityFor((int) $a->user_id),
-                'name' => $a->user?->name ?? 'Member',
+                'name' => $room->publicName($a->user),
                 'role' => $a->role,
                 'is_me' => (int) $a->user_id === (int) $viewer->id,
                 'is_guest' => (bool) $a->user?->is_guest,

@@ -5,7 +5,15 @@
             <div>
                 <a href="{{ route('admin.chat.index') }}" class="mbui-anchor text-sm">&larr; All chats</a>
             </div>
+            @if (\App\Services\VideoHelpService::canAnswer(auth()->user()))
+                <form method="POST" action="{{ route('admin.chat.call', $conversation) }}" data-confirm="Call {{ $conversation->user->name }} now? They will see the call as coming from Support Hub.">
+                    @csrf
+                    <x-mbui.button type="submit">Call customer</x-mbui.button>
+                </form>
+            @endif
         </div>
+
+        <x-input-error :messages="$errors->get('call')" class="mt-2" />
 
         @can('remote_support.control')
         @include('admin.chat.partials.remote-support', ['conversation' => $conversation, 'remoteSupport' => $remoteSupport])

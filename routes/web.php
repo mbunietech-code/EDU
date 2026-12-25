@@ -171,6 +171,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/orders/{order}/pay/paypal/return', [\App\Http\Controllers\User\PayPalPaymentController::class, 'return'])->name('user.payments.paypal.return');
     Route::get('/orders/{order}/pay/paypal/cancel', [\App\Http\Controllers\User\PayPalPaymentController::class, 'cancel'])->name('user.payments.paypal.cancel');
 
+    // A call from staff to this customer (the popup on the customer's pages polls this).
+    Route::get('/support-call', [\App\Http\Controllers\SupportCallController::class, 'ringing'])->middleware('throttle:60,1')->name('user.support-call.ringing');
+    Route::post('/support-call/stop', [\App\Http\Controllers\SupportCallController::class, 'stop'])->middleware('throttle:30,1')->name('user.support-call.stop');
+
     // Video help: ring every support admin until one answers, then meet in the support live room.
     Route::get('/video-help', [\App\Http\Controllers\User\VideoHelpController::class, 'index'])->name('user.video-help.index');
     Route::post('/video-help', [\App\Http\Controllers\User\VideoHelpController::class, 'store'])->middleware('throttle:6,1')->name('user.video-help.store');
@@ -600,6 +604,7 @@ Route::prefix('admin')
             Route::post('messages/create', [AdminChatController::class, 'start'])->name('chat.start');
             Route::post('messages/broadcast', [AdminChatController::class, 'broadcast'])->middleware('throttle:3,1')->name('chat.broadcast');
             Route::post('messages/{conversation}', [AdminChatController::class, 'store'])->name('chat.store');
+            Route::post('messages/{conversation}/call', [\App\Http\Controllers\SupportCallController::class, 'store'])->middleware('throttle:6,1')->name('chat.call');
             Route::put('messages/{conversation}/{message}', [AdminChatController::class, 'update'])->name('chat.update');
             Route::delete('messages/{conversation}/{message}', [AdminChatController::class, 'destroy'])->name('chat.destroy');
         });

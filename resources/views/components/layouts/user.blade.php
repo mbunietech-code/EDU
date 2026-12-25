@@ -141,6 +141,8 @@
         });
     </script>
 
+    <x-user.support-call />
+
     @livewireScripts
     @stack('scripts')
     <x-idle-guard />

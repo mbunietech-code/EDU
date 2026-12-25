@@ -17,6 +17,16 @@ use Illuminate\Support\Str;
 
 class LearningRoom extends Model
 {
+    /** The name shown in this room: staff stay anonymous behind "Support Hub" in the support room. */
+    public function publicName(?User $user, string $fallback = 'Member'): string
+    {
+        if ($user && $user->is_admin && (int) $this->id === (int) config('learning.video_help.room_id', 15)) {
+            return 'Support Hub';
+        }
+
+        return (string) ($user?->name ?? $fallback);
+    }
+
     use HasLearningSlug;
     use SoftDeletes;
 

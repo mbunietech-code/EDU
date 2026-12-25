@@ -156,7 +156,7 @@ class LiveProvider
             'jti' => (string) Str::uuid(),
             'nbf' => $now - self::TOKEN_LEEWAY_SECONDS,
             'exp' => $now + $ttl,
-            'name' => Str::limit((string) $user->name, 100, ''),
+            'name' => Str::limit($room->publicName($user), 100, ''),
             'metadata' => json_encode([
                 'user_id' => $user->id,
                 'role' => $moderator ? 'host' : 'participant',
