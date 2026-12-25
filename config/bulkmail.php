@@ -9,4 +9,8 @@ return [
 
     // The most people one campaign may reach.
     'max_recipients' => 5000,
+
+    // Rolling 24-hour cap across all bulk campaigns. Keeps room in the Hostinger
+    // mailbox allowance for registration verification codes and password resets.
+    'daily_cap' => (int) env('BULK_MAIL_DAILY_CAP', 50),
 ];

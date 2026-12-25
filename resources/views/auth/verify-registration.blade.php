@@ -8,8 +8,13 @@
                 </div>
                 <h1 class="mbui-title text-center">Confirm your email</h1>
                 <p class="mt-2 text-center text-sm leading-6 text-gray-500">
-                    We sent a 6-digit code to <span class="font-medium text-gray-700">{{ $pending->email }}</span>.
-                    Your account will be created after this code is verified.
+                    @if (session('status') === 'verification-email-failed')
+                        We created your registration for <span class="font-medium text-gray-700">{{ $pending->email }}</span>,
+                        but our email service is busy right now.
+                    @else
+                        We sent a 6-digit code to <span class="font-medium text-gray-700">{{ $pending->email }}</span>.
+                        Your account will be created after this code is verified.
+                    @endif
                 </p>
 
                 @if (session('status') === 'verification-code-sent')
@@ -18,8 +23,16 @@
                     </div>
                 @elseif (session('status') === 'verification-email-failed')
                     <div class="mt-6 rounded-lg px-4 py-3 text-sm" style="border:1px solid #fcd34d;background:#fffbeb;color:#92400e;">
-                        Your registration is saved, but our email service is busy right now and could not send the code.
-                        Please wait a minute, then press <b>Send a new code</b>. If it still does not arrive, contact support.
+                        Email delivery is temporarily rate-limited. You can still finish creating your account right now.
+                        @if (!empty($fallback))
+                            <div class="mt-3 text-center">
+                                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;">Your verification code</div>
+                                <div style="font-size:30px;font-weight:800;letter-spacing:.28em;color:#78350f;padding:6px 0;">{{ $fallback }}</div>
+                            </div>
+                            Enter this code below to verify now. A new code is shown here each time you press <b>Send a new code</b> while email is unavailable.
+                        @else
+                            Please press <b>Send a new code</b> below.
+                        @endif
                     </div>
                 @endif
 

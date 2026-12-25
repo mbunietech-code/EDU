@@ -38,6 +38,18 @@ class BulkEmailSender
     public function tick(int $budget): int
     {
         $sent = 0;
+        $dailyCap = max(1, (int) config('bulkmail.daily_cap', 50));
+        $sent24 = BulkEmailRecipient::where('status', 'sent')->where('sent_at', '>=', now()->subDay())->count();
+        if ($sent24 >= $dailyCap) {
+            foreach (BulkEmail::where('status', 'sending')->get() as $campaign) {
+                $campaign->update([
+                    'status' => 'paused',
+                    'paused_reason' => 'Daily bulk-email cap reached ('.$sent24.'/'.$dailyCap.') to protect registration codes. Resume later.',
+                ]);
+            }
+
+            return 0;
+        }
 
         foreach (BulkEmail::where('status', 'sending')->orderBy('id')->get() as $campaign) {
             if ($budget <= 0) {
@@ -47,6 +59,10 @@ class BulkEmailSender
             $batch = BulkEmailRecipient::where('bulk_email_id', $campaign->id)->where('status', 'pending')->orderBy('id')->limit($budget)->get();
 
             foreach ($batch as $r) {
+                if ($sent24 >= $dailyCap) {
+                    $campaign->update(['status' => 'paused', 'paused_reason' => 'Daily bulk-email cap reached ('.$sent24.'/'.$dailyCap.') to protect registration codes. Resume later.']);
+                    break;
+                }
                 $budget--;
                 $user = $r->user_id ? User::find($r->user_id) : null;
                 if (! $user || ! $user->isActive() || BulkEmailOptOut::where('email', $r->email)->exists()) {
@@ -58,11 +74,18 @@ class BulkEmailSender
                     $this->deliver($campaign, $r->email, $r->name, $user);
                     $r->update(['status' => 'sent', 'sent_at' => now(), 'error' => null]);
                     $sent++;
+                    $sent24++;
                     $failures = 0;
                 } catch (\Throwable $e) {
-                    $r->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 240)]);
+                    $message = $e->getMessage();
+                    $r->update(['status' => 'failed', 'error' => mb_substr($message, 0, 240)]);
+                    if (str_contains($message, '451') || stripos($message, 'ratelimit') !== false) {
+                        $campaign->update(['status' => 'paused', 'paused_reason' => 'Mail server rate limit reached; paused to protect registration verification emails. '.mb_substr($message, 0, 120)]);
+
+                        break;
+                    }
                     if (++$failures >= self::PAUSE_AFTER_FAILURES) {
-                        $campaign->update(['status' => 'paused', 'paused_reason' => 'Paused after '.$failures.' failures in a row: '.mb_substr($e->getMessage(), 0, 150)]);
+                        $campaign->update(['status' => 'paused', 'paused_reason' => 'Paused after '.$failures.' failures in a row: '.mb_substr($message, 0, 150)]);
 
                         break;
                     }

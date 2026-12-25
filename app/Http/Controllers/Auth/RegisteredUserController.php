@@ -25,6 +25,8 @@ class RegisteredUserController extends Controller
 
     private bool $lastMailFailed = false;
 
+    private ?string $lastVerificationCode = null;
+
     /**
      * Display the registration view.
      */
@@ -49,6 +51,11 @@ class RegisteredUserController extends Controller
         $pending = $this->storePendingRegistration($validated);
 
         $request->session()->put(self::PENDING_EMAIL_SESSION_KEY, $pending->email);
+        if ($this->lastMailFailed) {
+            $request->session()->put('verification_fallback_code', $this->lastVerificationCode);
+        } else {
+            $request->session()->forget('verification_fallback_code');
+        }
 
         return redirect()->route('register.verify')
             ->with('status', $this->lastMailFailed ? 'verification-email-failed' : 'verification-code-sent');
@@ -62,7 +69,13 @@ class RegisteredUserController extends Controller
             return redirect()->route('register');
         }
 
-        return view('auth.verify-registration', compact('pending'));
+        $fallback = $request->session()->get('verification_fallback_code');
+        if (! $this->lastMailFailed && session('status') !== 'verification-email-failed'
+            && ! is_string($fallback)) {
+            $fallback = null;
+        }
+
+        return view('auth.verify-registration', compact('pending', 'fallback'));
     }
 
     /**
@@ -105,7 +118,7 @@ class RegisteredUserController extends Controller
         ]);
 
         $this->deletePendingRegistration($pending);
-        $request->session()->forget(self::PENDING_EMAIL_SESSION_KEY);
+        $request->session()->forget([self::PENDING_EMAIL_SESSION_KEY, 'verification_fallback_code']);
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -122,6 +135,11 @@ class RegisteredUserController extends Controller
         }
 
         $this->refreshPendingRegistrationCode($pending);
+        if ($this->lastMailFailed) {
+            $request->session()->put('verification_fallback_code', $this->lastVerificationCode);
+        } else {
+            $request->session()->forget('verification_fallback_code');
+        }
 
         return back()->with('status', $this->lastMailFailed ? 'verification-email-failed' : 'verification-code-sent');
     }
@@ -179,12 +197,14 @@ class RegisteredUserController extends Controller
             ]);
 
             $this->lastMailFailed = ! $pending->refreshVerificationCode();
+            $this->lastVerificationCode = (string) $pending->verification_code;
 
             return $pending;
         }
 
         $expiresInMinutes = 15;
         $code = (string) random_int(100000, 999999);
+        $this->lastVerificationCode = $code;
         $payload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -203,12 +223,14 @@ class RegisteredUserController extends Controller
     {
         if ($pending instanceof PendingRegistration) {
             $this->lastMailFailed = ! $pending->refreshVerificationCode();
+            $this->lastVerificationCode = (string) $pending->verification_code;
 
             return;
         }
 
         $expiresInMinutes = 15;
         $code = (string) random_int(100000, 999999);
+        $this->lastVerificationCode = $code;
         $payload = [
             'name' => $pending->name,
             'email' => $pending->email,
