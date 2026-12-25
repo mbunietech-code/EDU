@@ -68,10 +68,11 @@
                                 @if ((float) $plan->price <= 0)
                                     @php($isMbunieAi = strtolower((string) $product->slug) === 'mbunie-ai' || strtolower((string) $product->name) === 'mbunie ai')
                                     <a href="{{ $isMbunieAi ? \App\Services\MbunieAiSync::launchUrl() : route('public.products.show', ['product' => $product->slug]) }}"
-                                       class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
-                                        Start free
+                                       class="mt-3 inline-flex w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white"
+                                       style="background-color:#059669;color:#ffffff;">
+                                        Start free &rarr;
                                     </a>
-                                    <p class="mt-2 text-center text-xs font-medium text-emerald-700">No payment needed</p>
+                                    <p class="mt-2 text-center text-xs font-medium" style="color:#047857;">Signs in with your MbunieHub account automatically. No payment needed.</p>
                                 @elseif (auth()->check())
                                     {{-- One click: the order is created and the customer goes straight to choosing how to pay. --}}
                                     <form method="POST" action="{{ route('user.orders.store') }}" class="mt-3" x-data="{ sending: false }" @submit="sending = true">

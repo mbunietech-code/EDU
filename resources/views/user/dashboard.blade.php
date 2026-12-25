@@ -29,7 +29,7 @@
                 <p class="mt-1 text-sm text-indigo-100">Here is what needs you today.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ \App\Services\MbunieAiSync::launchUrl() }}" class="inline-flex items-center justify-center rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-emerald-300">Open Mbunie AI</a>
+                <a href="{{ \App\Services\MbunieAiSync::launchUrl() }}" class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition" style="background-color:#34d399;color:#0f172a;">Open Mbunie AI</a>
                 <a href="{{ route('user.research-requests.create') }}" class="inline-flex items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">New research request</a>
                 <a href="{{ route('public.products.index') }}" class="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">Browse AI Tools</a>
             </div>
