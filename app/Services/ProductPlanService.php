@@ -25,7 +25,7 @@ class ProductPlanService
             'plans.*.duration_type' => ['nullable', Rule::in(['days', 'lifetime'])],
             'plans.*.duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'plans.*.status' => ['nullable', Rule::in(['active', 'inactive'])],
-            'plans.*.mbunie_plan_code' => ['nullable', Rule::in(['plus', 'pro', 'max'])],
+            'plans.*.mbunie_plan_code' => ['nullable', Rule::in(['free', 'plus', 'pro', 'max'])],
             'plans.*.remove' => ['nullable', 'boolean'],
         ];
     }
@@ -72,7 +72,7 @@ class ProductPlanService
                 'duration_type' => $lifetime ? 'lifetime' : 'days',
                 'duration_days' => $lifetime ? null : max(1, (int) ($row['duration_days'] ?? 30)),
                 'status' => ($row['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
-                'mbunie_plan_code' => in_array($mbunieCode, ['plus', 'pro', 'max'], true) ? $mbunieCode : null,
+                'mbunie_plan_code' => in_array($mbunieCode, ['free', 'plus', 'pro', 'max'], true) ? $mbunieCode : null,
                 'sort_order' => ++$sort,
             ];
 
@@ -124,7 +124,7 @@ class ProductPlanService
                 'duration_type' => ($row['duration_type'] ?? 'days') === 'lifetime' ? 'lifetime' : 'days',
                 'duration_days' => (string) ($row['duration_days'] ?? '30'),
                 'status' => ($row['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
-                'mbunie_plan_code' => in_array(($row['mbunie_plan_code'] ?? ''), ['plus', 'pro', 'max'], true)
+                'mbunie_plan_code' => in_array(($row['mbunie_plan_code'] ?? ''), ['free', 'plus', 'pro', 'max'], true)
                     ? (string) $row['mbunie_plan_code'] : '',
                 'remove' => ! empty($row['remove']),
             ], old('plans')));

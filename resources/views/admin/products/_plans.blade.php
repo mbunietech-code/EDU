@@ -51,6 +51,7 @@
                             <label class="text-xs font-medium text-gray-600" :for="'plan-mbunie-' + i">Mbunie AI plan</label>
                             <select :id="'plan-mbunie-' + i" :name="'plans[' + i + '][mbunie_plan_code]'" x-model="row.mbunie_plan_code" class="mbui-input mt-1">
                                 <option value="">Not Mbunie AI</option>
+                                <option value="free">Free</option>
                                 <option value="plus">Plus</option>
                                 <option value="pro">Pro</option>
                                 <option value="max">Max</option>
@@ -69,7 +70,7 @@
                             </button>
                         </div>
                     </div>
-                    <p class="mt-2 text-[11px] leading-4 text-gray-500">Plans with <b>Plus / Pro / Max</b> activate the same plan on Mbunie AI after payment and show the <b>Open Mbunie AI</b> link.</p>
+                    <p class="mt-2 text-[11px] leading-4 text-gray-500">Plans with <b>Free / Plus / Pro / Max</b> activate the same plan on Mbunie AI after payment and show the <b>Open Mbunie AI</b> link.</p>
                 </div>
 
                 <div x-show="row.remove" x-cloak class="flex items-center justify-between rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">

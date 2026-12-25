@@ -356,7 +356,7 @@ class CatalogueController extends Controller
             'description' => ['nullable', 'string'],
             'duration_type' => ['required', Rule::in(['days', 'lifetime'])],
             'duration_days' => ['nullable', 'integer', 'min:1', 'required_if:duration_type,days'],
-            'mbunie_plan_code' => ['nullable', Rule::in(['plus', 'pro', 'max'])],
+            'mbunie_plan_code' => ['nullable', Rule::in(['free', 'plus', 'pro', 'max'])],
             'price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'sort_order' => ['nullable', 'integer', 'min:0'],

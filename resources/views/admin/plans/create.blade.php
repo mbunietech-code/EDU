@@ -62,9 +62,10 @@
                 <x-input-error :messages="$errors->get('mvpn_plan_code')" class="mt-2" />
             </div>
             <div>
-                <x-input-label for="mbunie_plan_code" value="Mbunie AI plan code (Plus / Pro / Max)" />
+                <x-input-label for="mbunie_plan_code" value="Mbunie AI plan code (Free / Plus / Pro / Max)" />
                 <select id="mbunie_plan_code" name="mbunie_plan_code" class="mbui-input mt-1">
                     <option value="" @selected(! old('mbunie_plan_code'))>Not a Mbunie AI plan</option>
+                    <option value="free" @selected(old('mbunie_plan_code') === 'free')>Free</option>
                     <option value="plus" @selected(old('mbunie_plan_code') === 'plus')>Plus</option>
                     <option value="pro" @selected(old('mbunie_plan_code') === 'pro')>Pro</option>
                     <option value="max" @selected(old('mbunie_plan_code') === 'max')>Max</option>

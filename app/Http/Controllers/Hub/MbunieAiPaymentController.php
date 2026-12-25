@@ -88,6 +88,9 @@ class MbunieAiPaymentController extends Controller
         if (! $plan) {
             return response()->json(['error' => 'That Mbunie AI plan is not available.'], 422);
         }
+        if ((float) $plan->price <= 0 || strtolower((string) $plan->mbunie_plan_code) === 'free') {
+            return response()->json(['error' => 'The Free plan is included automatically and does not need payment.'], 422);
+        }
 
         $channel = $this->channels->find($data['channel']);
         if (! $channel) {
