@@ -40,6 +40,8 @@
                     <x-user.sidebar-sub :route="route('public.products.index')" :active="request()->routeIs('public.products.*')" label="Products" />
                     <x-user.sidebar-sub :route="route('user.tools.index')" :active="request()->routeIs('user.tools.*')" label="Research Tools" />
                     <x-user.sidebar-sub :route="route('public.scholarships.index')" :active="request()->routeIs('public.scholarships.*')" label="Scholarships" />
+                    {{-- One click: Login with MbunieHub uses this browser's Hub session, so no second sign-in. --}}
+                    <x-user.sidebar-sub :route="\App\Services\MbunieAiSync::launchUrl()" label="Mbunie AI" />
                     {{-- Mbunie VPN is bought on vpn.mbuniehub.com. --}}
                     <x-user.sidebar-sub :route="\App\Models\Product::vpnStoreUrl()" label="Mbunie VPN" target="_blank" rel="noopener" />
                 </x-user.sidebar-group>
