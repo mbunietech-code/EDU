@@ -9,6 +9,7 @@ use App\Services\MailSettingsService;
 use App\Support\AppDownloads;
 use App\Support\Branding;
 use App\Support\DevSettings;
+use App\Support\RegistrationSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -22,7 +23,7 @@ class SettingController extends Controller
 
     public function index()
     {
-        $settings = Setting::whereNotIn('group', ['mail', Branding::GROUP, AppDownloads::GROUP, \App\Support\ChatbotSettings::GROUP])
+        $settings = Setting::whereNotIn('group', ['mail', Branding::GROUP, AppDownloads::GROUP, \App\Support\ChatbotSettings::GROUP, RegistrationSettings::GROUP])
             ->where('key', '!=', DevSettings::KEY)
             ->orderBy('group')
             ->orderBy('key')
@@ -39,7 +40,23 @@ class SettingController extends Controller
         $appPlatforms = AppDownloads::PLATFORMS;
         $adminDebug = DevSettings::adminDebugEnabled();
 
-        return view('admin.settings.index', compact('settings', 'mailSettings', 'branding', 'appDownloads', 'appPlatforms', 'adminDebug'));
+        $registrationOtp = RegistrationSettings::otpRequired();
+
+        return view('admin.settings.index', compact('settings', 'mailSettings', 'branding', 'appDownloads', 'appPlatforms', 'adminDebug', 'registrationOtp'));
+    }
+
+    public function updateRegistration(Request $request)
+    {
+        $validated = $request->validate(['otp' => ['required', 'boolean']]);
+        $required = (bool) $validated['otp'];
+
+        RegistrationSettings::setOtpRequired($required);
+
+        \App\Models\ActivityLog::log('registration_otp_changed', 'Setting', null, ['otp_required' => $required]);
+
+        return back()->with('success', $required
+            ? 'Registration now asks for the email code again.'
+            : 'Registration code switched off. People can sign up without it.');
     }
 
     public function updateDev(Request $request)

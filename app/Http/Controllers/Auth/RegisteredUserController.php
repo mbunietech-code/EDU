@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\PendingRegistration;
+use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\RegistrationSettings;
 use App\Notifications\Auth\EmailVerificationCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +50,10 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        if (! RegistrationSettings::otpRequired()) {
+            return $this->registerWithoutCode($request, $validated);
+        }
+
         $pending = $this->storePendingRegistration($validated);
 
         $request->session()->put(self::PENDING_EMAIL_SESSION_KEY, $pending->email);
@@ -65,7 +71,8 @@ class RegisteredUserController extends Controller
     {
         $pending = $this->pendingRegistration($request);
 
-        if (! $pending) {
+        // With the code switched off, signing up again from the form is all that is needed.
+        if (! $pending || ! RegistrationSettings::otpRequired()) {
             return redirect()->route('register');
         }
 
@@ -142,6 +149,34 @@ class RegisteredUserController extends Controller
         }
 
         return back()->with('status', $this->lastMailFailed ? 'verification-email-failed' : 'verification-code-sent');
+    }
+
+    /**
+     * The admin has switched the emailed code off: create the account and sign in. The activity
+     * log keeps who joined this way, because their address was never proven to be theirs.
+     *
+     * @param array{name:string,email:string,password:string} $validated
+     */
+    protected function registerWithoutCode(Request $request, array $validated): RedirectResponse
+    {
+        $user = User::forceCreate([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'email_verified_at' => now(),
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        if ($this->pendingRegistrationsTableExists()) {
+            PendingRegistration::where('email', $user->email)->delete();
+        }
+        $request->session()->forget([self::PENDING_EMAIL_SESSION_KEY, 'verification_fallback_code']);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        ActivityLog::log('registered_without_code', 'User', $user->id, ['email' => $user->email]);
+
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /** Mail outages/rate limits must never turn registration into a 500 error. */

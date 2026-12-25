@@ -132,6 +132,28 @@
 
     <div class="mt-6">
         <x-mbui.card class="p-6">
+            <h2 class="mbui-section-label">Registration code (OTP)</h2>
+            <p class="mt-3 text-sm text-gray-900">
+                The email code is currently <strong>{{ $registrationOtp ? 'ON' : 'OFF' }}</strong>.
+            </p>
+            <p class="mt-1 text-sm text-gray-500">
+                @if ($registrationOtp)
+                    Switch it off only while email is not going out.
+                @else
+                    Anyone can sign up with any email address, even one that is not theirs. Switch it back on as soon as email works.
+                @endif
+                This applies to the website; the mobile app still asks for the code.
+            </p>
+            <form method="POST" action="{{ route('admin.settings.registration.update') }}" class="mt-4">
+                @csrf
+                <input type="hidden" name="otp" value="{{ $registrationOtp ? 0 : 1 }}">
+                <x-mbui.button type="submit">{{ $registrationOtp ? 'Switch code off' : 'Switch code on' }}</x-mbui.button>
+            </form>
+        </x-mbui.card>
+    </div>
+
+    <div class="mt-6">
+        <x-mbui.card class="p-6">
             <h2 class="mbui-section-label">Developer tools</h2>
 
             <form method="POST" action="{{ route('admin.settings.dev.update') }}" class="mt-4">
