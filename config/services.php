@@ -71,4 +71,10 @@ return [
         'store_url' => env('MVPN_STORE_URL', 'https://vpn.mbuniehub.com/download'),
     ],
 
+    // Sign-in bridge to the MbunieTech website; the secret is shared with it.
+    'mbunietech' => [
+        'url' => rtrim((string) env('SSO_MT_URL', 'https://mt.co.tz'), '/'),
+        'secret' => env('SSO_SHARED_SECRET', ''),
+    ],
+
 ];

@@ -51,6 +51,12 @@ Route::get('/up', function () {
 Route::get('/sso/authorize', [\App\Http\Controllers\SsoController::class, 'login'])
     ->middleware(['auth', 'verified', 'throttle:30,1'])->name('sso.authorize');
 
+// "Sign in with MbunieEduHub" on the MbunieTech website (mt.co.tz).
+Route::get('/sso/launch', [\App\Http\Controllers\MbunieTechSsoController::class, 'launch'])
+    ->middleware(['auth', 'verified', 'throttle:30,1'])->name('sso.launch');
+Route::get('/sso/logout', [\App\Http\Controllers\MbunieTechSsoController::class, 'logout'])
+    ->middleware('throttle:30,1')->name('sso.logout');
+
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
 // Small face photos for testimonials and Best-of spotlights (kept on the private disk).
 Route::get('/media/testimonials/{testimonial}', [\App\Http\Controllers\Public\MediaController::class, 'testimonial'])
