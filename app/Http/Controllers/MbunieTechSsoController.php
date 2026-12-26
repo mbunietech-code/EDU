@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,14 @@ class MbunieTechSsoController extends Controller
 
         $user = $request->user();
         abort_if($user->is_guest || $user->status !== 'active', 403, 'This account cannot sign in to MbunieTech.');
+
+        // While the emailed code is switched off, accounts are marked verified without
+        // proof. MbunieTech trusts the address, so those accounts stay out.
+        abort_if(
+            ActivityLog::where('action', 'registered_without_code')->where('entity_id', $user->id)->exists(),
+            403,
+            'Your email address has not been confirmed, so it cannot be used to sign in to MbunieTech.'
+        );
 
         $now = time();
         $unsigned = $this->encode(['alg' => 'HS256', 'typ' => 'JWT']).'.'.$this->encode([

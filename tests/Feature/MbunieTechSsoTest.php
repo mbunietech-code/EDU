@@ -57,6 +57,14 @@ class MbunieTechSsoTest extends TestCase
         $this->actingAs($user)->get('/sso/launch?target=other')->assertNotFound();
     }
 
+    public function test_an_account_made_without_the_email_code_gets_no_token(): void
+    {
+        $user = User::factory()->create(['status' => 'active', 'email_verified_at' => now()]);
+        \App\Models\ActivityLog::log('registered_without_code', 'User', $user->id);
+
+        $this->actingAs($user)->get('/sso/launch?target=mt')->assertForbidden();
+    }
+
     public function test_logout_needs_a_valid_signature_and_our_own_address(): void
     {
         $user = User::factory()->create(['status' => 'active', 'email_verified_at' => now()]);
