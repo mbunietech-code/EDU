@@ -20,7 +20,7 @@
 
 <x-legal.page
     title="Privacy Policy"
-    updated="7 October 2026"
+    updated="27 December 2026"
     intro="How MbunieEduHub collects, uses and protects your personal information on mbuniehub.com and in the MHub apps for Android and Windows."
     readingTime="7"
     :sections="$sections">
@@ -37,7 +37,7 @@
     ]" />
 
     <x-legal.section id="who-we-are" :number="$n['who-we-are'] + 1" title="Who we are">
-        <p>MbunieEduHub ("MbunieEduHub", "we", "us") runs the website <strong>mbuniehub.com</strong> and the <strong>MHub</strong> apps. We are based in Dar es Salaam, Tanzania, and we are responsible for the personal information described in this policy.</p>
+        <p>MbunieEduHub ("MbunieEduHub", "we", "us") runs the website <strong>mbuniehub.com</strong> and the <strong>MHub</strong> apps. MbunieEduHub is operated by <strong>Black Innovators</strong>. We are based in Dar es Salaam, Tanzania, and we are responsible for the personal information described in this policy.</p>
         <p>This policy applies to everyone who visits the website or uses the apps: members, instructors, research writers, guests in live classes and our own staff accounts.</p>
     </x-legal.section>
 

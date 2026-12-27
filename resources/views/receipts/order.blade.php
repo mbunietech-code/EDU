@@ -24,6 +24,7 @@
     <div class="header">
         <div class="brand">{{ config('app.name', 'MbunieEduHub') }}</div>
         <div class="muted">Authorized AI access management</div>
+        <div class="muted">Operated by Black Innovators</div>
     </div>
 
     <div class="title">Payment Receipt</div>

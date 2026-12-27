@@ -23,7 +23,7 @@
 
 <x-legal.page
     title="Terms of Service"
-    updated="7 October 2026"
+    updated="27 December 2026"
     intro="The rules for using mbuniehub.com and the MHub apps: your account, payments, AI tools, courses, live classes and research."
     readingTime="8"
     :sections="$sections">
@@ -40,7 +40,7 @@
     ]" />
 
     <x-legal.section id="agreement" :number="$n['agreement'] + 1" title="Agreement">
-        <p>These Terms are an agreement between you and <strong>MbunieEduHub</strong>, Dar es Salaam, Tanzania. They apply when you use mbuniehub.com or the MHub apps. By creating an account, placing an order or joining a class, you accept these Terms and our <a href="{{ route('public.privacy') }}" class="mbui-anchor">Privacy Policy</a>. If you do not agree, please do not use the service.</p>
+        <p>These Terms are an agreement between you and <strong>MbunieEduHub</strong>, Dar es Salaam, Tanzania. MbunieEduHub is operated by <strong>Black Innovators</strong>. They apply when you use mbuniehub.com or the MHub apps. By creating an account, placing an order or joining a class, you accept these Terms and our <a href="{{ route('public.privacy') }}" class="mbui-anchor">Privacy Policy</a>. If you do not agree, please do not use the service.</p>
     </x-legal.section>
 
     <x-legal.section id="services" :number="$n['services'] + 1" title="Our services">

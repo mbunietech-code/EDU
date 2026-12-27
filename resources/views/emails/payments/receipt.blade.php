@@ -40,5 +40,6 @@ View / print receipt
 You can also see this order any time from [your account]({{ $orderUrl }}).
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('app.name') }}<br>
+Operated by Black Innovators
 </x-mail::message>
