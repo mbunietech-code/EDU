@@ -110,7 +110,13 @@
                     </ul>
                 </div>
             </div>
-            <div class="mt-10 border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            {{-- Mbunie operates under Black Innovators' business licence. The licence number is not published. --}}
+            <div class="mt-10 flex items-center justify-center gap-3 border-t border-gray-100 pt-6 sm:justify-start">
+                <img src="{{ asset('images/black-innovators.png') }}" alt="Black Innovators logo" width="92" height="116" class="h-12 w-auto" loading="lazy">
+                <p class="text-sm text-gray-500">Operated by <span class="font-semibold text-gray-900">Black Innovators</span></p>
+            </div>
+
+            <div class="mt-6 border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <p class="text-xs text-gray-400">&copy; {{ date('Y') }} MbunieEduHub. All rights reserved.</p>
                 <div class="flex items-center gap-4 text-xs text-gray-400">
                     <a href="{{ route('public.terms') }}" class="hover:text-gray-600">Terms of Service</a>
