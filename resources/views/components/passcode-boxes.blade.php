@@ -33,7 +33,12 @@
             this.focus(Math.min(t.length, 5));
             this.done();
         },
-        done() { if (this.autosubmit && this.value.length === 6) { this.$root.closest('form').requestSubmit(); } },
+        done() {
+            if (!this.autosubmit || this.value.length !== 6) { return; }
+            // Alpine updates the hidden field a moment later than this: fill it before sending, or five digits go.
+            this.$refs.out.value = this.value;
+            this.$root.closest('form').requestSubmit();
+        },
      }"
      @if ($autofocus) x-init="$nextTick(() => focus(0))" @endif>
     @if ($label)<span class="mb-1.5 block text-sm font-medium text-gray-700">{{ $label }}</span>@endif
@@ -45,7 +50,7 @@
                    class="h-12 w-11 rounded-lg border-gray-300 bg-white p-0 text-center text-xl font-semibold text-gray-900 focus:border-indigo-500 focus:ring-indigo-500 {{ $err ? 'border-red-400' : '' }}">
         @endforeach
     </div>
-    <input type="hidden" name="{{ $name }}" :value="value">
+    <input type="hidden" x-ref="out" name="{{ $name }}" :value="value">
     @if ($hint)<p class="mt-1.5 text-xs text-gray-500">{{ $hint }}</p>@endif
     @if ($err)<p class="mt-1.5 text-xs text-red-600">{{ $err }}</p>@endif
 </div>
