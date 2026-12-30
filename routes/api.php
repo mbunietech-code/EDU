@@ -68,6 +68,8 @@ Route::controller(\App\Http\Controllers\Hub\VpnSupportChatController::class)
         Route::post('history', 'history');
         Route::post('send', 'send');
         Route::post('file', 'file');
+        Route::post('edit', 'edit');
+        Route::post('delete', 'delete');
     });
 
 // Signed learning room materials for app clients (no browser session required).

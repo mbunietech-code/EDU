@@ -34,11 +34,11 @@ class VpnSupportChatController extends Controller
         $conversation->messages()->where('is_from_admin', true)->where('is_read', false)
             ->update(['is_read' => true, 'read_at' => now()]);
 
-        $messages = $conversation->messages()->orderByDesc('id')->limit(100)->get()->reverse()->values();
+        $messages = $conversation->messages()->with('replyTo')->orderByDesc('id')->limit(100)->get()->reverse()->values();
 
         return response()->json([
             'support_online' => User::anyAdminOnline(),
-            'messages' => $messages->map(fn (ChatMessage $m) => $this->row($m))->all(),
+            'messages' => $messages->map(fn (ChatMessage $m) => $this->row($conversation, $m))->all(),
         ]);
     }
 
@@ -47,6 +47,7 @@ class VpnSupportChatController extends Controller
         $data = $request->validate([
             'body' => ['nullable', 'string', 'max:4000', 'required_without:image'],
             'image' => ['nullable', 'string'],
+            'reply_to_id' => ['nullable', 'integer'],
         ]);
 
         [$bytes, $extension] = isset($data['image']) ? $this->decodeImage($data['image']) : [null, null];
@@ -59,7 +60,11 @@ class VpnSupportChatController extends Controller
             $attachment = ['file_path' => $path, 'file_name' => 'photo.'.$extension];
         }
 
-        $message = $conversation->messages()->create([
+        // Only a message of this same conversation can be quoted.
+        $replyTo = (int) ($data['reply_to_id'] ?? 0);
+        $quotes = $replyTo && app(ChatService::class)->repliesAvailable() && $conversation->messages()->whereKey($replyTo)->exists();
+
+        $message = $conversation->messages()->create(($quotes ? ['reply_to_id' => $replyTo] : []) + [
             'is_from_admin' => false,
             'type' => $bytes !== null ? 'image' : 'text',
             'body' => $data['body'] ?? null,
@@ -75,7 +80,30 @@ class VpnSupportChatController extends Controller
             report($e); // the message is saved; the bell can fail on its own
         }
 
-        return response()->json(['data' => $this->row($message)], 201);
+        return response()->json(['data' => $this->row($conversation, $message)], 201);
+    }
+
+    /** The same short window as on the website: after it, messages are kept as a record. */
+    public function edit(Request $request, ChatService $chat): JsonResponse
+    {
+        $data = $request->validate(['message_id' => ['required', 'integer'], 'body' => ['required', 'string', 'max:4000']]);
+        $conversation = $this->conversation($request);
+        $message = $conversation->messages()->whereKey($data['message_id'])->firstOrFail();
+
+        $chat->edit($message, false, $data['body']);
+
+        return response()->json(['data' => $this->row($conversation, $message)]);
+    }
+
+    public function delete(Request $request, ChatService $chat): JsonResponse
+    {
+        $data = $request->validate(['message_id' => ['required', 'integer']]);
+        $conversation = $this->conversation($request);
+        $message = $conversation->messages()->whereKey($data['message_id'])->firstOrFail();
+
+        $chat->delete($message, false);
+
+        return response()->json(['data' => $this->row($conversation, $message)]);
     }
 
     public function file(Request $request)
@@ -138,15 +166,22 @@ class VpnSupportChatController extends Controller
         return [$bytes, self::IMAGE_TYPES[$type]];
     }
 
-    private function row(ChatMessage $m): array
+    private function row(Conversation $conversation, ChatMessage $m): array
     {
+        $p = app(ChatService::class)->payload($conversation, $m, 'user.chat.attachment', false);
+
         return [
             'id' => $m->id,
-            'from_admin' => (bool) $m->is_from_admin,
-            'type' => $m->is_deleted ? 'text' : ($m->type ?? 'text'),
-            'body' => $m->is_deleted ? 'This message was deleted' : $m->body,
-            'has_file' => ! $m->is_deleted && (bool) $m->file_path,
+            'from_admin' => $p['fromAdmin'],
+            'type' => $p['type'] ?? 'text',
+            'body' => $p['body'],
+            'has_file' => ! $p['deleted'] && (bool) $m->file_path,
             'created_at' => optional($m->created_at)->toIso8601String(),
+            'deleted' => $p['deleted'],
+            'edited' => $p['edited'],
+            'editable' => $p['editable'],
+            'deletable' => $p['deletable'],
+            'reply_to' => $p['replyTo'],
         ];
     }
 }

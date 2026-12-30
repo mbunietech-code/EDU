@@ -67,6 +67,25 @@ class VpnSupportChatTest extends TestCase
         $this->vpn('send', ['customer' => $customer, 'image' => base64_encode('not a photo')])->assertStatus(422);
     }
 
+    public function test_a_customer_replies_edits_and_deletes_their_own_message_for_a_short_while(): void
+    {
+        $customer = ['id' => 7];
+        $first = $this->vpn('send', ['customer' => $customer, 'body' => 'Habari'])->assertCreated()->json('data.id');
+        $this->vpn('send', ['customer' => $customer, 'body' => 'Na hii', 'reply_to_id' => $first])
+            ->assertCreated()->assertJsonPath('data.reply_to.id', $first)->assertJsonPath('data.reply_to.text', 'Habari');
+
+        $this->vpn('edit', ['customer' => $customer, 'message_id' => $first, 'body' => 'Habari za leo'])
+            ->assertOk()->assertJsonPath('data.body', 'Habari za leo')->assertJsonPath('data.edited', true);
+        // Another customer cannot touch it.
+        $this->vpn('delete', ['customer' => ['id' => 8], 'message_id' => $first])->assertNotFound();
+        $this->vpn('delete', ['customer' => $customer, 'message_id' => $first])->assertOk()->assertJsonPath('data.deleted', true);
+
+        $late = $this->vpn('send', ['customer' => $customer, 'body' => 'Ya zamani'])->json('data.id');
+        $this->travel(4)->minutes();
+        $this->vpn('delete', ['customer' => $customer, 'message_id' => $late])->assertStatus(422);
+        $this->vpn('edit', ['customer' => $customer, 'message_id' => $late, 'body' => 'x'])->assertStatus(422);
+    }
+
     private function vpn(string $action, array $data)
     {
         $uri = '/api/partner/vpn/chat/'.$action;
