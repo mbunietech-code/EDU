@@ -107,7 +107,8 @@ class Conversation extends Model
         return $query
             ->where(fn ($q) => $q
                 ->whereHas('user', fn ($u) => $u->realUsers())
-                ->orWhere(fn ($x) => $x->whereNull('user_id')->whereNotNull('external_source')))
+                // Opening the app's Help tab alone does not put a VPN customer in the inbox.
+                ->orWhere(fn ($x) => $x->whereNull('user_id')->whereNotNull('external_source')->whereHas('messages')))
             // A conversation holding nothing but broadcasts stays out of the inbox until someone writes.
             ->where(fn ($q) => $q->whereDoesntHave('messages')->orWhereHas('messages', fn ($m) => $m->notBroadcast()))
             ->when($search !== '', fn ($q) => $q->where(fn ($outer) => $outer
