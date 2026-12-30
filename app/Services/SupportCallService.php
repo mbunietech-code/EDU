@@ -29,6 +29,10 @@ class SupportCallService
     /** Ring the customer and return the room the caller should go into. */
     public function call(Conversation $conversation, User $admin): \App\Models\LearningRoom
     {
+        if ($conversation->isExternalOnly()) {
+            throw ValidationException::withMessages(['call' => 'This customer only uses the VPN app and cannot be called here. Reply in the chat.']);
+        }
+
         $room = $this->help->room();
         if (! $room || $room->isCancelled()) {
             throw ValidationException::withMessages(['call' => 'The support live room is not available. Open Studio and publish it again first.']);

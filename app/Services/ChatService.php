@@ -279,9 +279,16 @@ class ChatService
             ->whereNull('read_at')
             ->where('data->conversation_id', $conversation->id);
 
-        $forStaff
-            ? $query->where('notifiable_id', '!=', $conversation->user_id)
-            : $query->where('notifiable_id', $conversation->user_id);
+        if ($conversation->isExternalOnly()) {
+            // No customer account: every notification about it belongs to staff.
+            if (! $forStaff) {
+                return;
+            }
+        } else {
+            $forStaff
+                ? $query->where('notifiable_id', '!=', $conversation->user_id)
+                : $query->where('notifiable_id', $conversation->user_id);
+        }
 
         $query->update(['read_at' => now()]);
     }

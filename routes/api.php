@@ -60,6 +60,16 @@ Route::controller(\App\Http\Controllers\Hub\MbunieAiPaymentController::class)
         Route::post('/payment/reference', 'reference');
     });
 
+// Support chat of the Mbunie VPN app (signed with the VPN partner secret).
+Route::controller(\App\Http\Controllers\Hub\VpnSupportChatController::class)
+    ->prefix('partner/vpn/chat')
+    ->middleware([\App\Http\Middleware\VerifyVpnSignature::class, 'throttle:600,1,vpn-chat'])
+    ->group(function () {
+        Route::post('history', 'history');
+        Route::post('send', 'send');
+        Route::post('file', 'file');
+    });
+
 // Signed learning room materials for app clients (no browser session required).
 Route::get('/signed/learning/rooms/{slug}/materials/{material}', [\App\Http\Controllers\Api\LearningController::class, 'signedLiveMaterial'])
     ->middleware(['signed', 'throttle:120,1'])

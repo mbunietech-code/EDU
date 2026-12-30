@@ -63,7 +63,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-3">
-                        <p class="truncate text-sm font-semibold text-gray-900">{{ $conversation->user->name }}</p>
+                        <p class="truncate text-sm font-semibold text-gray-900">{{ $conversation->user->name }}@if ($conversation->external_source === 'vpn') <span class="ml-1 rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-medium text-indigo-700">VPN</span>@endif</p>
                         <span class="shrink-0 text-xs text-gray-400">
                             @if ($conversation->activeHandler())<span class="mr-2 rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-700">Served by {{ $conversation->activeHandler()->name }}</span>@endif
                             {{ $conversation->latestMessage?->created_at->diffForHumans() ?? '-' }}

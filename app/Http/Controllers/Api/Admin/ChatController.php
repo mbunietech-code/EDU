@@ -57,7 +57,7 @@ class ChatController extends Controller
         return response()->json([
             'data' => $conversations->map(fn (Conversation $c) => [
                 'id' => $c->id,
-                'user_name' => $c->user->name ?? '-',
+                'user_name' => ($c->user->name ?? '-').($c->external_source === 'vpn' ? ' (VPN)' : ''),
                 'user_email' => $c->user->email ?? '-',
                 'online' => (bool) $c->user?->isOnline(),
                 'unread' => $c->unread,
@@ -105,11 +105,11 @@ class ChatController extends Controller
             ->reverse()
             ->values();
 
-        $conversation->load('user:id,name,email');
+        $conversation->load('user:id,name,email,last_seen_at');
 
         return response()->json([
             'conversation_id' => $conversation->id,
-            'user_name' => $conversation->user->name ?? '-',
+            'user_name' => ($conversation->user->name ?? '-').($conversation->external_source === 'vpn' ? ' (VPN)' : ''),
             'user_email' => $conversation->user->email ?? '-',
             'customer_online' => $conversation->user->isOnline(),
             'messages' => $messages->map(fn (ChatMessage $m) => $this->row($m))->all(),

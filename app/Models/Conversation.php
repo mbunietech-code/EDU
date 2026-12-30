@@ -17,9 +17,17 @@ class Conversation extends Model
         'user_id',
         'handled_by',
         'handled_at',
+        'external_source',
+        'external_id',
+        'external_name',
+        'external_contact',
+        'external_info',
+        'external_seen_at',
     ];
 
-    protected $casts = ['handled_at' => 'datetime'];
+    protected $casts = ['handled_at' => 'datetime', 'external_seen_at' => 'datetime'];
+
+    public const SOURCE_VPN = 'vpn';
 
     /** A staff member counts as "serving" a customer for this long after their last reply. */
     public const HANDLER_MINUTES = 10;
@@ -39,9 +47,26 @@ class Conversation extends Model
         return $this->handler;
     }
 
+    /**
+     * The customer. A VPN customer with no EduHub account gets a stand-in that
+     * is never saved, so the inbox shows their name and contact like any other.
+     */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withDefault(function (User $user, self $conversation) {
+            $user->forceFill([
+                'name' => $conversation->external_name ?: $conversation->external_contact
+                    ?: 'VPN customer #'.$conversation->external_id,
+                'email' => $conversation->external_contact,
+                'last_seen_at' => $conversation->external_seen_at,
+            ]);
+        });
+    }
+
+    /** True for a customer who only exists outside EduHub. */
+    public function isExternalOnly(): bool
+    {
+        return $this->user_id === null;
     }
 
     public function messages(): HasMany
@@ -80,13 +105,17 @@ class Conversation extends Model
         };
 
         return $query
-            ->whereHas('user', fn ($q) => $q->realUsers())
+            ->where(fn ($q) => $q
+                ->whereHas('user', fn ($u) => $u->realUsers())
+                ->orWhere(fn ($x) => $x->whereNull('user_id')->whereNotNull('external_source')))
             // A conversation holding nothing but broadcasts stays out of the inbox until someone writes.
             ->where(fn ($q) => $q->whereDoesntHave('messages')->orWhereHas('messages', fn ($m) => $m->notBroadcast()))
             ->when($search !== '', fn ($q) => $q->where(fn ($outer) => $outer
                 ->whereHas('user', fn ($u) => $u->where(fn ($inner) => $inner
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")))
+                ->orWhere('external_name', 'like', "%{$search}%")
+                ->orWhere('external_contact', 'like', "%{$search}%")
                 ->orWhereHas('messages', fn ($m) => $m->where('body', 'like', "%{$search}%"))))
             ->when($since, fn ($q) => $q->whereHas('messages', fn ($m) => $m->where('created_at', '>=', $since)));
     }
@@ -98,7 +127,9 @@ class Conversation extends Model
             'unread' => $query->whereHas('messages', fn ($q) => $q->where('is_from_admin', false)->where('is_read', false)),
             'awaiting' => $query->whereHas('latestDirectMessage', fn ($q) => $q->where('is_from_admin', false)),
             'replied' => $query->whereHas('latestDirectMessage', fn ($q) => $q->where('is_from_admin', true)),
-            'online' => $query->whereHas('user', fn ($q) => $q->where('last_seen_at', '>', now()->subMinutes(2))),
+            'online' => $query->where(fn ($q) => $q
+                ->whereHas('user', fn ($u) => $u->where('last_seen_at', '>', now()->subMinutes(2)))
+                ->orWhere('external_seen_at', '>', now()->subMinutes(2))),
             default => $query,
         };
     }

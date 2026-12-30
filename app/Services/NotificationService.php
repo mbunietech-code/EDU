@@ -150,6 +150,11 @@ class NotificationService
 
     public function notifyUserNewChatMessage(\App\Models\Conversation $conversation): void
     {
+        // A VPN-only customer reads the reply in the VPN app; there is no account to notify.
+        if ($conversation->isExternalOnly()) {
+            return;
+        }
+
         Notification::send($conversation->user, new ChatMessageReceived($conversation, 'Admin'));
     }
 

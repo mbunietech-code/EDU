@@ -24,6 +24,8 @@ class RemoteSupportController extends Controller
     /** Admin: open a new remote support request for this customer. */
     public function store(Request $request, Conversation $conversation): RedirectResponse
     {
+        abort_if($conversation->isExternalOnly(), 422, 'Remote support needs a customer with an EduHub account.');
+
         abort_unless($request->user()?->is_admin, 403);
         abort_unless(config('remote_support.enabled'), 403, 'Remote support is turned off.');
 
