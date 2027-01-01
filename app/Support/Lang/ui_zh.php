@@ -302,6 +302,15 @@ return [
     'This remote support session has ended. Thank you.' => '此远程支持会话已结束。谢谢。',
     'Back to messages' => '返回消息',
     'This request has expired. Ask support to send a new one.' => '此请求已过期。请让客服重新发送。',
+    'Remote control works only on a Windows or Mac computer. The support agent cannot control a phone or tablet. Open this page on your computer, or tell the agent in chat.' => '远程控制仅支持 Windows 或 Mac 电脑。客服无法控制手机或平板。请在电脑上打开此页面，或在聊天中告诉客服。',
+    'On a Mac the support app stays installed until you remove it. Remove it when support is finished.' => '在 Mac 上，支持程序会一直保留安装，直到您将其删除。支持结束后请删除它。',
+    'Download the support app for Mac' => '下载 Mac 版支持应用',
+    'Open the downloaded zip file, then open MeshAgent.pkg and follow the steps. Your Mac asks for your password.' => '打开下载的 zip 文件，再打开 MeshAgent.pkg 并按步骤操作。Mac 会要求输入您的密码。',
+    'If your Mac says it cannot check the app, open System Settings, Privacy & Security, and press Open Anyway.' => '如果 Mac 提示无法验证该应用，请打开“系统设置”中的“隐私与安全性”，点击“仍要打开”。',
+    'In System Settings, Privacy & Security, turn on meshagent under Accessibility and under Screen Recording.' => '在“系统设置”的“隐私与安全性”中，在“辅助功能”和“屏幕录制”下开启 meshagent。',
+    'The support app stays on your Mac, even after a restart, until you remove it. When support is finished, open Uninstall.command from the same zip file.' => '支持程序会一直留在您的 Mac 上（重启后也是如此），直到您删除它。支持结束后，请打开同一 zip 文件中的 Uninstall.command。',
+    'The Mac support app is not available right now. Tell the agent in chat.' => 'Mac 版支持应用暂时不可用。请在聊天中告诉客服。',
+    'On a Mac, remove the support app now: open Uninstall.command from the downloaded zip file.' => '在 Mac 上，请立即删除支持程序：打开下载的 zip 文件中的 Uninstall.command。',
     'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
         => '远程支持仅在您同意后开始。每次会话都会记录。请求会自动关闭；要断开连接，请关闭支持程序。',
 

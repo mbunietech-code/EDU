@@ -220,6 +220,15 @@ return [
     'This remote support session has ended. Thank you.' => 'Kipindi hiki cha usaidizi wa mbali kimeisha. Asante.',
     'Back to messages' => 'Rudi kwenye ujumbe',
     'This request has expired. Ask support to send a new one.' => 'Ombi hili limeisha muda. Omba usaidizi utume jipya.',
+    'Remote control works only on a Windows or Mac computer. The support agent cannot control a phone or tablet. Open this page on your computer, or tell the agent in chat.' => 'Udhibiti wa mbali unafanya kazi kwenye kompyuta ya Windows au Mac tu. Wakala hawezi kuendesha simu wala tablet. Fungua ukurasa huu kwenye kompyuta yako, au mwambie wakala kwenye chat.',
+    'On a Mac the support app stays installed until you remove it. Remove it when support is finished.' => 'Kwenye Mac programu ya usaidizi inabaki imesakinishwa mpaka uiondoe. Iondoe usaidizi ukiisha.',
+    'Download the support app for Mac' => 'Pakua programu ya usaidizi ya Mac',
+    'Open the downloaded zip file, then open MeshAgent.pkg and follow the steps. Your Mac asks for your password.' => 'Fungua faili la zip ulilopakua, kisha fungua MeshAgent.pkg ufuate hatua. Mac itakuomba password yako.',
+    'If your Mac says it cannot check the app, open System Settings, Privacy & Security, and press Open Anyway.' => 'Mac ikisema haiwezi kuhakiki programu, fungua System Settings, Privacy & Security, kisha bonyeza Open Anyway.',
+    'In System Settings, Privacy & Security, turn on meshagent under Accessibility and under Screen Recording.' => 'Kwenye System Settings, Privacy & Security, washa meshagent chini ya Accessibility na chini ya Screen Recording.',
+    'The support app stays on your Mac, even after a restart, until you remove it. When support is finished, open Uninstall.command from the same zip file.' => 'Programu ya usaidizi inabaki kwenye Mac yako, hata ukiiwasha upya, mpaka uiondoe. Usaidizi ukiisha, fungua Uninstall.command kutoka kwenye zip hiyo hiyo.',
+    'The Mac support app is not available right now. Tell the agent in chat.' => 'Programu ya usaidizi ya Mac haipatikani kwa sasa. Mwambie wakala kwenye chat.',
+    'On a Mac, remove the support app now: open Uninstall.command from the downloaded zip file.' => 'Kwenye Mac, ondoa programu ya usaidizi sasa: fungua Uninstall.command kutoka kwenye zip uliyopakua.',
     'Remote support is only started after you allow it. Every session is logged. The request closes automatically; close the support app to disconnect.'
         => 'Usaidizi wa mbali huanza tu baada ya wewe kuruhusu. Kila kipindi kinarekodiwa. Ombi linafungwa kiotomatiki; funga programu ya usaidizi ili kukata muunganiko.',
 
