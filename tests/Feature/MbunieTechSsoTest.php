@@ -16,12 +16,12 @@ class MbunieTechSsoTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.mbunietech' => ['url' => 'https://mt.test', 'secret' => self::SECRET]]);
+        config(['services.mbunietech' => ['url' => 'https://mt.test', 'secret' => self::SECRET, 'files_url' => 'https://files.test/auth/sso']]);
     }
 
-    private function claims(string $location): array
+    private function claims(string $location, string $url = 'https://mt.test/auth/sso'): array
     {
-        $this->assertStringStartsWith('https://mt.test/auth/sso?token=', $location);
+        $this->assertStringStartsWith($url.'?token=', $location);
         parse_str(parse_url($location, PHP_URL_QUERY), $query);
         [$header, $payload, $signature] = explode('.', $query['token']);
         $expected = rtrim(strtr(base64_encode(hash_hmac('sha256', "$header.$payload", self::SECRET, true)), '+/', '-_'), '=');
@@ -63,6 +63,20 @@ class MbunieTechSsoTest extends TestCase
         \App\Models\ActivityLog::log('registered_without_code', 'User', $user->id);
 
         $this->actingAs($user)->get('/sso/launch?target=mt')->assertForbidden();
+    }
+
+    public function test_file_sharing_takes_administrators_only(): void
+    {
+        $user = User::factory()->create(['status' => 'active', 'email_verified_at' => now()]);
+        $this->actingAs($user)->get('/sso/launch?target=files')->assertForbidden();
+
+        $admin = User::factory()->create(['status' => 'active', 'email_verified_at' => now()]);
+        $admin->forceFill(['is_admin' => true])->save();
+        $location = (string) $this->actingAs($admin)->get('/sso/launch?target=files')->headers->get('Location');
+        $claims = $this->claims($location, 'https://files.test/auth/sso');
+
+        $this->assertSame('files', $claims['aud']);
+        $this->assertContains($claims['role'], ['admin', 'super_admin']);
     }
 
     public function test_logout_needs_a_valid_signature_and_our_own_address(): void

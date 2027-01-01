@@ -75,6 +75,7 @@ return [
     'mbunietech' => [
         'url' => rtrim((string) env('SSO_MT_URL', 'https://mt.co.tz'), '/'),
         'secret' => env('SSO_SHARED_SECRET', ''),
+        'files_url' => env('SSO_FILES_URL', 'https://file.mt.co.tz/auth/sso'),
     ],
 
 ];

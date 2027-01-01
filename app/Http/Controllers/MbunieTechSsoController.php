@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * "Sign in with MbunieEduHub" for the MbunieTech website (mt.co.tz).
+ * "Sign in with MbunieEduHub" for the MbunieTech website (mt.co.tz) and for
+ * company file sharing (file.mt.co.tz).
  *
- *  GET /sso/launch?target=mt   signed-in user -> mt.co.tz with a 90 second token
+ *  GET /sso/launch?target=mt      signed-in user -> mt.co.tz with a 90 second token
+ *  GET /sso/launch?target=files   admins only    -> file.mt.co.tz, same kind of token
  *  GET /sso/logout?redirect&exp&sig   ends the session when mt.co.tz asks to
  *
  * Both sides share SSO_SHARED_SECRET. MbunieTech matches accounts by email, so
@@ -20,13 +22,17 @@ class MbunieTechSsoController extends Controller
 {
     public function launch(Request $request): RedirectResponse
     {
-        abort_unless($request->query('target') === 'mt', 404);
+        $target = $request->query('target');
+        abort_unless(in_array($target, ['mt', 'files'], true), 404);
 
         $secret = (string) config('services.mbunietech.secret');
         abort_if($secret === '', 503, 'Single sign-on is not configured.');
 
         $user = $request->user();
         abort_if($user->is_guest || $user->status !== 'active', 403, 'This account cannot sign in to MbunieTech.');
+
+        // File sharing makes anyone it lets in this way a super admin there.
+        abort_if($target === 'files' && ! $user->isAdmin() && ! $user->isSuperAdmin(), 403, 'Only administrators can sign in to file sharing.');
 
         // While the emailed code is switched off, accounts are marked verified without
         // proof. MbunieTech trusts the address, so those accounts stay out.
@@ -39,19 +45,24 @@ class MbunieTechSsoController extends Controller
         $now = time();
         $unsigned = $this->encode(['alg' => 'HS256', 'typ' => 'JWT']).'.'.$this->encode([
             'iss' => 'mbunie-edu',
-            'aud' => 'mt',
+            'aud' => $target,
             'sub' => strtolower(trim($user->email)),
             'name' => (string) $user->name,
             // MbunieTech makes an "admin" a system administrator there, so only
             // super admins get it; limited EDU admins arrive as ordinary users.
-            'role' => $user->isSuperAdmin() ? 'super_admin' : 'user',
+            // File sharing only knows the two admin roles.
+            'role' => $user->isSuperAdmin() ? 'super_admin' : ($target === 'files' ? 'admin' : 'user'),
             'iat' => $now,
             'exp' => $now + 90,
             'jti' => bin2hex(random_bytes(8)),
         ]);
         $token = $unsigned.'.'.$this->base64Url(hash_hmac('sha256', $unsigned, $secret, true));
 
-        return redirect()->away(config('services.mbunietech.url').'/auth/sso?'.http_build_query(['token' => $token]));
+        $url = $target === 'files'
+            ? (string) config('services.mbunietech.files_url')
+            : config('services.mbunietech.url').'/auth/sso';
+
+        return redirect()->away($url.'?'.http_build_query(['token' => $token]));
     }
 
     public function logout(Request $request): RedirectResponse
