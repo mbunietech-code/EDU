@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
  *
  *  GET /sso/launch?target=mt      signed-in user -> mt.co.tz with a 90 second token
  *  GET /sso/launch?target=files   admins only    -> file.mt.co.tz, same kind of token
+ *  GET /sso/launch?target=chat    signed-in user -> chart.mbunie.tech (MChat), which also
+ *                                 requires the address to be active Mbunie Tech staff
  *  GET /sso/logout?redirect&exp&sig   ends the session when mt.co.tz asks to
  *
  * Both sides share SSO_SHARED_SECRET. MbunieTech matches accounts by email, so
@@ -23,7 +25,7 @@ class MbunieTechSsoController extends Controller
     public function launch(Request $request): RedirectResponse
     {
         $target = $request->query('target');
-        abort_unless(in_array($target, ['mt', 'files'], true), 404);
+        abort_unless(in_array($target, ['mt', 'files', 'chat'], true), 404);
 
         $secret = (string) config('services.mbunietech.secret');
         abort_if($secret === '', 503, 'Single sign-on is not configured.');
@@ -58,9 +60,11 @@ class MbunieTechSsoController extends Controller
         ]);
         $token = $unsigned.'.'.$this->base64Url(hash_hmac('sha256', $unsigned, $secret, true));
 
-        $url = $target === 'files'
-            ? (string) config('services.mbunietech.files_url')
-            : config('services.mbunietech.url').'/auth/sso';
+        $url = match ($target) {
+            'files' => (string) config('services.mbunietech.files_url'),
+            'chat' => (string) config('services.mbunietech.chat_url'),
+            default => config('services.mbunietech.url').'/auth/sso',
+        };
 
         return redirect()->away($url.'?'.http_build_query(['token' => $token]));
     }
